@@ -118,6 +118,7 @@ export default function LandingPage() {
                 <Link to="/compare/ltspice" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs LTspice</Link>
                 <Link to="/compare/falstad" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs Falstad</Link>
                 <Link to="/compare/multisim" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs Multisim</Link>
+                <Link to="/compare/easyeda" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs EasyEDA</Link>
               </div>
             </div>
           </nav>
@@ -466,6 +467,7 @@ export default function LandingPage() {
               <Link to="/compare/ltspice" className="msl-btn btn-ghost">NodeSim vs LTspice</Link>
               <Link to="/compare/falstad" className="msl-btn btn-ghost">NodeSim vs Falstad</Link>
               <Link to="/compare/circuitlab" className="msl-btn btn-ghost">NodeSim vs CircuitLab</Link>
+              <Link to="/compare/easyeda" className="msl-btn btn-ghost">NodeSim vs EasyEDA</Link>
             </div>
           </div>
         </section>

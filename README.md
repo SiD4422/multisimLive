@@ -15,13 +15,14 @@
 
 ## Features
 
-- **Real SPICE engine (ngspice WASM)** — Transient analysis, AC frequency sweeps (Bode plots), DC sweeps, and DC operating points executed locally in your browser
+- **Real SPICE engine (ngspice WASM)** — Transient analysis, AC frequency sweeps (Bode plots), DC sweeps, DC operating points, `.step` parametric sweeps, `.noise` spectral noise, and `.step temp` thermal sweeps executed locally in your browser
 - **250+ SPICE & behavioral models** — Analog, power, digital logic gate, and IC components (RLC passives, diodes, BJTs, MOSFETs, precision op-amps, 555 timers, 74HC/CD4000 logic gates, optocouplers, and regulators), with non-modeled MCU/display/sensor pinouts explicitly quarantined as pinout stubs
-- **Interactive waveform grapher** — Multi-channel oscilloscope plots with cursors, FFT spectrum view, animated current-flow visualization, and CSV export
+- **Interactive waveform grapher & live mode** — Multi-channel oscilloscope plots with cursors, FFT spectrum view, 300ms debounced slider re-simulation with ghost-trace overlays, 60 FPS animated current-flow visualization, and CSV export
+- **Cloud saves & community remixing** — Optional Firebase Auth (Google/GitHub), private owner-scoped cloud circuit sync (`users/{uid}/circuits`), 8-character `/c/<id>` short share URLs with OpenGraph previews, and 54+ SPICE-verified curated community labs with fork attribution
 - **AI circuit debugger** — Diagnose wiring issues, verify equations, and inspect netlist behavior with Gemini AI (`AiExplainerPanel`)
 - **Academic & PCB exports** — Export IEEE-formatted PDF lab reports (`LabReportModal`), KiCad netlists (`.net` via `exportKiCad`), SPICE netlists (`.cir`), and PNG schematics
-- **Zero-install learning tools** — 24+ ready-to-run starter schematics, 16 circuit tutorials, printable lab worksheets, and interactive engineering calculators
-- **Instant sharing** — Generate LZString-compressed shareable circuit links and embeddable iframes (`/simulator?embed=true`)
+- **Zero-install learning tools** — 24+ ready-to-run starter schematics, 21 interactive `1,000+` word circuit tutorials, 7 long-form simulator comparisons, printable lab worksheets, and engineering calculators
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, no account gate, and no feature locks
 
 ---
 
@@ -94,7 +95,7 @@ npm run test:watch # watch mode
 
 ```bash
 npm run build      # production build to dist/
-npm run build:seo  # full build + 58-route React SSR static prerendering
+npm run build:seo  # full build + 89-route React SSR static prerendering
 npm run preview    # preview the production build
 ```
 
