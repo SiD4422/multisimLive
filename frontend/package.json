@@ -9,6 +9,7 @@
         "build:seo": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
         "lint": "eslint .",
         "preview": "vite preview",
+        "seed:community": "tsx scripts/seedCommunityCircuits.ts",
         "test:components": "tsx scripts/test_all_components.ts",
         "docs:screenshots": "node scripts/generate_screenshots.js",
         "test": "vitest run",

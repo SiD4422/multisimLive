@@ -16,6 +16,7 @@ import {
 import {
   buildNoiseDirective,
   DEFAULT_NOISE_SETTINGS,
+  resolveSpiceSourceName,
   type NoiseSettings,
 } from '../utils/noiseAnalysis';
 import { sanitizeForkAttribution, type ForkAttribution } from '../utils/forkAttribution';
@@ -658,7 +659,9 @@ export const useSchematicStore = create<SchematicState>()(
         analysisCmd = `.ac dec ${acSettings.points} ${acSettings.fStart} ${acSettings.fStop}`;
       } else if (analysisMode === 'dc') {
         // .dc <source> <start> <stop> <step>
-        analysisCmd = `.dc ${dcSettings.source} ${dcSettings.start} ${dcSettings.stop} ${dcSettings.step}`;
+        const srcComp = components.find((c) => c.id === dcSettings.source);
+        const dcSourceName = resolveSpiceSourceName(srcComp, dcSettings.source);
+        analysisCmd = `.dc ${dcSourceName} ${dcSettings.start} ${dcSettings.stop} ${dcSettings.step}`;
       } else if (analysisMode === 'op') {
         analysisCmd = `.op`;
       } else if (analysisMode === 'noise') {

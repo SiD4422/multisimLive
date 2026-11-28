@@ -44,7 +44,7 @@ export function listNoiseCandidateSources(components: SchematicComponent[]): Sch
   return components.filter((c) => SOURCE_COMPONENT_TYPES.has(c.type));
 }
 
-function resolveSpiceSourceName(sourceComp: SchematicComponent | undefined, fallbackId: string): string {
+export function resolveSpiceSourceName(sourceComp: SchematicComponent | undefined, fallbackId: string): string {
   const id = (sourceComp?.id || fallbackId || '').trim();
   if (!id) return '';
   if (/^[VI]_/i.test(id)) return id;
