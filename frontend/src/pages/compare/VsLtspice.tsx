@@ -1,254 +1,194 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { CompareLayout, type ComparePageSpec } from '../../components/CompareLayout';
 
-const VsLtspice: React.FC = () => {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Is there an online version of LTspice?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'LTspice XVII requires a Windows or macOS installation — there is no official online or browser-based version of LTspice. NodeSim is a free browser-based SPICE simulator that runs ngspice via WebAssembly with no installation required. Open any browser and start simulating instantly.',
+const LTSPICE_SPEC: ComparePageSpec = {
+  competitorName: 'LTspice',
+  slug: 'ltspice',
+  title: 'LTspice Online Alternative — Free Browser SPICE Simulator | NodeSim',
+  description:
+    'Looking for LTspice online? Compare NodeSim vs LTspice XVII/24. NodeSim runs real ngspice WASM free in any browser (Mac, Linux, Chromebook, Windows) with zero install, modern UI, AI tutor, and 1-click PDF lab reports.',
+  h1: 'LTspice Online Alternative — NodeSim vs LTspice',
+  updatedLabel: 'Last updated November 2026',
+  introParagraph:
+    'Analog Devices LTspice has rightly earned its reputation as the workhorse desktop SPICE simulator for switching regulator design and vendor IC verification. Yet there is one glaring gap engineers, Linux developers, and students constantly search for: LTspice has no official online or browser version. Installing LTspice requires native binaries, leaves Linux users relying on Wine workarounds, blocks Chromebook users entirely, and greets newcomers with a spartan 1990s Win32 schematic UI. NodeSim delivers an authentic, zero-install LTspice online alternative powered by ngspice WebAssembly—opening in under five seconds on Windows, macOS, Linux, ChromeOS, or tablets with zero login, animated current flow, an AI circuit tutor, and formatted lab reports.',
+  quickVerdictTitle: 'Quick Verdict: Desktop Vendor Powerhouse vs Zero-Install Browser SPICE',
+  quickVerdictBody:
+    'Stick with desktop LTspice when simulating proprietary Analog Devices / Linear Technology switching ICs, running overnight Monte Carlo sensitivity sweeps across 200+ iterations, or validating custom encrypted vendor subcircuits. Choose NodeSim whenever you need an instant, cross-platform online SPICE simulator for coursework, circuit prototyping, Chromebook/Linux compatibility, intuitive waveform inspection, or instant link sharing.',
+  warningBanner: {
+    lead: 'LTspice does not run natively in a web browser or on Linux/Chromebooks.',
+    body: ' Every "LTspice online" download link claiming a browser edition is either an unofficial server-side queue or spam. NodeSim executes real SPICE simulation locally inside your own browser tab via WebAssembly—no server waitlist, no 100 MB installer, and full Linux/ChromeOS compatibility.',
+  },
+  keywords: [
+    'LTspice online',
+    'LTspice alternative online',
+    'LTspice browser',
+    'free LTspice alternative',
+    'NodeSim vs LTspice',
+    'LTspice Linux Chromebook alternative',
+    'ngspice online simulator',
+    'online SPICE circuit simulator free',
+  ],
+  rows: [
+    {
+      feature: 'Browser / Zero-Install Access',
+      nodesim: '100% browser native — loads in <5 seconds on any OS',
+      competitor: 'None — desktop installer required (~100 MB)',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'OS Support',
+      nodesim: 'Windows, macOS, Linux, Chromebook, iPad, Android',
+      competitor: 'Windows primary; macOS secondary; Linux via Wine only',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'SPICE Simulation Engine',
+      nodesim: 'ngspice (reference open-source SPICE3/XSPICE in WASM)',
+      competitor: 'Proprietary multi-threaded Analog Devices SPICE engine',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Transient / AC / DC Analysis',
+      nodesim: 'Full .tran, .ac Bode (gain + phase), and .op analysis',
+      competitor: 'Full .tran, .ac, .dc, .op, .noise, .tf, .step sweeps',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Schematic Capture UX',
+      nodesim: 'Modern drag-and-drop canvas, live grid, clean dark/light UI',
+      competitor: 'Legacy modal keyboard-first interface (F2/F3/F4/F7/F8 workflow)',
+      nodesimTone: 'good',
+      competitorTone: 'neutral',
+    },
+    {
+      feature: 'Vendor IC Library',
+      nodesim: '85+ standard SPICE models + custom .MODEL / netlist support',
+      competitor: '2,000+ proprietary Analog Devices / Linear Tech IC macromodels',
+      nodesimTone: 'neutral',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Shareable Links',
+      nodesim: 'Instant single URL (#circuit=...) — open & run in collaborator browser',
+      competitor: 'Must email .asc files plus any custom .asy / .lib dependencies',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: '60 FPS Current Flow Visuals',
+      nodesim: 'Real SPICE-driven animated current particles on schematic wires',
+      competitor: 'Static schematic (click wire post-run for waveform only)',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'AI Circuit Tutor',
+      nodesim: 'Explains circuit theory, cutoff math, and waveform anomalies',
+      competitor: 'None',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'Lab Report PDF Export',
+      nodesim: 'One-click IEEE/DVR engineering PDF report',
+      competitor: 'Manual plot image export / print-to-PDF only',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'License & Privacy',
+      nodesim: '100% Free & MIT Open Source; runs locally in WASM',
+      competitor: 'Freeware closed-source proprietary binary',
+      nodesimTone: 'good',
+    },
+  ],
+  sections: [
+    {
+      heading: '1. Comparing SPICE Math: ngspice WASM vs LTspice Engine',
+      paragraphs: [
+        'A common concern among analog engineers evaluating a browser simulator is whether results will hold up next to desktop LTspice. Unlike toy JavaScript circuit visualizers, NodeSim runs actual ngspice—the flagship open-source successor to UC Berkeley SPICE3f5—compiled natively to WebAssembly.',
+        'Under the hood, ngspice and LTspice share the same mathematical lineage: Modified Nodal Analysis (MNA) stamps for resistors, capacitors, inductors, controlled sources, coupled magnetics, and differential equations integrated via Trapezoidal or Gear methods with adaptive timestep control. For RLC resonance, RC/RL time constants, Sallen-Key or active filters, ideal and standard BJT/MOSFET amplifiers (such as 2N2222, 2N3904, 2N7000, IRF540), rectifier ripples, and Zener clamps, NodeSim produces voltage and current curves that align cleanly with desktop LTspice runs.',
+        'Where LTspice pulls ahead mathematically is large-scale proprietary IC optimization: Analog Devices engineers customized LTspice\'s solver heuristics specifically to converge rapidly on encrypted multi-hundred-transistor switching-regulator macromodels (such as LT3045 or LTC3891) across dozens of desktop CPU threads.',
+      ],
+    },
+    {
+      heading: '2. Why Engineers Use NodeSim Alongside LTspice Daily',
+      paragraphs: [
+        'Even seasoned hardware engineers with LTspice already installed on their office workstation regularly hit situations where a native desktop install gets in the way. NodeSim acts as the zero-friction companion and browser workspace across all those scenarios:',
+      ],
+      bullets: [
+        {
+          lead: 'Linux, ChromeOS, and Restricted Lab PCs: ',
+          body: 'University library terminals and engineering exam proctoring systems lock down executable installers, while Chromebooks and Linux laptops cannot run LTspice natively without Wine compatibility layers. NodeSim opens seamlessly in Chrome, Firefox, Edge, or Safari on any operating system.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'What is a free LTspice alternative online?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'NodeSim is a free LTspice alternative that runs entirely in your browser. It uses ngspice, the open-source SPICE engine, compiled to WebAssembly. No download, no account, and no license required. It supports transient, AC sweep, and DC operating point analysis.',
+        {
+          lead: 'Frictionless Schematic Sharing (.asc Dependency Hell Fixed): ',
+          body: 'Sharing an LTspice design means zipping an .asc file alongside custom symbols and external .include libraries—and hoping your recipient uses identical directory paths. NodeSim serializes the complete circuit into a single compressed #circuit= URL. Paste it into GitHub Issues, Stack Exchange, or Slack and your colleague sees the identical schematic and waveform in one click.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Is NodeSim as accurate as LTspice?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Both simulators use SPICE engines. LTspice uses a proprietary Analog Devices SPICE engine with an enormous vendor component library. NodeSim uses ngspice, the reference open-source SPICE implementation. For standard circuits — RC filters, op-amps, BJTs, MOSFETs, power supplies — simulation results are equivalent.',
+        {
+          lead: 'Intuitive Schematic Capture for Newcomers: ',
+          body: 'LTspice\'s quirky modal hotkeys (cut with scissors instead of Delete, click-drag-click mouse muscle memory, unintuitive Mac toolbar layout) steepen the learning curve for students who just want to test a circuit theorem in ten minutes. NodeSim uses familiar modern vector CAD interactions with zero learning curve.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I use LTspice on Mac or Linux?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'LTspice XVII officially supports Windows. The macOS version exists but lags behind. There is no Linux version. NodeSim works on any operating system with a modern browser — Windows, macOS, Linux, Chromebook, iPad, or Android tablet.',
+        {
+          lead: 'Embedded Interactive Learning & Lab Reports: ',
+          body: 'NodeSim exports print-ready IEEE/DVR PDF lab reports containing node operating tables and plotted graphs, and offers an AI tutor that explains why your phase margin dropped or why a common-emitter output clipped.',
         },
-      },
-    ],
-  };
-
-  return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '860px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.7', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SEO
-        title="LTspice Online Alternative — Free Browser SPICE Simulator | NodeSim"
-        description="Looking for LTspice online? NodeSim is a free browser-based SPICE simulator powered by ngspice WASM. No install, no account. Transient, AC sweep, DC analysis — compare NodeSim vs LTspice XVII."
-        url="https://www.nodesimapp.com/compare/ltspice"
-        canonical="https://www.nodesimapp.com/compare/ltspice"
-      />
-      <Helmet>
-        <meta name="keywords" content="LTspice online, LTspice alternative online, LTspice browser, free LTspice alternative, NodeSim vs LTspice, LTspice XVII alternative, SPICE simulator online, ngspice browser, circuit simulator no install" />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
-
-      {/* Breadcrumb */}
-      <nav style={{ fontSize: 13, color: '#64748b', marginBottom: '1.5rem' }}>
-        <Link to="/" style={{ color: '#64748b' }}>Home</Link>
-        {' › '}
-        <Link to="/compare" style={{ color: '#64748b' }}>Compare</Link>
-        {' › '}
-        <span>NodeSim vs LTspice</span>
-      </nav>
-
-      <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', marginBottom: '0.5rem', color: '#10b981', lineHeight: 1.2 }}>
-        LTspice Online Alternative — NodeSim vs LTspice XVII
-      </h1>
-      <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '1.5rem' }}>Last updated November 2026</p>
-
-      <p style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>
-        <strong>LTspice XVII has no browser or online version.</strong> It requires a local Windows/macOS installation — which makes it unavailable on Linux, Chromebook, school computers, or when you need to simulate quickly on a friend's laptop.
-      </p>
-      <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>
-        <strong>NodeSim</strong> is a free, open-source SPICE simulator that runs <em>entirely in your browser</em> using ngspice compiled to WebAssembly. No download. No account. Open Chrome and start simulating in under 5 seconds.
-      </p>
-
-      {/* Quick verdict */}
-      <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 12, padding: '1.25rem 1.5rem', marginBottom: '2.5rem' }}>
-        <strong style={{ color: '#4ade80' }}>⚡ Quick Verdict</strong>
-        <p style={{ margin: '0.5rem 0 0', color: '#a7f3d0' }}>
-          If you need <strong>a web-based, zero-install LTspice alternative</strong> for learning, lab prep, or quick circuit checks — NodeSim is the best free option available today. If you're doing deep commercial IC design with vendor SPICE models, LTspice remains the professional tool.
-        </p>
-      </div>
-
-      <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1.25rem' }}>
-        Feature Comparison: NodeSim vs LTspice XVII
-      </h2>
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0f172a', textAlign: 'left', color: '#ffffff' }}>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Feature</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>NodeSim ✅</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>LTspice XVII</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Platform</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80', fontWeight: 600 }}>Any browser — Windows, Mac, Linux, Chromebook</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#f87171' }}>Windows & macOS only (install required)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Installation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80', fontWeight: 600 }}>None — open browser and start</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Download + install (~100 MB)</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Account Required</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>No — anonymous use</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>No (but update/download requires Analog.com)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Simulation Engine</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>ngspice (open-source SPICE, WASM)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Proprietary Analog Devices SPICE</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Transient Analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AC Sweep / Bode Plot</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>DC Operating Point</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Component Library</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>85+ standard SPICE models</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>Massive vendor library (Analog Devices ICs)</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Price</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80', fontWeight: 600 }}>100% Free & Open Source (MIT)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Free (proprietary, no source)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AI Circuit Tutor</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ Built-in AI explanation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Lab Report PDF Export</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ 1-click IEEE/DVR PDF</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Manual screenshot only</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>60 FPS Current Animation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ SPICE-accurate current particles</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Learning Curve</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>Beginner friendly</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#f87171' }}>Steep — SPICE netlist experience needed</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          Why Students and Educators Choose NodeSim Over LTspice
-        </h2>
-        <ul style={{ paddingLeft: '1.5rem', lineHeight: 2 }}>
-          <li><strong>No IT headache:</strong> LTspice doesn't install on school Chromebooks, lab Linux machines, or iPad. NodeSim opens in any browser.</li>
-          <li><strong>Instant sharing:</strong> Share your circuit with one URL — your professor or classmate opens it instantly, no install needed.</li>
-          <li><strong>Built for learning:</strong> Built-in AI Tutor explains why your waveform looks the way it does — LTspice gives you raw data with no context.</li>
-          <li><strong>Lab reports in one click:</strong> Generate a formatted IEEE-style PDF report directly from the simulator — waveforms, schematic, and analysis included.</li>
-          <li><strong>Works on any device:</strong> Works on a 2015 laptop, a Mac, or a school tablet. LTspice requires a modern Windows/macOS install.</li>
-        </ul>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          When LTspice is Still the Right Choice
-        </h2>
-        <p>
-          LTspice is the professional tool of choice for <strong>deep analog IC design</strong> using real Analog Devices component models (ADA4807, LT3080, etc.), complex switching power supply design with vendor-specific MOSFET models, and large-scale professional circuit verification. If you are designing production hardware, LTspice's vendor library is irreplaceable.
-        </p>
-        <p style={{ marginTop: '0.75rem' }}>
-          For <strong>university labs, homework circuits, learning, or any circuit that uses standard transistors, op-amps, RC filters, or basic power supplies</strong> — NodeSim is faster, easier, and free.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          Frequently Asked Questions
-        </h2>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <strong style={{ color: '#94a3b8' }}>Q: Is there a web version or online version of LTspice?</strong>
-          <p style={{ marginTop: '0.4rem' }}>No. Analog Devices / LTspice XVII has no official web or cloud-based version. NodeSim is the closest free browser-based equivalent using ngspice.</p>
-        </div>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <strong style={{ color: '#94a3b8' }}>Q: Can NodeSim open LTspice .asc files?</strong>
-          <p style={{ marginTop: '0.4rem' }}>Not currently. NodeSim uses its own schematic format. You would need to redraw the circuit using NodeSim's component palette.</p>
-        </div>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <strong style={{ color: '#94a3b8' }}>Q: Is NodeSim good enough for university lab reports?</strong>
-          <p style={{ marginTop: '0.4rem' }}>Yes. NodeSim's ngspice engine produces accurate transient and AC results for all standard university circuits. The built-in PDF report generator even formats results in IEEE-style layout for submission.</p>
-        </div>
-        <div>
-          <strong style={{ color: '#94a3b8' }}>Q: Does NodeSim work on Linux?</strong>
-          <p style={{ marginTop: '0.4rem' }}>Yes — it runs in any browser. Firefox, Chrome, Chromium on any Linux distribution. No installation required.</p>
-        </div>
-      </section>
-
-      <div style={{ textAlign: 'center', marginTop: '3rem', marginBottom: '2rem' }}>
-        <Link
-          to="/simulator"
-          style={{
-            display: 'inline-block',
-            backgroundColor: '#10b981',
-            color: '#0f172a',
-            padding: '1rem 2.5rem',
-            borderRadius: '0.5rem',
-            fontWeight: 'bold',
-            textDecoration: 'none',
-            fontSize: '1.1rem',
-          }}
-        >
-          Try NodeSim Free — No Install, No Account →
-        </Link>
-        <p style={{ marginTop: '0.75rem', color: '#64748b', fontSize: '0.9rem' }}>
-          Opens instantly in your browser. No download. No sign-up.
-        </p>
-      </div>
-
-      {/* Cross-links */}
-      <div className="tutorial-crosslinks">
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginRight: 4 }}>More comparisons:</span>
-        <Link to="/compare/multisim">NodeSim vs Multisim</Link>
-        <Link to="/compare/falstad">NodeSim vs Falstad</Link>
-        <Link to="/compare/circuitlab">NodeSim vs CircuitLab</Link>
-        <Link to="/compare/tinkercad">NodeSim vs Tinkercad</Link>
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Tutorials:</span>
-        <Link to="/tutorials/rc-circuit">RC Circuit</Link>
-        <Link to="/tutorials/op-amp">Op-Amp</Link>
-        <Link to="/tutorials/transistor-amplifier">Transistor Amplifier</Link>
-        <Link to="/tutorials/555-timer">555 Timer</Link>
-      </div>
-    </div>
-  );
+      ],
+    },
+    {
+      heading: '3. Honest Trade-Offs: When Desktop LTspice Remains Irreplaceable',
+      paragraphs: [
+        'To choose responsibly between NodeSim and LTspice, consider the scope of your design:',
+        'If your workflow centers on designing a 48V-to-1.2V multi-phase synchronous buck converter using specific Analog Devices / Linear Technology controller chips, performing 1,000-run Monte Carlo component tolerance histograms, or importing third-party encrypted PSpice subcircuits for an IGBT power stage, LTspice on a multi-core desktop workstation is objectively the better tool. WebAssembly executes inside a single-tab browser memory limit and does not include proprietary Analog Devices vendor silicon models.',
+        'For foundational analog electronics, sensor front-ends, active filters, diode/transistor stages, power electronics fundamentals, student coursework, and fast browser-based design validation across teams, NodeSim delivers the SPICE accuracy you expect without installing anything.',
+      ],
+    },
+    {
+      heading: '4. Quick Migration Guide & Shared Feature Workflow for LTspice Users',
+      paragraphs: [
+        'Transitioning a classic analog testbench from LTspice into NodeSim takes under two minutes. Drop your voltage/pulse/sine sources from the Sources palette, select standard R/L/C passives, op-amps, or discrete 2N3904/2N2222/MOSFET models, wire them on the canvas using click-pin-to-pin routing, choose Transient (.tran), AC Sweep (.ac), or DC Operating Point (.op), and click Run. All computations stay client-side inside your browser—no circuit schematics leave your device unless you explicitly generate a share link.',
+        'Seasoned LTspice users also ask how advanced sweeps compare outside simple single-run transient scopes. Inside NodeSim, you can inspect multi-run Parametric Sweeps (.step) across component values, characterize thermal semiconductor drift with Temperature Sweeps (.step temp), and evaluate input/output RMS thermal spectral density cleanly with Spectral Noise Analysis (.noise) straight from interactive panels—no memorizing cryptic Win32 dot-directive syntax switches just to vary a resistor across five tolerances.',
+        'For university lab courses and distributed hardware engineering reviews, NodeSim also closes LTspice’s toughest usability bottleneck: reproducibility on restricted machines. Instead of troubleshooting Wine font scaling on Linux, macOS hotkeys, or IT installer locks on campus lab terminals, every participant opens the exact shared #circuit= link or /c/ URL in their browser and inspects identical ngspice physics—then downloads clean CSV arrays or formatted IEEE lab report PDFs in one click.',
+        'Better still, beginners learning circuit theory can watch live 60 FPS animated current particles flow directly along schematic wires in NodeSim, seeing immediately whether a forward-biased diode conducts or where capacitor charging current reverses during an RLC transient—feedback desktop LTspice never surfaces while staring at static post-run probe traces.',
+      ],
+      bullets: [
+        {
+          lead: 'KiCad & Standard SPICE Portability: ',
+          body: 'Validating an analog block quickly inside NodeSim never strands your work—export clean SPICE .cir netlists or KiCad .net netlists whenever you are ready to hand off to desktop LTspice or PCB CAD.',
+        },
+        {
+          lead: 'Curated Library of 54+ Reference Designs: ',
+          body: 'Instead of hunting old Yahoo Groups archives for beginner schematics, open pre-wired Sallen-Key active filters, BJT differential pairs, 555 PWM drivers, and switching buck stages immediately in NodeSim.',
+        },
+      ],
+    },
+  ],
+  faqs: [
+    {
+      question: 'Is there an official online or web-browser version of LTspice?',
+      answer:
+        'No. Analog Devices distributes LTspice only as a native Windows and macOS desktop installer. NodeSim fills that gap by running real open-source ngspice compiled to WebAssembly directly inside any modern web browser.',
+    },
+    {
+      question: 'How close are NodeSim waveforms to LTspice simulations?',
+      answer:
+        'Because NodeSim runs the authentic ngspice C SPICE engine (rather than a simplified JavaScript toy solver), standard passive, op-amp, diode, BJT, and MOSFET circuits yield mathematically equivalent transient, AC Bode, and DC operating point results.',
+    },
+    {
+      question: 'Can I run NodeSim on a Chromebook, iPad, or Ubuntu Linux laptop without Wine?',
+      answer:
+        'Yes. Everything executes client-side via WebAssembly inside Chrome, Firefox, Edge, or Safari, making NodeSim one of the cleanest ways to run true SPICE simulations on Chromebooks, Linux desktops, and locked-down school PCs.',
+    },
+    {
+      question: 'Is NodeSim free for commercial work as well as students?',
+      answer:
+        'Yes. NodeSim is 100% free and open source under the MIT license with no paid seat restrictions, no watermarks, and no account sign-in gate.',
+    },
+  ],
+  ctaText: 'Run Real Browser SPICE Free — Try NodeSim',
 };
+
+const VsLtspice: React.FC = () => <CompareLayout spec={LTSPICE_SPEC} />;
 
 export default VsLtspice;

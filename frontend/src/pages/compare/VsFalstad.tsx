@@ -1,240 +1,197 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { CompareLayout, type ComparePageSpec } from '../../components/CompareLayout';
 
-const VsFalstad: React.FC = () => {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Is Falstad circuit simulator accurate for lab reports?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No. Falstad uses a custom simplified solver — it is not a SPICE simulator and cannot reliably reproduce results for engineering lab reports or academic submissions. For accurate circuit simulation, use NodeSim which is powered by ngspice, the reference open-source SPICE engine.',
+const FALSTAD_SPEC: ComparePageSpec = {
+  competitorName: 'Falstad',
+  slug: 'falstad',
+  title: 'Falstad Circuit Simulator Alternative — Free SPICE Browser Simulator | NodeSim',
+  description:
+    'Compare NodeSim vs Falstad CircuitJS. Both run free in your browser with animated current flow, but NodeSim replaces Falstad\'s simplified solver with real ngspice WASM SPICE analysis, Bode plots, and IEEE lab reports.',
+  h1: 'Falstad Circuit Simulator Alternative — NodeSim vs Falstad',
+  updatedLabel: 'Last updated November 2026',
+  introParagraph:
+    'Paul Falstad\'s CircuitJS applet has taught millions of students how electricity behaves thanks to its signature moving current dots and instant click-to-toggle switches. For quick intuitive demos, it remains an enduring classic. However, engineers and university students quickly encounter a hidden trap when relying on CircuitJS for lab verification or amplifier design: Falstad is not a true SPICE simulator. NodeSim preserves the zero-install browser immediacy and 60 FPS animated current visualization while swapping the underlying math engine for industry-standard ngspice compiled to WebAssembly—giving you LTspice-grade numerical accuracy, full Bode frequency sweeps, dark/light schematic drafting, and one-click PDF lab reports for free.',
+  quickVerdictTitle: 'Quick Verdict: Classroom Toy Math vs Publication-Grade ngspice',
+  quickVerdictBody:
+    'Choose Falstad CircuitJS when you want a zero-friction sandbox where you can toggle mechanical switches mid-stream to build intuition. Switch to NodeSim when your circuit requires real SPICE convergence, Bode magnitude/phase sweeps, accurate BJT/MOSFET non-linear models, AI step-by-step circuit tutoring, or IEEE-style PDF lab reports.',
+  warningBanner: {
+    lead: 'Falstad uses a simplified non-SPICE solver.',
+    body: ' While great for visual demos, CircuitJS uses simplified linearized companion models and fixed interactive timesteps that can mispredict stiff switching transients, diode reverse recovery, op-amp gain-bandwidth clipping, and Bode phase margins compared to ngspice or LTspice.',
+  },
+  keywords: [
+    'Falstad alternative',
+    'Falstad circuit simulator alternative',
+    'Falstad vs NodeSim',
+    'CircuitJS alternative',
+    'Falstad SPICE accuracy',
+    'accurate online circuit simulator free',
+    'ngspice browser simulator',
+    'free SPICE simulator with current flow',
+  ],
+  rows: [
+    {
+      feature: 'Numerical Solver Engine',
+      nodesim: 'ngspice — full open-source SPICE3f5/XSPICE engine (WASM)',
+      competitor: 'Custom simplified fixed-timestep MNA interactive applet',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'SPICE Result Agreement',
+      nodesim: 'Matches desktop ngspice / LTspice standard passive & active models',
+      competitor: 'Simplified transistor/op-amp equations can diverge under stiff loads',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'AC Sweep & Bode Plots',
+      nodesim: 'Full .ac logarithmic decade sweep with magnitude (dB) and phase (deg)',
+      competitor: 'Basic built-in frequency plotter lacks standard SPICE .ac rigor',
+      nodesimTone: 'good',
+      competitorTone: 'neutral',
+    },
+    {
+      feature: 'Transient & Convergent Stepping',
+      nodesim: 'Adaptive SPICE Newton-Raphson + Gear/Trapezoidal integration',
+      competitor: 'Fixed frame timestep (can diverge or require manual timestep tweak)',
+      nodesimTone: 'good',
+      competitorTone: 'neutral',
+    },
+    {
+      feature: '60 FPS Current Animation',
+      nodesim: 'SPICE-accurate animated current flow + wire voltage heatmap',
+      competitor: 'Iconic moving current dots + green/red voltage wire coloring',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Real-Time Interactive Toggling',
+      nodesim: 'Run-and-inspect transient/AC/DC analysis with live probe cursors',
+      competitor: 'Live continuous play/pause + clickable SPDT switches and sliders',
+      nodesimTone: 'neutral',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Semiconductor Device Models',
+      nodesim: 'Standard SPICE .MODEL cards (Gummel-Poon BJTs, Level-1 MOSFETs, Zeners)',
+      competitor: 'Simplified ideal/three-parameter educational transistors',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'Modern Schematic Editor UI',
+      nodesim: 'Clean dark/light workspace, snap-to-grid wires, named nets, multi-channel grapher',
+      competitor: 'Dense legacy Java-ported right-click menu interface',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'AI Circuit Tutor',
+      nodesim: 'Built-in KVL/KCL derivation & waveform explainer included free',
+      competitor: 'None',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'Lab Report / KiCad Export',
+      nodesim: 'One-click IEEE/DVR PDF lab report + KiCad netlist export',
+      competitor: 'Text netlist/link export only; no formatted PDF report or KiCad netlist',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'Price & License',
+      nodesim: '100% Free & MIT Open Source (zero account required)',
+      competitor: '100% Free & GPL Open Source (zero account required)',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+  ],
+  sections: [
+    {
+      heading: '1. Why Falstad CircuitJS Diverges from Real SPICE Engines',
+      paragraphs: [
+        'To achieve real-time 60-frames-per-second continuous animation inside early 2000s Java browsers (and later GWT JavaScript), Paul Falstad made deliberate mathematical compromises. Rather than solving full non-linear differential-algebraic systems with adaptive local truncation error control and industry semiconductor models, CircuitJS steps forward with a constant microsecond timestep and simplified piecewise or textbook device approximations.',
+        'For a resistive voltage divider or an introductory full-wave bridge rectifier with large capacitors, those approximations look close enough visually. Trouble emerges when you move into circuits with fast switching transitions, coupled inductors, multi-pole active filters, or BJT thermal and Early-effect biasing. Small step-size artifacts can manifest as numerical ringing or optimistic gain/bandwidth estimates that contradict both physical bench measurements and university SPICE grading keys.',
+        'NodeSim eliminates that mismatch cleanly. Because the simulator executes compiled ngspice C code inside a WebAssembly worker thread, you do not have to double-check a lab circuit twice—once visually in Falstad and again in a clunky desktop SPICE program before turning in your assignment. One schematic delivers both the moving current intuition and the exact SPICE number.',
+      ],
+    },
+    {
+      heading: '2. Comparing Waveform Graphing, Bode Plots, and AC Analysis',
+      paragraphs: [
+        'Inspecting waveforms in CircuitJS typically involves right-clicking components to "View in Scope" and juggling a row of narrow stacked strips along the bottom edge of the screen. Measuring exact 10%-to-90% rise time, peak overshoot percentage, RMS ripple, or -3 dB cutoff frequency often requires eyeballing tiny pixelated grid ticks.',
+        'NodeSim separates circuit capture from dedicated multi-trace scientific instrumentation:',
+      ],
+      bullets: [
+        {
+          lead: 'Synchronized Multi-Channel Oscilloscope: ',
+          body: 'Plot differential node pairs, resistor currents, and source voltages on shared or stacked axes with zoomable time cursors and automatic Vpp, Vrms, and frequency telemetry.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'What is a better alternative to Falstad circuit simulator?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'NodeSim is a free Falstad alternative that uses ngspice WASM for real SPICE accuracy. It supports transient, AC sweep, DC analysis, and exports IEEE-format lab report PDFs. Like Falstad, it runs entirely in the browser with no account required.',
+        {
+          lead: 'Dedicated .ac Bode Plotter: ',
+          body: 'Sweep frequency cleanly from sub-Hertz to tens of Megahertz in one run, generating true logarithmic gain (dB) and phase (degrees) curves—essential for checking op-amp stability and passive filter attenuation.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Does Falstad do AC analysis or Bode plots?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Falstad has a frequency analysis mode but it is not a full SPICE AC sweep. It does not produce accurate Bode plots with correct phase margin. NodeSim supports full SPICE .ac analysis giving accurate gain and phase vs frequency plots.',
+        {
+          lead: 'SPICE .op Operating Point Inspection: ',
+          body: 'Inspect steady-state bias voltages at every circuit node simultaneously before applying AC or transient excitation, making it effortless to verify V_CE, V_BE, or op-amp virtual ground symmetry.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Is NodeSim better than Falstad for students?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'For serious academic work — lab reports, op-amp analysis, filter design, transistor biasing — NodeSim is better because it uses real SPICE. For pure visual intuition (watching current "flow" as animated dots), Falstad\'s animated display is unique. NodeSim offers 60 FPS SPICE-accurate current particle animation plus correct numerical results.',
+      ],
+    },
+    {
+      heading: '3. Modern Schematic UX vs Legacy Java Applet Workflow',
+      paragraphs: [
+        'Anyone who has drafted a 25-component circuit in Falstad remembers its classic idiosyncrasies: memorizing dozens of single-letter keyboard shortcuts just to wire a capacitor vs a ground symbol, accidentally overwriting an adjacent component when dragging nodes, and wrestling with dark black backgrounds where text labels collide with overlapping scope strips.',
+        'NodeSim brings modern CAD ergonomics directly into the browser without sacrificing keyboard speed. Components live inside a categorized left-hand library with immediate search, snap cleanly to grid pins, expose every SPICE parameter in a right-hand Properties inspector, and support clean Undo/Redo, named nets, copy-paste, and pan/zoom across dense schematics. Furthermore, shareable URLs use compressed JSON state hashes (#circuit=...) just like Falstad\'s URL sharing workflow, so sending a working circuit to a lab partner on Discord or Slack takes one copy-paste.',
+      ],
+    },
+    {
+      heading: '4. When Falstad CircuitJS Still Shines—And Where NodeSim Takes Over',
+      paragraphs: [
+        'Credit where credit is due: Falstad remains hard to beat for pure interactive play during live classroom lectures. Being able to click a pushbutton switch, drag a potentiometer slider smoothly while the waveform scrolls continuously like a physical benchtop scope, and observe logic gates toggle instantaneously is tremendously engaging for first-hour explanations of how a capacitor charges or how an SR latch remembers state.',
+        'For real engineering analysis, filter verification, op-amp saturation boundaries, transistor biasing, and submission-ready lab reports, however, NodeSim bridges the gap between Falstad’s accessibility and true ngspice SPICE simulation.',
+        'Consider three everyday places where desktop-grade ngspice inside NodeSim pays immediate dividends over Falstad: first, stiff switching power electronics (buck converters, inductive flyback clamping, and PWM gate transitions) where fixed-step companion solvers either distort switching spikes or force manual timestep tuning; second, active op-amp and BJT frequency designs where accurate logarithmic Bode phase margin, Gain-Bandwidth roll-off, and small-signal Q-point sensitivity across temperature must align with physical bench measurements and grading rubrics; third, engineering documentation—since NodeSim bundles interactive 60 FPS particle visuals alongside multi-channel precision cursors, CSV waveform export, KiCad netlists, and 1-click IEEE lab report PDFs without throwing away visual intuition.',
+      ],
+      bullets: [
+        {
+          lead: 'Parametric Tolerance & Thermal Sweeps: ',
+          body: 'Step capacitor or resistor values cleanly across .step lists and sweep semiconductor temperatures from −40 °C to +125 °C natively, rather than manually editing single values between runs.',
         },
+        {
+          lead: '54+ Verified ECE Reference Templates: ',
+          body: 'Start cleanly from tested differential pairs, Sallen-Key Butterworth filters, Wien bridge oscillators, Class-AB push-pull drivers, and full-wave bridges with real ngspice models.',
+        },
+        {
+          lead: 'Standard SPICE .cir & KiCad .net Bridges: ',
+          body: 'Instead of trapping experiments inside proprietary CircuitJS ASCII text exports, NodeSim exports industry-standard SPICE netlists and KiCad netlists alongside raw CSV plots and formatted IEEE PDF lab reports.',
+        },
+        {
+          lead: 'Spectral Noise Density (.noise) & AI Explanations: ',
+          body: 'Measure input-referred and output spot noise in V/√Hz across resistors and semiconductors natively, and invoke the built-in AI Circuit Tutor whenever an exponential RC curve or op-amp gain derivation needs a clearer step-by-step walkthrough.',
+        },
+      ],
+    },
+  ],
+  faqs: [
+    {
+      question: 'Is Falstad circuit simulator accurate enough for university engineering lab reports?',
+      answer:
+        'Not reliably. Falstad uses a simplified non-SPICE solver designed for fast visual animation, so op-amp frequency roll-off, BJT Q-points, and switching ripples can deviate from standard SPICE predictions. NodeSim runs real ngspice WASM so your simulated curves match university SPICE benchmarks and hardware expectations.',
       },
-    ],
-  };
-
-  return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '860px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.7', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SEO
-        title="Falstad Circuit Simulator Alternative — Free SPICE Browser Simulator | NodeSim"
-        description="Looking for a Falstad alternative with real SPICE accuracy? NodeSim uses ngspice WASM — accurate transient, AC, DC analysis, PDF lab reports, AI tutor. Free, no login."
-        url="https://www.nodesimapp.com/compare/falstad"
-        canonical="https://www.nodesimapp.com/compare/falstad"
-      />
-      <Helmet>
-        <meta name="keywords" content="Falstad alternative, Falstad circuit simulator alternative, Falstad vs NodeSim, Falstad SPICE, free circuit simulator browser, accurate circuit simulator online, ngspice online, Falstad circuit simulator" />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
-
-      {/* Breadcrumb */}
-      <nav style={{ fontSize: 13, color: '#64748b', marginBottom: '1.5rem' }}>
-        <Link to="/" style={{ color: '#64748b' }}>Home</Link>
-        {' › '}
-        <Link to="/compare" style={{ color: '#64748b' }}>Compare</Link>
-        {' › '}
-        <span>NodeSim vs Falstad</span>
-      </nav>
-
-      <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', marginBottom: '0.5rem', color: '#10b981', lineHeight: 1.2 }}>
-        Falstad Circuit Simulator Alternative — NodeSim vs Falstad
-      </h1>
-      <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '1.5rem' }}>Last updated November 2026</p>
-
-      <p style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>
-        Falstad's circuit simulator is a beloved beginner tool — famous for its animated "water flow" current visualization. But there's a critical limitation engineers and students eventually hit: <strong>Falstad is not a SPICE simulator.</strong>
-      </p>
-      <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>
-        <strong>NodeSim</strong> gives you the best of both worlds: a modern, beginner-friendly web interface <em>plus</em> a real ngspice SPICE engine running under the hood. Same zero-install browser experience. Actual engineering accuracy.
-      </p>
-
-      {/* Warning banner */}
-      <div style={{ background: 'rgba(234,88,12,0.1)', border: '1px solid rgba(234,88,12,0.3)', borderRadius: 12, padding: '1rem 1.5rem', marginBottom: '2rem' }}>
-        <strong style={{ color: '#fb923c' }}>⚠️ Falstad is not a SPICE simulator.</strong>
-        <span style={{ color: '#fdba74' }}> Its simplified custom solver cannot accurately replicate op-amp frequency response, BJT Q-point analysis, or filter roll-off. If you're submitting lab results for academic grading, Falstad results may not match expected SPICE values.</span>
-      </div>
-
-      <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1.25rem' }}>
-        Feature Comparison: NodeSim vs Falstad
-      </h2>
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0f172a', textAlign: 'left', color: '#ffffff' }}>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Feature</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>NodeSim ✅</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Falstad</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Simulation Engine</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80', fontWeight: 600 }}>ngspice — industry-standard SPICE (WASM)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#f87171' }}>Custom simplified non-SPICE solver</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>SPICE Accuracy</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ Full SPICE — matches LTspice results</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#f87171' }}>❌ Approximate — may diverge from SPICE</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Transient Analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full .tran SPICE</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Simplified real-time animation</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AC Sweep / Bode Plot</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Accurate .ac analysis with phase</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Basic frequency mode — not full SPICE AC</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>DC Operating Point</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full .op analysis with node voltages</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Basic steady-state only</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>60 FPS Current Visualization</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ SPICE-accurate animated particles</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ Famous "water flow" animation</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Modern UI / Dark Mode</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ Modern dark/light interface</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Classic Java-era interface</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AI Circuit Tutor</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ Explains waveforms and circuit behavior</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Lab Report PDF</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ 1-click IEEE/DVR PDF export</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not available</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Open Source</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>✅ MIT licensed</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Open source (Java)</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Price / Login</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>Free, no account</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#4ade80' }}>Free, no account</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          Why Falstad's Accuracy Falls Short for Engineering
-        </h2>
-        <p>
-          Falstad's simulator uses a simplified Modified Nodal Analysis (MNA) approach with many behavioral approximations baked in. For <strong>basic DC circuits</strong> (Ohm's law, Kirchhoff's laws, simple RC charging) the results look reasonable. But for anything more complex:
-        </p>
-        <ul style={{ paddingLeft: '1.5rem', lineHeight: 2, marginTop: '0.5rem' }}>
-          <li><strong>Op-amp frequency response</strong> — Falstad uses a simplified op-amp model that doesn't accurately model gain-bandwidth product or phase margin. NodeSim uses a full SPICE op-amp model (LM741, LM358, TL071).</li>
-          <li><strong>BJT biasing and Q-point</strong> — Falstad's BJT model is simplified. For a common-emitter amplifier with real biasing, NodeSim's ngspice gives the correct collector current, V_CE, and voltage gain.</li>
-          <li><strong>Filter roll-off at high frequencies</strong> — Falstad's AC frequency mode is not a true SPICE sweep and can produce incorrect Bode plots at high frequencies.</li>
-          <li><strong>Switching circuits (555 timer, buck converters)</strong> — Timing-dependent switching circuits often behave incorrectly in Falstad. NodeSim's transient solver handles them accurately.</li>
-        </ul>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          When Falstad is Still a Good Choice
-        </h2>
-        <p>
-          Falstad is genuinely excellent for <strong>visual intuition at the K-12 and early undergraduate level</strong>. Its animated current flow helps absolute beginners understand what current actually does in a circuit — a genuinely unique teaching tool. If you're a first-semester student who just needs to see current flowing through a resistor, Falstad is great.
-        </p>
-        <p style={{ marginTop: '0.75rem' }}>
-          Once you need to <strong>submit accurate lab results, verify waveforms numerically, or simulate anything beyond the simplest circuits</strong>, you need a real SPICE engine — and that's NodeSim.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-          Frequently Asked Questions
-        </h2>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <strong style={{ color: '#94a3b8' }}>Q: Can NodeSim do what Falstad does?</strong>
-          <p style={{ marginTop: '0.4rem' }}>Yes, and more. NodeSim runs in the browser with no install, has animated current flow visualization (60 FPS particle animation with real SPICE current values), and adds full SPICE accuracy, an AI tutor, and PDF lab report export.</p>
-        </div>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <strong style={{ color: '#94a3b8' }}>Q: Is NodeSim harder to use than Falstad?</strong>
-          <p style={{ marginTop: '0.4rem' }}>No. Both use drag-and-drop schematic editors. NodeSim's UI is arguably more polished — modern dark interface, labeled component palette, and an interactive Welcome Tour. First-time users are running their first simulation within 2 minutes.</p>
-        </div>
-        <div>
-          <strong style={{ color: '#94a3b8' }}>Q: Which is better for ECE/EEE university labs?</strong>
-          <p style={{ marginTop: '0.4rem' }}>NodeSim — because it uses real SPICE. Lab experiments for analog electronics, power electronics, or signals & systems courses require accurate transient and AC analysis. NodeSim produces results that match what your professor's textbook expects.</p>
-        </div>
-      </section>
-
-      <div style={{ textAlign: 'center', marginTop: '3rem', marginBottom: '2rem' }}>
-        <Link
-          to="/simulator"
-          style={{
-            display: 'inline-block',
-            backgroundColor: '#10b981',
-            color: '#0f172a',
-            padding: '1rem 2.5rem',
-            borderRadius: '0.5rem',
-            fontWeight: 'bold',
-            textDecoration: 'none',
-            fontSize: '1.1rem',
-          }}
-        >
-          Try NodeSim Free — Real SPICE in Your Browser →
-        </Link>
-        <p style={{ marginTop: '0.75rem', color: '#64748b', fontSize: '0.9rem' }}>
-          Opens instantly in any browser. No download. No sign-up.
-        </p>
-      </div>
-
-      {/* Cross-links */}
-      <div className="tutorial-crosslinks">
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginRight: 4 }}>More comparisons:</span>
-        <Link to="/compare/multisim">NodeSim vs Multisim</Link>
-        <Link to="/compare/ltspice">NodeSim vs LTspice</Link>
-        <Link to="/compare/circuitlab">NodeSim vs CircuitLab</Link>
-        <Link to="/compare/tinkercad">NodeSim vs Tinkercad</Link>
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Tutorials:</span>
-        <Link to="/tutorials/rc-circuit">RC Circuit</Link>
-        <Link to="/tutorials/op-amp">Op-Amp</Link>
-        <Link to="/tutorials/transistor-amplifier">Transistor Amplifier</Link>
-        <Link to="/tutorials/diode-rectifier">Diode Rectifier</Link>
-      </div>
-    </div>
-  );
+    {
+      question: 'Does NodeSim still animate current flow like Falstad?',
+      answer:
+        'Yes. NodeSim overlays smooth 60 FPS animated current flow particles and voltage color feedback directly on the schematic wires—computed from real ngspice transient/DC branch currents rather than simplified approximations.',
+    },
+    {
+      question: 'Why switch from Falstad to NodeSim for filters and op-amps?',
+      answer:
+        'NodeSim gives you true logarithmic .ac Bode magnitude and phase plots, precision cursors, standard SPICE semiconductor models, an integrated AI circuit tutor that explains the circuit math, and one-click IEEE/DVR PDF lab report exports.',
+    },
+    {
+      question: 'Are both NodeSim and Falstad completely free without creating an account?',
+      answer:
+        'Yes. Neither tool forces registration or paywalls core simulation. Both are open source, though NodeSim uses the permissive MIT license and ships a modern ngspice-backed React/Canvas stack.',
+    },
+  ],
+  ctaText: 'Try NodeSim Free — Real ngspice With Animated Current Flow',
 };
+
+const VsFalstad: React.FC = () => <CompareLayout spec={FALSTAD_SPEC} />;
 
 export default VsFalstad;

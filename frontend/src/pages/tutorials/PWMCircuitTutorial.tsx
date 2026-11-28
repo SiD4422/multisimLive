@@ -1,173 +1,118 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { TutorialLayout, type TutorialPageSpec } from '../../components/TutorialLayout';
 
-const PWMCircuitTutorial: React.FC = () => {
-  return (
-    <>
-      <SEO
-        title="PWM Circuit with 555 Timer Tutorial | NodeSim"
-        description="Learn PWM generation using a 555 timer in astable mode. Calculate duty cycle D = RA/(RA+RB) and frequency f = 1.44/((RA+2RB)×C) with interactive simulation."
-        canonical="https://www.nodesimapp.com/tutorials/pwm-circuit"
-        url="https://www.nodesimapp.com/tutorials/pwm-circuit"
-        type="article"
-        breadcrumbs={[
-          { name: 'Home', path: '/' },
-          { name: 'Tutorials', path: '/tutorials' },
-          { name: 'PWM Circuit', path: '/tutorials/pwm-circuit' },
-        ]}
-      />
-
-      <main className="max-w-4xl mx-auto px-4 py-12 text-gray-100">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-cyan-400">Home</Link>
-          <span className="mx-2">/</span>
-          <Link to="/tutorials" className="hover:text-cyan-400">Tutorials</Link>
-          <span className="mx-2">/</span>
-          <span className="text-gray-200">PWM with 555 Timer</span>
-        </nav>
-
-        <h1 className="text-4xl font-bold text-white mb-4">PWM Circuit with 555 Timer</h1>
-        <p className="text-gray-400 text-lg mb-8">
-          Pulse Width Modulation (PWM) lets you control power to loads like LEDs and motors by rapidly
-          switching a signal on and off. The ubiquitous 555 timer IC in astable mode is the classic approach.
-        </p>
-
-        {/* What is PWM */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">What is PWM?</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            PWM is a technique where the width (duration) of each ON pulse is varied while the period stays
-            constant. The average power delivered to the load is proportional to the duty cycle — the ratio
-            of on-time to total period.
-          </p>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 mb-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-center text-gray-300">
-              <div className="bg-gray-700 rounded p-3">
-                <div className="text-2xl font-mono text-cyan-400 mb-1">25%</div>
-                <div>Dim LED / slow motor</div>
-              </div>
-              <div className="bg-gray-700 rounded p-3">
-                <div className="text-2xl font-mono text-cyan-400 mb-1">50%</div>
-                <div>Half power</div>
-              </div>
-              <div className="bg-gray-700 rounded p-3">
-                <div className="text-2xl font-mono text-cyan-400 mb-1">75%</div>
-                <div>Bright LED / fast motor</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 555 Timer PWM */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">555 Timer in Astable Mode</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            In astable configuration, the 555 timer continuously charges and discharges a capacitor C through
-            resistors RA and RB. The output goes HIGH while C charges from 1/3 Vcc to 2/3 Vcc (through RA+RB),
-            and LOW while C discharges from 2/3 Vcc to 1/3 Vcc (through RB only).
-          </p>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 mb-4">
-            <h3 className="text-base font-semibold text-gray-200 mb-2">Pin Connections for Astable Mode</h3>
-            <ul className="text-gray-300 text-sm space-y-1">
-              <li><span className="text-cyan-400">Pin 1 (GND)</span> → Ground</li>
-              <li><span className="text-cyan-400">Pin 2 (TRIG)</span> → connected to Pin 6 (THRESH)</li>
-              <li><span className="text-cyan-400">Pin 4 (RST)</span> → Vcc (keep HIGH to enable)</li>
-              <li><span className="text-cyan-400">Pin 5 (CTRL)</span> → 10 nF bypass capacitor to GND</li>
-              <li><span className="text-cyan-400">Pin 6 (THRESH)</span> → junction of RB and C</li>
-              <li><span className="text-cyan-400">Pin 7 (DIS)</span> → junction of RA and RB</li>
-              <li><span className="text-cyan-400">Pin 8 (Vcc)</span> → Supply (5–15V)</li>
-            </ul>
-          </div>
-        </section>
-
-        {/* Formulas */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Frequency & Duty Cycle Formulas</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div className="bg-gray-800 rounded-lg p-5 border border-cyan-800">
-              <h3 className="text-base font-semibold text-gray-200 mb-3">Frequency</h3>
-              <div className="font-mono text-cyan-300 text-lg text-center">
-                f = 1.44 / ((RA + 2×RB) × C)
-              </div>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-5 border border-cyan-800">
-              <h3 className="text-base font-semibold text-gray-200 mb-3">Duty Cycle</h3>
-              <div className="font-mono text-cyan-300 text-lg text-center">
-                D = (RA + RB) / (RA + 2×RB)
-              </div>
-            </div>
-          </div>
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700 text-sm text-gray-400">
-            <p><strong className="text-gray-200">Note:</strong> Standard 555 astable always has D &gt; 50% because the charge path includes both RA and RB while discharge only uses RB. To achieve 50% duty cycle, add a diode in parallel with RB so charging only goes through RA.</p>
-          </div>
-        </section>
-
-        {/* Design Example */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Design Example — 1 kHz, ~67% Duty Cycle</h2>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-            <p className="text-gray-300 text-sm leading-relaxed">
-              <strong className="text-white">Components:</strong> RA = 10 kΩ, RB = 10 kΩ, C = 47 nF<br /><br />
-              <strong className="text-white">Frequency:</strong><br />
-              f = 1.44 / ((10k + 2×10k) × 47n) = 1.44 / (30k × 47n) = <span className="text-cyan-400">≈ 1.02 kHz</span><br /><br />
-              <strong className="text-white">Duty Cycle:</strong><br />
-              D = (10k + 10k) / (10k + 2×10k) = 20k / 30k = <span className="text-cyan-400">66.7%</span><br /><br />
-              <strong className="text-white">Pot-controlled:</strong> Replace RA with a 100 kΩ potentiometer + 1 kΩ
-              series (minimum) to vary duty cycle from ~50% to ~91% while keeping f roughly constant.
-            </p>
-          </div>
-        </section>
-
-        {/* Applications */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Applications</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { title: 'LED Dimming', desc: 'Control LED brightness smoothly without color shift by varying duty cycle at >100 Hz.' },
-              { title: 'DC Motor Speed', desc: 'Drive motor speed proportionally to duty cycle. Add a flyback diode for inductive loads.' },
-              { title: 'Servo Control', desc: '50 Hz signal, 1–2 ms pulse width controls servo angle (0°–180°).' },
-            ].map(app => (
-              <div key={app.title} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <h3 className="font-semibold text-white mb-1">{app.title}</h3>
-                <p className="text-gray-400 text-sm">{app.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="bg-gradient-to-r from-cyan-900/40 to-blue-900/40 rounded-xl p-8 border border-cyan-700/50 text-center">
-          <h2 className="text-2xl font-bold text-white mb-3">Simulate a 555 Timer PWM Circuit</h2>
-          <p className="text-gray-300 mb-6">
-            Build a 555 astable PWM generator in NodeSim and watch the duty cycle change in real time.
-          </p>
-          <Link
-            to="/simulator"
-            className="inline-block bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-8 py-3 rounded-lg transition-colors"
-          >
-            Open Simulator →
-          </Link>
-        </section>
-
-        {/* Related Tutorials */}
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold text-gray-300 mb-4">Related Tutorials</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Link to="/tutorials/555-timer" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">555 Timer Basics</div>
-              <div className="text-sm text-gray-400">Monostable and astable configurations</div>
-            </Link>
-            <Link to="/tutorials/transistor-amplifier" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">Transistor Switch</div>
-              <div className="text-sm text-gray-400">Drive high-current loads from PWM signal</div>
-            </Link>
-          </div>
-        </section>
-      </main>
-    </>
-  );
+const SPEC: TutorialPageSpec = {
+  slug: 'pwm-circuit',
+  title: 'PWM Circuit with 555 Timer Tutorial — Duty Cycle & Motor Control | NodeSim',
+  description:
+    'Generate continuous variable-duty-cycle Pulse Width Modulation (PWM) signals from 5% to 95% using a 555 timer and steering diodes. Calculate D = RA/(RA+RB), fixed frequency, RC DAC averaging, and MOSFET drive.',
+  h1: 'PWM Modulation Tutorial: Variable Duty Cycle Control, Steering Diodes & Filtering',
+  category: 'Switching & Control',
+  difficulty: 'Beginner',
+  readTime: '11 min read',
+  updatedLabel: 'November 2026',
+  leadSummary:
+    'Controlling LED brightness or DC motor speed with a hot resistive potentiometer throws away massive heat energy while shifting behavior unpredictably under changing loads. Pulse Width Modulation (PWM) flips that paradigm cleanly: switch full power ON and OFF rapidly at kilohertz speeds using a solid-state transistor while varying only the percentage ON-time fraction—called Duty Cycle D! Your eyes, motor inertia, or an LC/RC filter naturally integrate those rapid pulses into clean proportional average power near 95% efficiency. While a basic 555 astable oscillator stays trapped above 50% duty cycle, adding two fast 1N4148 steering diodes unlocks smooth 5% to 95% adjustment at rock-steady frequency. In this guide you will derive separate charge/discharge equations and inspect PWM dimming live in NodeSim.',
+  diagramCaption:
+    'Steered 555 PWM generator decoupling charge and discharge paths via D1/D2 alongside variable duty-cycle square output.',
+  keywords: [
+    'PWM circuit 555 timer tutorial',
+    '555 PWM duty cycle formula',
+    'steering diode 555 PWM',
+    'pulse width modulation circuit',
+    'PWM RC filter DAC average voltage',
+    'SPICE 555 PWM simulator',
+  ],
+  sections: [
+    {
+      heading: '1. Duty Cycle, Switching Frequency & Average Power Math',
+      paragraphs: [
+        'A periodic PWM square wave toggles between logic LOW (0 V) and logic HIGH (Vcc) with fixed period T = 1 / f_sw. Calling HIGH pulse duration t_on, Duty Cycle D expresses the active fraction D = t_on / T (written 0% to 100%). Driving a resistive load or brushed DC motor at 12 V with D = 0.25 delivers an effective time-averaged DC rail equal precisely to V_avg = D × Vcc = 3.00 V!',
+        'Watch switching frequency choice closely! Pick f_sw too slow (< 50 Hz), and LEDs flicker noticeably to human peripheral vision while motors buzz coarsely. Pick f_sw way above audible range (~20 kHz–30 kHz) for smooth silent DC fan/motor torque, or hundreds of Hz for crisp visual LED dimming.',
+      ],
+      formulaBlock: `Duty Cycle Fraction:   D = t_on / T = t_on / (t_on + t_off)   (0.05 to 0.95 typical)
+Average DC Output:     V_avg = D × V_HIGH + (1 − D) × V_LOW  ≈ D × Vcc
+Constant Frequency:    f_sw = 1.44 / ((R_A + R_B) × C)   (using diode-steered split!)
+RMS Heating Power (Resistive): P_avg = D × (Vcc² / R_load)`,
+      formulaNote:
+        'Notice carefully: for resistive heaters or lamps powered by fixed voltage Vcc, electrical power scales LINEARLY with D (since current only flows during fraction D), NOT with D^2!',
+    },
+    {
+      heading: '2. Unlocking 5%–95% Control With Opposite Steering Diodes',
+      paragraphs: [
+        'Recall why a textbook 555 astable circuit gets stuck between 51% and 99% duty: timing capacitor C must charge upward through (RA + RB) while discharging downward solely through RB—so charge time t_H always exceeds discharge time t_L!',
+        'Steering diodes decouple both loops elegantly around a single potentiometer R_pot! Wire diode D1 pointing forward out from Pin 7 (or across RA/pot upper half) downward to timing cap C, and diode D2 pointing opposite backward from C through the lower pot leg back into Discharge Pin 7. During charge, current rushes solely through D1 + Left-Pot resistance R_A while D2 blocks reverse flow: t_on ≈ 0.693 × R_A × C. During discharge, D1 reverse-biases cleanly while capacitor charge dumps solely through D2 + Right-Pot resistance R_B: t_off ≈ 0.693 × R_B × C!',
+        'Even better: because the potentiometer total end-to-end sum (R_A + R_B) stays constant regardless of wiper turn angle, Period T = 0.693 × (R_A + R_B) × C holds virtually CONSTANT frequency cleanly from 5% right across 50% up to 95% duty!',
+      ],
+      formulaBlock: `Charge Path Only:    t_H ≈ 0.693 × (R_pad + R_pot_A) × C
+Discharge Path Only: t_L ≈ 0.693 × (R_pad + R_pot_B) × C
+Constant Period:     T   = t_H + t_L ≈ 0.693 × (2·R_pad + R_pot_total) × C
+Duty Cycle Equation: D   = R_A / (R_A + R_B)`,
+      bullets: [
+        {
+          lead: 'Why Series Safety Resistors (R_pad = 470 Ω–1 kΩ) Are Crucial: ',
+          body: 'Turning a bare potentiometer straight to its mechanical 0 Ω end-stop dead-shorts Vcc straight into Pin 7 Discharge! Small end padding resistors cap minimum/maximum duty safely at 5%–95% while protecting diodes and silicon.',
+        },
+        {
+          lead: 'Alternative Pin-5 Control Voltage Modulation: ',
+          body: 'Need analog sensor voltage V_ctrl to modulate pulse width continuously instead of twisting a manual knob? Feed V_ctrl into Control Pin 5 or compare a 555 triangle wave directly against V_ctrl with an LM393 comparator!',
+        },
+      ],
+    },
+    {
+      heading: '3. Converting PWM Back Into Smooth Analog Voltage (DAC Filter)',
+      paragraphs: [
+        'Because Fourier decomposition splits any square PWM wave into its pure DC average plus harmonics starting cleanly at switching frequency f_sw, passing a crisp 20 kHz PWM output through an ordinary RC low-pass filter centered near f_c = 100 Hz crushes switching ripple below 10 mVpp—delivering an accurate microprocessor analog DAC output without dedicated SPI DAC silicon!',
+        'When driving physical inductive motors or buck solenoids, omit the smoothing resistor completely and feed raw high-current MOSFET pulses directly into the coil inductance + parallel Schottky catch diode.',
+      ],
+    },
+    {
+      heading: '4. Inspecting Steered PWM Pulses & Ripple Inside NodeSim',
+      paragraphs: [
+        'Launch NodeSim\'s pre-wired 555 PWM modulator schematic and execute Transient (.tran) across 10 ms to 20 ms. Place simultaneous voltage probes directly on the timing capacitor ramp node and Output Pin 3: notice asymmetric sawtooth rise vs fall slopes matching unequal charge/discharge leg ratios cleanly!',
+        'Adjust one steering leg resistor upward while dropping its twin resistor downward by the exact equal amount in NodeSim and re-run Transient: watch pulse width narrow from wide 80% down to razor-thin 20% spikes while period T (pulse spacing!) barely moves!',
+      ],
+    },
+  ],
+  bomRows: [
+    { part: 'U1 / Stage (555 Core)', value: 'NE555 / Astables', role: 'Monitors 1/3 and 2/3 Vcc timing ramp thresholds cleanly' },
+    { part: 'D1, D2 (Steering Diodes)', value: '1N4148 Fast Switching', role: 'Separates charging branch RA from discharging branch RB independently' },
+    { part: 'RA / RB (Duty Split Legs)', value: '1 kΩ–10 kΩ asymmetric', role: 'Sets independent HIGH charge rate vs LOW discharge speed (D = RA/(RA+RB))' },
+    { part: 'C1 (Timing Cap)', value: '10 nF – 100 nF', role: 'Establishes clean kHz ultrasonic switching period T' },
+  ],
+  waveformRows: [
+    { probeNode: 'V_PWM (Output)', analysis: 'Transient (.tran)', expected: 'Fixed period T with variable width HIGH pulses (e.g., 25% or 75%)', meaning: 'Demonstrates clean duty-cycle decoupling via D1/D2 steering diodes' },
+    { probeNode: 'V_cap (Timing Node)', analysis: 'Transient (.tran)', expected: 'Asymmetric fast-rise / slow-fall (or vice-versa) sawtooth', meaning: 'Confirms independent charge/discharge time constants between 1/3 & 2/3 Vcc' },
+    { probeNode: 'V_filtered (Optional RC)', analysis: 'Transient (.tran)', expected: 'Steady flat DC ≈ D × Vcc once RC >> T', meaning: 'Proves proportional PWM average energy delivery without heat resistors' },
+  ],
+  troubleshootingTips: [
+    {
+      symptom: 'PWM frequency varies heavily instead of holding steady as duty shifts',
+      fix: 'At high frequencies or low voltages (e.g. 5 V), unequal ~0.7 V silicon diode thresholds cause minor ~10% frequency bend between 10% and 90% duty; Schottky 1N5819 diodes tighten constant-frequency tracking cleanly.',
+    },
+    {
+      symptom: 'Output burns out when connected directly to a DC fan or solenoid coil',
+      fix: '555 Pin 3 handles max ~200 mA resistive only! Always drive inductive loads through a low-side N-MOSFET (like IRLZ44N) + reverse flyback catch diode across the motor terminals.',
+    },
+    {
+      symptom: 'Duty cycle refuses to dip below 50% cleanly',
+      fix: 'Check steering diode polarity! If D1 and D2 face the SAME direction instead of opposite directions around Pin 7/pot legs, one path stays blocked or both conduct in parallel.',
+    },
+  ],
+  exercises: [
+    'Adjust RA = 2 kOhm and RB = 8 kOhm in NodeSim with total sum 10 kOhm constant, measuring simulated HIGH vs period ratio cleanly near 20% duty cycle.',
+    'Flip RA = 8 kOhm and RB = 2 kOhm to observe exact inverse 80% duty while confirming switching frequency matches the 20% run cleanly!',
+    'Append a 10 kOhm + 1 uF RC low-pass filter on the PWM output and verify smoothed DC settles cleanly at D × Vcc across transient settling.',
+  ],
+  relatedLinks: [
+    { to: '/tutorials/555-timer', label: '555 Timer Fundamentals' },
+    { to: '/tutorials/buck-converter', label: 'PWM Buck Converter' },
+    { to: '/tutorials/mosfet-switch', label: 'MOSFET PWM Load Switch' },
+    { to: '/tools/555-timer', label: '555 Timer Calculator' },
+    { to: '/circuits/555-timer-astable', label: '555 Astable Circuit Page' },
+  ],
 };
 
-export default PWMCircuitTutorial;
+export default function PWMCircuitTutorial() {
+  return <TutorialLayout spec={SPEC} />;
+}

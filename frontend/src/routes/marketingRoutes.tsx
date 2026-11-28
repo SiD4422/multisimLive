@@ -87,13 +87,20 @@ export function renderMarketingRoutes(eagerModules?: Record<string, LazyModule>)
         <Route path="/tutorials/pwm-circuit" element={el('../pages/tutorials/PWMCircuitTutorial.tsx', () => import('../pages/tutorials/PWMCircuitTutorial'), LOADING_DARK)} />
         <Route path="/tutorials/logic-gates" element={el('../pages/tutorials/LogicGateTutorial.tsx', () => import('../pages/tutorials/LogicGateTutorial'), LOADING_DARK)} />
         <Route path="/tutorials/darlington-pair" element={el('../pages/tutorials/DarlingtonTutorial.tsx', () => import('../pages/tutorials/DarlingtonTutorial'), LOADING_DARK)} />
+        <Route path="/tutorials/voltage-divider" element={el('../pages/tutorials/VoltageDividerTutorial.tsx', () => import('../pages/tutorials/VoltageDividerTutorial'), LOADING_DARK)} />
+        <Route path="/tutorials/inverting-op-amp" element={el('../pages/tutorials/InvertingOpAmpTutorial.tsx', () => import('../pages/tutorials/InvertingOpAmpTutorial'), LOADING_DARK)} />
+        <Route path="/tutorials/buck-converter" element={el('../pages/tutorials/BuckConverterTutorial.tsx', () => import('../pages/tutorials/BuckConverterTutorial'), LOADING_DARK)} />
+        <Route path="/tutorials/schmitt-trigger" element={el('../pages/tutorials/SchmittTriggerTutorial.tsx', () => import('../pages/tutorials/SchmittTriggerTutorial'), LOADING_DARK)} />
+        <Route path="/tutorials/wien-bridge-oscillator" element={el('../pages/tutorials/WienBridgeOscillatorTutorial.tsx', () => import('../pages/tutorials/WienBridgeOscillatorTutorial'), LOADING_DARK)} />
         <Route path="/components" element={el('../pages/ComponentsPage.tsx', () => import('../pages/ComponentsPage'))} />
 
         <Route path="/compare/ltspice" element={el('../pages/compare/VsLtspice.tsx', () => import('../pages/compare/VsLtspice'), LOADING_DARK)} />
         <Route path="/compare/multisim" element={el('../pages/compare/VsMultisim.tsx', () => import('../pages/compare/VsMultisim'), LOADING_DARK)} />
         <Route path="/compare/falstad" element={el('../pages/compare/VsFalstad.tsx', () => import('../pages/compare/VsFalstad'), LOADING_DARK)} />
         <Route path="/compare/circuitlab" element={el('../pages/compare/VsCircuitlab.tsx', () => import('../pages/compare/VsCircuitlab'), LOADING_DARK)} />
+        <Route path="/compare/easyeda" element={el('../pages/compare/VsEasyeda.tsx', () => import('../pages/compare/VsEasyeda'), LOADING_DARK)} />
         <Route path="/compare/tinkercad" element={el('../pages/compare/VsTinkercad.tsx', () => import('../pages/compare/VsTinkercad'), LOADING_DARK)} />
+        <Route path="/compare/tinkercad-circuits" element={el('../pages/compare/VsTinkercad.tsx', () => import('../pages/compare/VsTinkercad'), LOADING_DARK, 'VsTinkercadCircuits')} />
         <Route path="/compare/wokwi" element={el('../pages/compare/VsWokwi.tsx', () => import('../pages/compare/VsWokwi'), LOADING_DARK)} />
 
         {/* Programmatic SEO — individual circuit simulator pages */}

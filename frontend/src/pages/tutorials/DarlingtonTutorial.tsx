@@ -1,216 +1,114 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { TutorialLayout, type TutorialPageSpec } from '../../components/TutorialLayout';
 
-const DarlingtonTutorial: React.FC = () => {
-  return (
-    <>
-      <SEO
-        title="Darlington Pair Transistor Circuit Tutorial | NodeSim"
-        description="Learn the Darlington pair transistor: combined β = β1×β2, high current gain, motor driver applications, VBE(total) ≈ 1.4V, TIP120 example with interactive simulation."
-        canonical="https://www.nodesimapp.com/tutorials/darlington-pair"
-        url="https://www.nodesimapp.com/tutorials/darlington-pair"
-        type="article"
-        breadcrumbs={[
-          { name: 'Home', path: '/' },
-          { name: 'Tutorials', path: '/tutorials' },
-          { name: 'Darlington Pair', path: '/tutorials/darlington-pair' },
-        ]}
-      />
-
-      <main className="max-w-4xl mx-auto px-4 py-12 text-gray-100">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-cyan-400">Home</Link>
-          <span className="mx-2">/</span>
-          <Link to="/tutorials" className="hover:text-cyan-400">Tutorials</Link>
-          <span className="mx-2">/</span>
-          <span className="text-gray-200">Darlington Pair</span>
-        </nav>
-
-        <h1 className="text-4xl font-bold text-white mb-4">Darlington Pair Transistor</h1>
-        <p className="text-gray-400 text-lg mb-8">
-          The Darlington pair connects two bipolar transistors in series to achieve extremely high current gain.
-          A microcontroller GPIO pin can directly drive motors, solenoids, and relays that draw hundreds of milliamps.
-        </p>
-
-        {/* What is a Darlington */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">What is a Darlington Pair?</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            A Darlington pair consists of two NPN (or PNP) transistors where the emitter of the first transistor
-            (Q1) is directly connected to the base of the second transistor (Q2). The collectors of both transistors
-            are tied together. The result behaves as a single super-transistor with:
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div className="bg-gray-800 rounded-lg p-4 border border-cyan-800 text-center">
-              <div className="text-cyan-300 font-mono text-xl mb-1">β_total = β₁ × β₂</div>
-              <div className="text-gray-400 text-sm">Combined current gain</div>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-4 border border-cyan-800 text-center">
-              <div className="text-cyan-300 font-mono text-xl mb-1">V_BE ≈ 1.4 V</div>
-              <div className="text-gray-400 text-sm">Two junctions in series</div>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-4 border border-cyan-800 text-center">
-              <div className="text-cyan-300 font-mono text-xl mb-1">V_CE(sat) ≈ 1 V</div>
-              <div className="text-gray-400 text-sm">Higher than single BJT</div>
-            </div>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">How It Works</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            When a small base current I_B flows into Q1, Q1 amplifies it by β₁ at its emitter. This emitter
-            current then becomes the base current for Q2, which amplifies it again by β₂. The final collector
-            current is:
-          </p>
-          <div className="bg-gray-800 rounded-lg p-6 border border-cyan-800 font-mono text-center mb-4">
-            <div className="text-cyan-300 text-xl">I_C = β₁ × β₂ × I_B = β_total × I_B</div>
-          </div>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-            <h3 className="text-base font-semibold text-gray-200 mb-2">Example</h3>
-            <p className="text-gray-300 text-sm">
-              With β₁ = 100 and β₂ = 100:<br />
-              β_total = 100 × 100 = <span className="text-cyan-400">10,000</span><br /><br />
-              A 1 µA base current controls 10 mA collector current!<br />
-              A 50 µA GPIO signal can drive a 500 mA motor.
-            </p>
-          </div>
-        </section>
-
-        {/* Discrete vs integrated */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Discrete vs. Integrated Darlington</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-              <h3 className="font-semibold text-white mb-2">Discrete (Two BJTs)</h3>
-              <ul className="text-gray-300 text-sm space-y-1">
-                <li>• Flexible choice of transistors</li>
-                <li>• Higher power handling (separate heat sinks)</li>
-                <li>• Can add external components (bypass R)</li>
-                <li>• More board space needed</li>
-              </ul>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-              <h3 className="font-semibold text-white mb-2">Integrated (TIP120, TIP122, 2N6027)</h3>
-              <ul className="text-gray-300 text-sm space-y-1">
-                <li>• Single TO-220 package (3 pins)</li>
-                <li>• TIP120: NPN, 60V, 5A, β ≥ 1000</li>
-                <li>• Built-in internal emitter resistors</li>
-                <li>• Easier to use, standard pinout</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* Motor driver circuit */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Motor Driver Circuit (TIP120)</h2>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 mb-4">
-            <h3 className="text-base font-semibold text-gray-200 mb-3">Component List</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
-              <div>
-                <ul className="space-y-1">
-                  <li><span className="text-cyan-400">Q1</span> — TIP120 NPN Darlington (TO-220)</li>
-                  <li><span className="text-cyan-400">R_B</span> — Base resistor: (V_in − 1.4) / I_B_desired</li>
-                  <li><span className="text-cyan-400">D1</span> — 1N4007 flyback diode across motor</li>
-                </ul>
-              </div>
-              <div>
-                <ul className="space-y-1">
-                  <li><span className="text-cyan-400">M1</span> — DC motor (5–12V)</li>
-                  <li><span className="text-cyan-400">V_cc</span> — Motor supply voltage</li>
-                  <li><span className="text-cyan-400">V_in</span> — Control signal (3.3V or 5V GPIO)</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-            <h3 className="text-base font-semibold text-gray-200 mb-2">Base Resistor Calculation</h3>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              For TIP120, minimum base current to saturate with 500 mA motor:<br />
-              I_B_min = I_C / β_forced = 500 mA / 1000 (conservative) = <span className="text-cyan-400">0.5 mA</span><br /><br />
-              R_B = (V_in − V_BE) / I_B = (5V − 1.4V) / 0.5 mA = <span className="text-cyan-400">7.2 kΩ → use 6.8 kΩ</span><br /><br />
-              <span className="text-yellow-400">⚠ Always add flyback diode D1 across the motor to suppress inductive spikes!</span>
-            </p>
-          </div>
-        </section>
-
-        {/* Tradeoffs */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Tradeoffs vs. Single BJT</h2>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
-              <div>
-                <div className="font-semibold text-green-400 mb-1">Advantages</div>
-                <ul className="space-y-1">
-                  <li>✓ Extremely high current gain (β &gt; 1000)</li>
-                  <li>✓ Drive high-current loads from µA signals</li>
-                  <li>✓ Integrated packages simplify design</li>
-                </ul>
-              </div>
-              <div>
-                <div className="font-semibold text-red-400 mb-1">Disadvantages</div>
-                <ul className="space-y-1">
-                  <li>✗ Higher V_CE(sat) ≈ 1V (more heat in saturated use)</li>
-                  <li>✗ Slower switching speed than single BJT</li>
-                  <li>✗ Higher V_BE ≈ 1.4V threshold</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Applications */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Applications</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { title: 'Motor Driver', desc: 'Drive DC motors directly from microcontroller PWM output via TIP120/122.' },
-              { title: 'Relay Driver', desc: 'Switch relay coils (100–300 mA) from logic-level signals.' },
-              { title: 'High-Power LED', desc: 'Drive high-power LEDs or LED arrays beyond GPIO current limits.' },
-            ].map(app => (
-              <div key={app.title} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <h3 className="font-semibold text-white mb-1">{app.title}</h3>
-                <p className="text-gray-400 text-sm">{app.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="bg-gradient-to-r from-cyan-900/40 to-blue-900/40 rounded-xl p-8 border border-cyan-700/50 text-center">
-          <h2 className="text-2xl font-bold text-white mb-3">Simulate a Darlington Motor Driver</h2>
-          <p className="text-gray-300 mb-6">
-            Build a TIP120 motor driver circuit in NodeSim and verify the collector current and saturation.
-          </p>
-          <Link
-            to="/simulator"
-            className="inline-block bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-8 py-3 rounded-lg transition-colors"
-          >
-            Open Simulator →
-          </Link>
-        </section>
-
-        {/* Related */}
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold text-gray-300 mb-4">Related Tutorials</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Link to="/tutorials/transistor-amplifier" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">BJT Transistor</div>
-              <div className="text-sm text-gray-400">Single BJT amplifier and switch</div>
-            </Link>
-            <Link to="/tutorials/mosfet-switch" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">MOSFET Switch</div>
-              <div className="text-sm text-gray-400">Alternative for high-efficiency switching</div>
-            </Link>
-          </div>
-        </section>
-      </main>
-    </>
-  );
+const SPEC: TutorialPageSpec = {
+  slug: 'darlington-pair',
+  title: 'Darlington Pair Transistor Circuit Tutorial — High Current Gain β1×β2 | NodeSim',
+  description:
+    'Learn how a compound Darlington transistor pair multiplies current gain β_total = β1 × β2 to switch heavy motors, relays, and solenoids from weak microamp signals. Covers V_BE ≈ 1.4 V, saturation V_CE(sat), and speedup bleed resistors.',
+  h1: 'Darlington Pair Tutorial: Compound Current Gain, Dual VBE & Solenoid Switching',
+  category: 'BJT Power Drivers',
+  difficulty: 'Intermediate',
+  readTime: '11 min read',
+  updatedLabel: 'November 2026',
+  leadSummary:
+    'Suppose a sensitive phototransistor or weak CMOS port outputs just 100 microamps of base drive, yet your project needs to slam a heavy 12 V automotive solenoid requiring 2 Amperes cleanly shut. A single 2N2222 NPN power BJT with gain beta ≈ 100 falls completely short—managing at best 10 mA! Invented by Bell Labs engineer Sidney Darlington in 1953, compounding two NPN transistors cascade-to-cascade turns their current gains multiplicative rather than additive (beta_total ≈ beta1 × beta2 ≈ 10,000+), letting wispy microamp fingers effortlessly throttle full amperes of load power. Yet Darlington compound physics brings distinct voltage-drop, speed, and thermal quirks compared to single BJTs or modern MOSFETs. In this guide you will compute dual V_BE turn-on thresholds, analyze V_CE(sat) heating, add speed-up emitter resistors, and simulate switching live in NodeSim.',
+  diagramCaption:
+    'Compound NPN Darlington topology (Q1 emitter driving Q2 base with tied collectors) delivering multiplicative β1 × β2 current gain.',
+  keywords: [
+    'Darlington pair tutorial',
+    'Darlington transistor gain beta1 beta2',
+    'Darlington VBE 1.4V saturation',
+    'TIP120 solenoid driver circuit',
+    'SPICE Darlington pair simulation',
+    'Sziklai vs Darlington pair',
+  ],
+  sections: [
+    {
+      heading: '1. Compound Cascade Math: β_total ≈ β1 × β2',
+      paragraphs: [
+        'Wire two NPN transistors Q1 (small driver) and Q2 (heavy power transistor) cleanly together: tie both Collectors together cleanly to the load, drop Q1\'s Emitter directly into Q2\'s Base pin, and treat Q1\'s Base as the master input pin while Q2\'s Emitter acts as the master output return. No external coupling component sits between Q1 and Q2!',
+        'Trace a tiny 100 uA base current I_B1 trickling into Q1: Q1 amplifies it by beta1 (say 100), pushing I_E1 = (beta1 + 1)·I_B1 ≈ 10.1 mA downward out its emitter straight into Q2\'s base! Q2 promptly amplifies that ENTIRE 10.1 mA base drive cleanly by beta2 (say 100), pulling nearly 1.01 Amperes downward through Q2\'s collector! Summing both tied collector currents shows total effective current gain β_total = β1 + β2 + β1·β2 ≈ β1 × β2 easily scaling 5,000x to 50,000x inside monolithic chips like TIP120 or ULN2003 arrays.',
+      ],
+      formulaBlock: `Q1 Emitter = Q2 Base Current: I_B2 = (β1 + 1) × I_B1
+Total Compound Collector Current: I_C = I_C1 + I_C2 = [ β1 + β2 + (β1 × β2) ] × I_B1
+Effective Darlington Gain: β_total ≈ β1 × β2
+Turn-On Base-Emitter Threshold: V_BE(total) = V_BE1 + V_BE2 ≈ 0.7 V + 0.7 V ≈ 1.4 V
+Minimum Saturation Drop: V_CE(sat, total) = V_CE1(sat) + V_BE2 ≈ 0.2 V + 0.7 V ≈ 0.9 V`,
+      formulaNote:
+        'Look closely at that V_CE(sat) trade-off! Because Q1\'s emitter floats permanently at ~0.7 V (Q2\'s V_BE) while its collector connects directly to Q2\'s collector, Q2 can NEVER saturate deeply down to 0.2 V!',
+    },
+    {
+      heading: '2. The Hidden Price: Higher V_CE(sat) Heating & Sluggish Turn-Off',
+      paragraphs: [
+        'Nothing in silicon engineering comes entirely free! First, switching on a Darlington stack requires overcoming TWO silicon PN junctions in series (~1.2 V to 1.5 V total at room temp). Second, as derived above, Q2 collector voltage stays trapped permanently above V_BE2 + V_CE1(sat) ≈ 0.8 V to 1.2 V even when flooded with base drive! Push 3 Amps steadily through a TIP120 Darlington at V_CE(sat) ≈ 1.2 V and it dissipates 3.6 Watts continuously—demanding a bulky heatsink—whereas a 10 mΩ power MOSFET handles 3 A burning a frosty 90 milliwatts!',
+        'Third, notice turn-off lag: when input I_B1 drops cleanly to 0 V, Q1 shuts OFF cleanly, trapping heavy minority carrier base charge stranded inside Q2\'s base with nowhere to drain out rapidly—delaying turn-off by tens of microseconds cleanly unless bleed resistors intervene.',
+      ],
+      bullets: [
+        {
+          lead: 'Discrete Base-Emitter Speed-Up Bleed Resistors: ',
+          body: 'Real monolithic Darlingtons (like TIP120) hide tiny ~8 kOhm and ~100 Ohm internal resistors directly from B1-to-E1 and B2-to-E2! They bleed away Q1 leakage current (preventing thermally amplifying leakage * beta2!) and yank stored charge swiftly out of Q2 at turn-off.',
+        },
+        {
+          lead: 'Inductive Load Protection Always Applies: ',
+          body: 'Switching relay coils or stepper motors cleanly through a TIP120/Darlington STILL demands a reverse flyback diode across the coil (or integrated inside ULN2003 pin 9 COM!) to guard V_CE breakdown on turn-off.',
+        },
+      ],
+    },
+    {
+      heading: '3. Complementary Sziklai Pair Alternative (Lower Saturation & Single VBE)',
+      paragraphs: [
+        'Need massive beta1 × beta2 compound current gain WITHOUT sacrificing a 1.4 V double-BE threshold? Flip Q2 cleanly into a complementary PNP transistor (wiring NPN Q1 collector to drive PNP Q2 base, tying Q1 emitter to PNP Q2 collector)! Known as a Sziklai Pair (or Complementary Feedback Pair), it inherits practically identical multiplicative gain (beta1 × beta2) while presenting only ONE silicon drop (~0.7 V) at input—widely favored inside high-linearity Class-AB Hi-Fi audio output buffers.',
+      ],
+    },
+    {
+      heading: '4. Probing Compound Base & Collector Currents Live in NodeSim',
+      paragraphs: [
+        'Launch NodeSim\'s pre-wired discrete 2N3904 + 2N2222 Darlington switch testbench and run Transient (.tran) across 10 ms driven by a 3.3 V logic pulse through a huge 100 kOhm base resistor (I_in ≈ 19 uA tiny microamp drive!). Inspect BOTH collector current flowing through heavy 100 Ohm load R_L AND V(Q2_Collector) low-voltage clamping.',
+        'Watch the magic firsthand: a single 2N2222 driven by merely 19 uA through 100 kOhm drops barely ~1.9 mA—leaving load mostly dark—whereas NodeSim\'s Darlington cascade effortlessly saturates the 100 Ohm load pulling over 110 mA cleanly!',
+      ],
+    },
+  ],
+  bomRows: [
+    { part: 'Q1 (Input Driver NPN)', value: '2N3904', role: 'Receives microamp input current and boosts it ~100x directly into Q2 base' },
+    { part: 'Q2 (Heavy Output NPN)', value: '2N2222 / TIP120', role: 'Handles full load current across tied collector node with high dissipation capacity' },
+    { part: 'Rb (High-Value Base Resistor)', value: '100 kOhm', role: 'Demonstrates full load switching from weak ~19 uA microcontroller drive' },
+    { part: 'RL (Heavy Collector Load)', value: '100 Ohm', role: 'Draws ~110 mA heavy load current off 12 V supply rail' },
+    { part: 'Vcc / Vin Pulse', value: '12 V DC / 0–3.3 V', role: 'Main load rail paired with gentle 3.3 V MCU pulse generator' },
+  ],
+  waveformRows: [
+    { probeNode: 'V_load (Q2 Collector)', analysis: 'Transient (.tran)', expected: 'Swings cleanly from +12 V (OFF) down near ~0.9 V (ON)', meaning: 'Visual proof of V_CE(sat) ≈ V_BE2 + V_CE1(sat) floor' },
+    { probeNode: 'I(Rb) Input Drive', analysis: 'Transient (.tran)', expected: '≈ 19 uA tiny pulse ((3.3V - 1.4V) / 100k)', meaning: 'Confirms dual-diode 1.4 V input turn-on subtraction cleanly' },
+    { probeNode: 'I(RL) Load Current', analysis: 'Transient (.tran)', expected: '≈ 110 mA clean saturation pulse (>5,000x ratio!)', meaning: 'Demonstrates compound β1 × β2 current gain effortlessly driving heavy loads' },
+  ],
+  troubleshootingTips: [
+    {
+      symptom: 'Stage refuses to switch ON using a tiny ~1 V signal',
+      fix: 'Double PN junction barrier requires V_in > ~1.4 V just to enter conduction! Lower drive signals won\'t turn on Q1 + Q2 together—choose a Sziklai pair (~0.7 V) or logic-level MOSFET.',
+    },
+    {
+      symptom: 'Output transistor stays warm or faintly conducting at zero base drive',
+      fix: 'Zero leakage bypass! Even microamps of hot Q1 collector-base leakage I_CBO multiply upward by β1 × β2 inside discrete builds unless a 10 kOhm bleed resistor shunts Q2\'s Base cleanly to Emitter/Ground.',
+    },
+    {
+      symptom: 'Swapping Q1 and Q2 collector wiring stops compound operation',
+      fix: 'Remember Q1 Collector ties cleanly alongside Q2 Collector—never leave Q1 Collector floating open or tied downstream of emitter!',
+    },
+  ],
+  exercises: [
+    'Delete driver Q1 temporarily in NodeSim (wiring Rb 100 kOhm directly into Q2 Base alone) and compare tiny sluggish load pull vs complete Darlington saturation!',
+    'Add a 10 kOhm bleed resistor from Q2 Base to Ground inside NodeSim to inspect sharper turn-off fall-edge cleanup alongside minor quiescent bleed tradeoff.',
+    'Compare Darlington saturation voltage floor (~0.9 V across RL) directly against NodeSim\'s MOSFET Switch tutorial (~0.05 V drop)—calculating power wasted inside Q2 vs M1 at high amperage.',
+  ],
+  relatedLinks: [
+    { to: '/tutorials/transistor-amplifier', label: 'Common-Emitter BJT Theory' },
+    { to: '/tutorials/mosfet-switch', label: 'MOSFET Low-Side Switch' },
+    { to: '/tutorials/buck-converter', label: 'Power Switching' },
+    { to: '/tutorials/differential-amplifier', label: 'BJT Differential Pair' },
+    { to: '/circuits/npn_amp', label: 'NPN Bias Circuit Page' },
+  ],
 };
 
-export default DarlingtonTutorial;
+export default function DarlingtonTutorial() {
+  return <TutorialLayout spec={SPEC} />;
+}

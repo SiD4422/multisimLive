@@ -1,192 +1,119 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { TutorialLayout, type TutorialPageSpec } from '../../components/TutorialLayout';
 
-const ColpittsOscillatorTutorial: React.FC = () => {
-  return (
-    <>
-      <SEO
-        title="Colpitts Oscillator Circuit Tutorial | NodeSim"
-        description="Learn how to design a Colpitts LC oscillator. Understand the tank circuit, feedback network, and frequency formula f = 1/(2π√(L·Ceq)) with interactive simulation."
-        canonical="https://www.nodesimapp.com/tutorials/colpitts-oscillator"
-        url="https://www.nodesimapp.com/tutorials/colpitts-oscillator"
-        type="article"
-        breadcrumbs={[
-          { name: 'Home', path: '/' },
-          { name: 'Tutorials', path: '/tutorials' },
-          { name: 'Colpitts Oscillator', path: '/tutorials/colpitts-oscillator' },
-        ]}
-      />
-
-      <main className="max-w-4xl mx-auto px-4 py-12 text-gray-100">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-cyan-400">Home</Link>
-          <span className="mx-2">/</span>
-          <Link to="/tutorials" className="hover:text-cyan-400">Tutorials</Link>
-          <span className="mx-2">/</span>
-          <span className="text-gray-200">Colpitts Oscillator</span>
-        </nav>
-
-        <h1 className="text-4xl font-bold text-white mb-4">Colpitts Oscillator Circuit</h1>
-        <p className="text-gray-400 text-lg mb-8">
-          The Colpitts oscillator is a classic LC feedback oscillator widely used in RF signal generators,
-          radio transmitters, and clock circuits. It uses a capacitive voltage divider as its feedback network.
-        </p>
-
-        {/* What is section */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">What is a Colpitts Oscillator?</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            A Colpitts oscillator is a sinusoidal oscillator that uses an inductor (L) and two series capacitors
-            (C1 and C2) in a tank circuit to determine the oscillation frequency. An active element—typically a
-            BJT or FET—provides the gain needed to sustain oscillations. The capacitor tap creates the feedback
-            voltage that feeds back to the transistor base.
-          </p>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 mb-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Key Characteristics</h3>
-            <ul className="list-disc list-inside text-gray-300 space-y-1">
-              <li>Capacitive voltage divider feedback</li>
-              <li>Stable sinusoidal output</li>
-              <li>Frequency range: kHz to hundreds of MHz</li>
-              <li>Low phase noise for RF applications</li>
-              <li>Simple component count</li>
-            </ul>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">How It Works</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            The tank circuit consists of inductor L in parallel with C1 and C2 in series. Energy oscillates
-            between the magnetic field of L and the electric fields of C1 and C2. The voltage across C2
-            (bottom capacitor) is tapped and fed back to the transistor input (base/gate), creating the
-            positive feedback necessary for sustained oscillation.
-          </p>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            The transistor amplifier provides the gain to overcome resistive losses in the tank circuit.
-            When the loop gain equals unity and the phase shift is 0° (or 360°), the Barkhausen criterion
-            is satisfied, and the circuit oscillates continuously.
-          </p>
-        </section>
-
-        {/* Frequency Formula */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Oscillation Frequency Formula</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            The resonant frequency of the Colpitts oscillator is determined by L and the series combination
-            of C1 and C2 (C_eq):
-          </p>
-          <div className="bg-gray-800 rounded-lg p-6 border border-cyan-800 font-mono text-center mb-4">
-            <div className="text-cyan-300 text-xl mb-2">C_eq = (C1 × C2) / (C1 + C2)</div>
-            <div className="text-cyan-300 text-xl">f = 1 / (2π × √(L × C_eq))</div>
-          </div>
-          <p className="text-gray-400 text-sm mb-4">
-            Where: f = oscillation frequency (Hz), L = inductance (H), C1, C2 = capacitances (F)
-          </p>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
-            <h3 className="text-lg font-semibold text-white mb-2">Design Example</h3>
-            <p className="text-gray-300 text-sm">
-              With L = 10 µH, C1 = 100 pF, C2 = 100 pF:<br />
-              C_eq = (100 × 100) / (100 + 100) = 50 pF<br />
-              f = 1 / (2π × √(10×10⁻⁶ × 50×10⁻¹²)) = <span className="text-cyan-400">≈ 7.12 MHz</span>
-            </p>
-          </div>
-        </section>
-
-        {/* Feedback Ratio */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Feedback Ratio & Gain Requirement</h2>
-          <p className="text-gray-300 leading-relaxed mb-4">
-            The feedback ratio β (beta) of the capacitive divider determines how much of the output is fed
-            back to the input:
-          </p>
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700 font-mono text-center mb-4">
-            <div className="text-cyan-300 text-lg">β = C1 / C2</div>
-            <div className="text-gray-400 text-sm mt-2">Minimum transistor gain required: hFE &gt; C2 / C1</div>
-          </div>
-          <p className="text-gray-300 leading-relaxed">
-            A larger C2/C1 ratio increases feedback but requires higher transistor gain. Typical designs use
-            a ratio between 2:1 and 10:1 for C2:C1.
-          </p>
-        </section>
-
-        {/* Schematic Description */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Circuit Schematic</h2>
-          <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 mb-4">
-            <h3 className="text-base font-semibold text-gray-200 mb-3">BJT Colpitts Oscillator Components</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
-              <div>
-                <p className="font-semibold text-gray-100 mb-1">Tank Circuit:</p>
-                <ul className="space-y-1">
-                  <li>L — inductor (5–100 µH)</li>
-                  <li>C1 — upper capacitor (10–500 pF)</li>
-                  <li>C2 — lower capacitor (10–500 pF)</li>
-                </ul>
-              </div>
-              <div>
-                <p className="font-semibold text-gray-100 mb-1">Amplifier Stage:</p>
-                <ul className="space-y-1">
-                  <li>Q1 — NPN BJT (e.g., 2N2222, BC547)</li>
-                  <li>R1, R2 — base bias resistors</li>
-                  <li>RC — collector resistor</li>
-                  <li>CE — emitter bypass capacitor</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Applications */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-semibold text-cyan-400 mb-3">Applications</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { title: 'RF Signal Generators', desc: 'Generate stable RF carrier frequencies for transmitters and test equipment.' },
-              { title: 'Radio Receivers', desc: 'Local oscillator in superheterodyne receivers for AM/FM tuning.' },
-              { title: 'Function Generators', desc: 'Sinusoidal waveform generation in bench instruments.' },
-            ].map(app => (
-              <div key={app.title} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <h3 className="font-semibold text-white mb-1">{app.title}</h3>
-                <p className="text-gray-400 text-sm">{app.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="bg-gradient-to-r from-cyan-900/40 to-blue-900/40 rounded-xl p-8 border border-cyan-700/50 text-center">
-          <h2 className="text-2xl font-bold text-white mb-3">Simulate a Colpitts Oscillator</h2>
-          <p className="text-gray-300 mb-6">
-            Build and simulate the Colpitts oscillator in NodeSim — sweep frequency and watch the waveform.
-          </p>
-          <Link
-            to="/simulator"
-            className="inline-block bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-8 py-3 rounded-lg transition-colors"
-          >
-            Open Simulator →
-          </Link>
-        </section>
-
-        {/* Related Tutorials */}
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold text-gray-300 mb-4">Related Tutorials</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Link to="/tutorials/rlc-circuit" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">RLC Circuit</div>
-              <div className="text-sm text-gray-400">Resonance and Q factor</div>
-            </Link>
-            <Link to="/tutorials/555-timer" className="bg-gray-800 hover:bg-gray-700 rounded-lg p-4 border border-gray-700 transition-colors">
-              <div className="font-semibold text-cyan-400">555 Timer Oscillator</div>
-              <div className="text-sm text-gray-400">Square wave generation</div>
-            </Link>
-          </div>
-        </section>
-      </main>
-    </>
-  );
+const SPEC: TutorialPageSpec = {
+  slug: 'colpitts-oscillator',
+  title: 'Colpitts Oscillator Circuit Tutorial | LC Tank & Feedback Analysis — NodeSim',
+  description:
+    'Design and simulate a Colpitts LC oscillator in NodeSim. Derive f = 1/(2π√(L·Ceq)) with tapped capacitive voltage divider feedback Ceq = (C1·C2)/(C1+C2), Barkhausen startup gain condition, and tank Q.',
+  h1: 'Colpitts Oscillator Tutorial: Capacitive Tapped LC Tank & RF Feedback',
+  category: 'RF & Resonant Oscillators',
+  difficulty: 'Advanced',
+  readTime: '13 min read',
+  updatedLabel: 'November 2026',
+  leadSummary:
+    'RC oscillators like the Wien Bridge begin stalling past a few hundred kilohertz due to op-amp slew limits and capacitive phase drag. Once designers cross into hundreds of kilohertz up through hundreds of megahertz for AM/FM carriers, RFID coils, and local oscillators, tapped LC tank architectures rule supreme—led by Edwin Colpitts\' 1918 invention. Unlike the Hartley oscillator (which demands tricky center-tapped inductors), the Colpitts topology achieves ultra-clean 180-degree tank phase inversion using ONE plain single-winding coil paired with a tapped two-capacitor divider (C1 and C2). In this tutorial you will derive series equivalent capacitance C_eq, compute minimum transistor startup gain h_fe > C1/C2, and observe RF sinusoidal build-up in NodeSim.',
+  diagramCaption:
+    'Common-emitter Colpitts RF oscillator coupling collector tank inductor L1 across tapped series feedback capacitors C1 and C2.',
+  keywords: [
+    'colpitts oscillator tutorial',
+    'colpitts oscillator frequency formula',
+    'LC tank capacitive divider',
+    'colpitts Barkhausen startup gain',
+    'SPICE colpitts oscillator simulation',
+    'RF LC oscillator browser simulator',
+  ],
+  sections: [
+    {
+      heading: '1. Series-Tapped Capacitive Feedback & Resonant Frequency',
+      paragraphs: [
+        'In a classic common-emitter BJT (or common-source FET) Colpitts oscillator, the amplifying transistor naturally introduces a 180-degree voltage phase flip from Base to Collector across audio through RF bands. To fulfill Barkhausen\'s 360-degree round-trip loop phase lock, the external parallel LC tank must contribute the remaining 180-degree phase flip cleanly at resonant frequency f_0.',
+        'How does a passive tank invert phase 180 degrees? Tie the center junction between feedback capacitors C1 and C2 directly to AC ground (while L spans from top C1 plate over to bottom C2 plate). Imagine oscillating tank currents circulating cleanly through the L–C1–C2 loop: whenever the top collector node swings positively upward relative to grounded center tap, the bottom base node MUST simultaneously swing negatively downward 180 degrees out of phase! Meanwhile, from inductor L\'s perspective across the outer terminals, C1 and C2 sit strictly in SERIES—combining harmonically into C_eq.',
+      ],
+      formulaBlock: `Series Equivalent Tank Capacitance: C_eq = (C1 × C2) / (C1 + C2)
+Resonant Oscillation Frequency:     f₀ = 1 / (2 × π × √(L × C_eq))
+Feedback Attenuation Fraction:      β = C1 / C2   (if tapped at center)
+Worked Example (L = 100 µH, C1 = 10 nF, C2 = 10 nF):
+  C_eq = (10n × 10n) / 20n = 5.0 nF
+  f₀ = 1 / (2π × √(100e-6 × 5e-9)) ≈ 225.1 kHz`,
+      formulaNote:
+        'Using two equal capacitors C1 = C2 halves effective capacitance (C_eq = C/2), shifting f0 smoothly higher by √2.',
+    },
+    {
+      heading: '2. Barkhausen Loop Gain & Sizing C1/C2 Feedback Ratio',
+      paragraphs: [
+        'Because the capacitive divider simultaneously transforms impedance and sets voltage feedback fraction returning to the transistor base, picking extreme C1/C2 ratios can choke oscillation dead. Notice the feedback attenuation seen looking from collector back to base: smaller C1 relative to C2 passes less fraction into the low-impedance BJT base while unloading the collector tank cleanly for higher Q!',
+        'Writing small-signal Barkhausen magnitude unity |g_m * R_tank * (C1/C2)| >= 1 exposes a simple rule of thumb: sustained self-starting oscillation requires BJT forward gain (or transconductance times effective collector impedance) to safely exceed the feedback step-down ratio C2 / C1! For rock-solid startup across temperature and component tolerances, keeping C2 between 1x and 5x of C1 (say C1 = 10 nF, C2 = 10 nF–33 nF) with steady milliamp collector Q-point bias makes oscillations ignite effortlessly.',
+      ],
+      formulaBlock: `Barkhausen Startup Condition (BJT Common-Emitter Colpitts):
+  gm × R_eq >= (C2 / C1)  ⇒  Transistor Gain Factor > Feedback Attenuation
+  Keep h_FE >> (C2 / C1) with stable Q-point emitter bias!`,
+      bullets: [
+        {
+          lead: 'Why Heavy BJT Base Loading Shifts Frequency Lower: ',
+          body: 'Because base input impedance r_pi shunts directly across feedback leg C2, placing C2 much larger than C1 (or using a JFET/MOSFET gate!) shields the LC tank from resistive damping so loaded Q remains sharp and clean.',
+        },
+        {
+          lead: 'Class-C Self-Limiting Keeps Sine Smooth: ',
+          body: 'Without AGC diodes, growing RF amplitude self-biases the base-emitter junction into brief peaks every cycle, naturally regulating loop gain down to unity while tank flywheel energy smooths harmonic pulses back into a sine wave.',
+        },
+      ],
+    },
+    {
+      heading: '3. Common-Emitter vs Common-Base RF Configurations',
+      paragraphs: [
+        'While beginners learn the classic common-emitter schematic shown in textbooks (Base driven off C2, Collector tied to L/C1 through DC coupling capacitor Cc), VHF radio designs past 30 MHz frequently favor Common-Base Colpitts instead. Grounding the BJT base at AC eliminates Miller collector-base feedback capacitance C_bc cleanly while feeding feedback energy straight into the low-impedance Emitter pin—pushing usable LC oscillation well past 300 MHz.',
+        'At sub-1 MHz frequencies simulated inside desktop/browser SPICE tools, however, common-emitter divider biasing keeps Q-point steady, tolerates non-ideal coil resistance cleanly, and starts up smoothly in under a millisecond of simulation time.',
+      ],
+    },
+    {
+      heading: '4. Inspecting RF Tank Startup & Sine Purity in NodeSim',
+      paragraphs: [
+        'Launch NodeSim\'s pre-wired Colpitts tank oscillator and run Transient (.tran) spanning 1 ms to 2 ms with microsecond resolution (step ~1 us to 2 us). Inspect the tank probe right at startup: initial DC bias impulse kicks the resonant LC loop into ringing, loop gain > 1 amplifies successive crests cycle after cycle until steady sinusoidal equilibrium locks cleanly around ~225 kHz!',
+        'Compare collector tank voltage amplitude against base feedback drive carefully: notice clean 180-degree opposite oscillation phasing across opposite sides of the tapped capacitive node—proving Barkhausen\'s 360-degree criteria firsthand.',
+      ],
+    },
+  ],
+  bomRows: [
+    { part: 'Q1 (RF Amplifier)', value: '2N2222 NPN BJT', role: 'Provides active RF transconductance + 180-deg phase inversion across base-collector' },
+    { part: 'R1 / R2 / Rc / Re', value: '47k / 10k / 2.2k / 470 Ω', role: 'Establishes stable active Q-point collector current with AC emitter bypass Ce' },
+    { part: 'L1 (Tank Coil)', value: '100 uH', role: 'Forms primary inductive magnetic leg spanning output tank across Ceq' },
+    { part: 'C1, C2 (Feedback Divider)', value: '10 nF, 10 nF', role: 'Forms tapped 180-deg phase-inverting capacitive bridge (Ceq = 5 nF)' },
+    { part: 'Cc (Tank Coupling Cap)', value: '100 nF', role: 'Passes RF tank swing cleanly while isolating collector DC bias' },
+  ],
+  waveformRows: [
+    { probeNode: 'V_tank (Collector Side)', analysis: 'Transient (.tran)', expected: 'Growing sinusoid locking smoothly at ~225 kHz', meaning: 'Verifies Barkhausen loop gain > 1 buildup into steady amplitude limiting' },
+    { probeNode: 'V_base (Feedback Tap)', analysis: 'Transient (.tran)', expected: 'Smaller RF sine strictly 180 degrees out of phase', meaning: 'Proves capacitive divider supplies corrective 180-deg loop phase flip' },
+    { probeNode: 'DC Bias Emitter/Base', analysis: 'DC Operating (.op)', expected: 'I_C ~1–3 mA, V_B ≈ V_E + 0.7 V', meaning: 'Confirms healthy initial forward transconductance before oscillation onset' },
+  ],
+  troubleshootingTips: [
+    {
+      symptom: 'Tank rings weakly for 5 cycles then decays dead flat to 0 AC',
+      fix: 'Insufficient Barkhausen loop gain! Check three things: (1) bypass capacitor Ce MUST short Re cleanly at RF, (2) Q1 base needs higher collector bias current (lower Rc/Re slightly) to boost gm, or (3) shrink C2/C1 ratio closer to 1:1.',
+    },
+    {
+      symptom: 'Waveform looks jagged or polygonal instead of clean sine',
+      fix: 'Transient simulation step size is way too coarse relative to ~4 us period! Lower max timestep to <= Period / 40 (e.g., 100 ns–2 us depending on frequency).',
+    },
+    {
+      symptom: 'Output never leaves DC flatline in ideal SPICE',
+      fix: 'Perfect DC startup in SPICE lacks physical thermal resistor noise kick! Either start with a transient pulse bump on Vcc / UIC initial condition or give tank cap slight 0.01 V initial condition.',
+    },
+  ],
+  exercises: [
+    'Replace 100 uH coil with 400 uH in NodeSim and confirm simulated sinusoidal frequency drops cleanly in half (from ~225 kHz down near ~112 kHz).',
+    'Change feedback capacitor C2 from 10 nF up to 47 nF (lowering feedback ratio β), measuring how longer startup ramp time eventually hits oscillation stall once β falls below transistor gain.',
+    'Compare waveform harmonics at collector vs base node—noticing how tank flywheel reactance filters distorted transistor current spikes back into pure sinusoids.',
+  ],
+  relatedLinks: [
+    { to: '/tutorials/wien-bridge-oscillator', label: 'Wien Bridge Sine Oscillator' },
+    { to: '/tutorials/rlc-circuit', label: 'RLC Resonance & Q Factor' },
+    { to: '/tutorials/transistor-amplifier', label: 'BJT Common-Emitter Bias' },
+    { to: '/circuits/rlc-resonance', label: 'RLC Tank Template' },
+    { to: '/tutorials/555-timer', label: '555 Square Oscillator' },
+  ],
 };
 
-export default ColpittsOscillatorTutorial;
+export default function ColpittsOscillatorTutorial() {
+  return <TutorialLayout spec={SPEC} />;
+}

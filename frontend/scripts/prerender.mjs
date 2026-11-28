@@ -50,7 +50,9 @@ const SSR_ROUTES = [
   '/compare/ltspice',
   '/compare/falstad',
   '/compare/circuitlab',
+  '/compare/easyeda',
   '/compare/tinkercad',
+  '/compare/tinkercad-circuits',
   '/compare/wokwi',
   // Tutorial pages
   '/tutorials/rc-circuit',
@@ -69,6 +71,11 @@ const SSR_ROUTES = [
   '/tutorials/pwm-circuit',
   '/tutorials/logic-gates',
   '/tutorials/darlington-pair',
+  '/tutorials/voltage-divider',
+  '/tutorials/inverting-op-amp',
+  '/tutorials/buck-converter',
+  '/tutorials/schmitt-trigger',
+  '/tutorials/wien-bridge-oscillator',
   // Tool pages
   '/tools/ohms-law',
   '/tools/voltage-divider',

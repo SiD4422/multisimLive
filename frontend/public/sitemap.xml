@@ -16,8 +16,9 @@
   <url><loc>https://www.nodesimapp.com/compare/multisim</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.nodesimapp.com/compare/ltspice</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.nodesimapp.com/compare/falstad</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.nodesimapp.com/compare/circuitlab</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://www.nodesimapp.com/compare/tinkercad</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.nodesimapp.com/compare/circuitlab</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.nodesimapp.com/compare/easyeda</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://www.nodesimapp.com/compare/tinkercad</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.nodesimapp.com/compare/wokwi</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.nodesimapp.com/tools/ohms-law</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://www.nodesimapp.com/tools/voltage-divider</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
@@ -73,4 +74,9 @@
   <url><loc>https://www.nodesimapp.com/tutorials/pwm-circuit</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.nodesimapp.com/tutorials/logic-gates</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.nodesimapp.com/tutorials/darlington-pair</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.nodesimapp.com/tutorials/voltage-divider</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.nodesimapp.com/tutorials/inverting-op-amp</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.nodesimapp.com/tutorials/buck-converter</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.nodesimapp.com/tutorials/schmitt-trigger</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.nodesimapp.com/tutorials/wien-bridge-oscillator</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

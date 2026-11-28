@@ -1,178 +1,138 @@
 ﻿import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { CompareLayout, type ComparePageSpec } from '../../components/CompareLayout';
 
-const VsMultisim: React.FC = () => {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Is Multisim Live shut down?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. NI Multisim Live (the online version) was shut down in September 2026. NodeSim is a free, open-source replacement that runs real ngspice SPICE simulation in the browser.',
+const MULTISIM_SPEC: ComparePageSpec = {
+  competitorName: 'NI Multisim Live',
+  slug: 'multisim',
+  title: 'Free NI Multisim Alternative Online | NodeSim SPICE Simulator',
+  description:
+    'Looking for a free NI Multisim Live alternative? NodeSim runs real ngspice SPICE circuit simulation directly in your browser — zero login walls, AC/DC/Transient/Noise/Step sweeps, and PDF lab reports.',
+  h1: 'Free NI Multisim Alternative Online — NodeSim SPICE Simulator',
+  updatedLabel: 'Updated November 2026 • Modern Replacement for Retired Multisim Live',
+  introParagraph:
+    'Following the retirement of NI Multisim Live and rising licensing friction around desktop NI Circuit Design Suite outside Windows computer labs, students and educators need an accessible browser-native SPICE workspace. NodeSim delivers industry-standard ngspice WebAssembly simulation, 250+ SPICE & behavioral components, an interactive waveform grapher, and automated IEEE-style PDF lab reports — 100% free with zero paywalls.',
+  quickVerdictTitle: 'Drop-In Browser Replacement for NI Multisim Live',
+  quickVerdictBody:
+    'Keep NI Multisim Desktop if your course mandates proprietary LabVIEW virtual instruments or Ultiboard PCB workflows. Switch to NodeSim for instant cross-platform SPICE labs on Windows, macOS, Linux, and Chromebooks.',
+  keywords: [
+    'multisim alternative',
+    'multisim alternative free',
+    'ni multisim live replacement',
+    'multisim online free',
+    'free online circuit simulator',
+    'spice simulator online',
+    'multisim for mac and chromebook',
+  ],
+  rows: [
+    { feature: 'Availability in Browser', nodesim: 'Active, open-source, runs in any modern browser', competitor: 'NI Multisim Live retired (Desktop Windows only remains)', nodesimTone: 'good', competitorTone: 'warn' },
+    { feature: 'Pricing & Access', nodesim: '100% Free — zero paywalls or node limits', competitor: 'Commercial / academic site license required for full desktop suite', nodesimTone: 'good', competitorTone: 'warn' },
+    { feature: 'Account Wall', nodesim: 'Optional (zero login needed to build, simulate, or export)', competitor: 'Required NI account & license activation', nodesimTone: 'good' },
+    { feature: 'OS Support', nodesim: 'Windows, macOS, Linux, ChromeOS, tablets', competitor: 'Desktop Multisim is Windows-only', nodesimTone: 'good' },
+    { feature: 'SPICE Engine', nodesim: 'Real ngspice compiled to WebAssembly (local execution)', competitor: 'NI XSPICE-based desktop engine', nodesimTone: 'good' },
+    { feature: 'Analyses Supported', nodesim: 'Transient, AC Sweep, DC Sweep, .op, .noise, .step, .step temp', competitor: 'Full suite on paid desktop; restricted on legacy Live', nodesimTone: 'good' },
+    { feature: 'Live Interactive Sliders', nodesim: '60 FPS particle animation + live switch/pot re-sim & ghost overlays', competitor: 'Desktop interactive switches & virtual gauges', nodesimTone: 'good' },
+    { feature: 'AI Troubleshooting Assistant', nodesim: 'Built-in circuit diagnostics & ECE theory tutor', competitor: 'None', nodesimTone: 'good' },
+    { feature: 'Lab Report Generation', nodesim: '1-click IEEE-style PDF export with schematics, BOM & plots', competitor: 'Manual screenshots / Word export', nodesimTone: 'good' },
+    { feature: 'Short Share Links & Forking', nodesim: '/c/<id> short URLs with OpenGraph preview + 1-click remix', competitor: 'Legacy cloud links retired with Multisim Live', nodesimTone: 'good' },
+    { feature: 'Virtual LabVIEW Instruments', nodesim: 'Browser Oscilloscope / Bode / Probe Table', competitor: ' NI ELVIS, LabVIEW Co-Sim & Ultiboard', competitorTone: 'good' },
+  ],
+  sections: [
+    {
+      heading: 'Why Students Search for an NI Multisim Alternative Today',
+      paragraphs: [
+        'For two decades, NI Multisim dominated undergraduate electrical engineering labs thanks to intuitive benchtop instruments and clean schematic capture. Yet two major shifts pushed universities and independent learners to look elsewhere: first, National Instruments wound down NI Multisim Live (leaving macOS, Linux, and iPad students locked out unless they ran Windows virtual machines); second, even desktop Multisim Student Edition requires license keys, multi-gigabyte installers, and institutional paperwork.',
+        'NodeSim closes that gap without watering down the physics. Instead of substituting simplified toy animations, NodeSim compiles full ngspice to WebAssembly so students can explore genuine semiconductor knee currents, BJT Q-point thermal drift, op-amp slew clipping, and switched-mode buck/boost ripple directly inside Chrome, Firefox, Edge, or Safari.',
+      ],
+    },
+    {
+      heading: 'Matching Classic University ECE Lab Workflows Without Windows VMs',
+      paragraphs: [
+        'Walk through a standard semester syllabus in Analog Electronics, Circuit Theory, or Power Electronics and nearly every weekly lab maps cleanly onto NodeSim’s workspace:',
+      ],
+      bullets: [
+        { lead: 'DC & Thévenin Verification', body: 'Place Voltage Divider, Wheatstone Bridge, and BJT bias networks, toggle live voltage/current labels via Operating Point (.op), and verify node equations numerically.' },
+        { lead: 'AC Frequency & Filter Lab', body: 'Switch to AC Sweep to generate logarithmic Bode magnitude (dB) and phase (deg) curves for RC, RL, RLC bandpass, and Sallen-Key active filters.' },
+        { lead: 'Oscillators, 555 Timers & Power Rectifiers', body: 'Observe capacitor exponential sawtooth thresholds, full-wave bridge ripple drop vs filter capacitance, and PWM switching spikes using Transient analysis.' },
+        { lead: 'Parametric & Temperature Sweeps', body: 'Sweep resistor values (.step) to compare damping factor families on one plot, or step diode/BJT junction temperature from −40°C to +125°C (.step temp).' },
+      ],
+    },
+    {
+      heading: 'Cloud Sharing, Forking & AI Diagnostics Multisim Never Shipped',
+      paragraphs: [
+        'Turning in remote assignments or asking a teaching assistant for help used to mean emailing ZIP archives or incompatible .ms14 binary files. With NodeSim, any student can click Share to mint a crisp /c/<shortId> link—or encode the entire schematic directly into the URL—so instructors open the exact runnable circuit with zero logins or version mismatches.',
+        'Learners who want a cloud portfolio can sign in optionally via Google or GitHub to save circuits privately, publish labs to the 54+ curated Community gallery, and fork classmate circuits with preserved remix attribution. Meanwhile, NodeSim’s optional AI Debugger highlights common student mistakes such as missing Ground reference nodes, shorted voltage rails, or reversed diode polarities.',
+      ],
+    },
+    {
+      heading: 'Honest Limitations: When Desktop NI Multisim Still Leads',
+      paragraphs: [
+        'Transparency matters when choosing lab tools. Desktop NI Multisim (commercial/academic suite) retains real advantages that browser simulators do not attempt to match:',
+      ],
+      bullets: [
+        { lead: 'Physical Benchtop & NI ELVIS Integration', body: 'Courses linking simulated circuits side-by-side with National Instruments ELVIS hardware, myDAQ streams, or custom LabVIEW VIs require NI’s native Windows drivers.' },
+        { lead: 'Ultiboard Co-Design & Large MCU Libraries', body: 'Multisim’s desktop enterprise edition pairs tightly with Ultiboard PCB layout and extensive vendor SPICE catalogs compiled over decades.' },
+        { lead: 'Massive Multi-Thousand Node Designs', body: 'Desktop native C executables with gigabytes of heap memory outscale browser WebAssembly tabs for huge industrial IC macro-blocks.' },
+      ],
+    },
+    {
+      heading: 'Migrating Your Labs From NI Multisim to NodeSim in Minutes',
+      paragraphs: [
+        'Switching a lab handout over to NodeSim typically takes less than five minutes per experiment. Instead of troubleshooting Windows installer permissions on student laptops or paying recurring seat renewals, instructors can browse NodeSim’s 54 curated ECE community circuits, open matching topologies (common emitter, differential pair, 555 astable, buck converter, instrumentation amplifier), customize component values, and embed the generated /c/ link straight into Canvas, Moodle, or Google Classroom.',
+        'At the end of the lab session, students export either an IEEE-formatted PDF report (including schematic, component table, and graphs) or raw CSV traces and SPICE .cir netlists for grading.',
+      ],
+    },
+    {
+      heading: 'Simulation Depth Comparison: Desktop Bench Instruments vs NodeSim Grapher',
+      paragraphs: [
+        'Generations of electrical engineering students remember NI Multisim fondly for its virtual Tektronix oscilloscopes, Bode plotters, and function generators stacked alongside components on the canvas. Those skeuomorphic bench instruments made intuition easy once configured—yet inside remote learning environments or crowded dorm rooms, fighting Windows VM software images or license server VPN errors frequently consumed the first thirty minutes of a two-hour lab block.',
+        'NodeSim streamlines that bench-to-browser experience around modern scientific instrumentation backed directly by compiled ngspice WebAssembly. Rather than opening six overlapping floating instrument windows, NodeSim pairs clean one-click voltage/current probes with unified Transient (.tran), AC Bode (.ac), DC Sweep (.dc), Operating Point (.op), Spectral Noise (.noise), and Parametric / Temperature Sweep (.step) panels. Measurements stay synchronized down to cursor delta time, peak-to-peak voltage, RMS ripple, and exact -3 dB corner frequency without sacrificing mathematical accuracy.',
+        'Better yet, interactive real-time simulation mode overlays live 60 FPS current flow animation and wire voltage color gradients directly onto your schematic—combining educational intuition with real SPICE differential-equation convergence. When experiments require stress-testing silicon tolerances, users can step resistors across arbitrary lists or sweep semiconductor junction temperatures from −40 °C to +125 °C natively.',
+      ],
+      bullets: [
+        {
+          lead: 'Cross-Platform Equity Across Hardware Labs: ',
+          body: 'Students bringing macOS MacBooks, Ubuntu Linux laptops, Chromebooks, or locked-down Windows library terminals run the identical ngspice WASM simulation binary inside their browser without dual-boot partitions.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'What is a free alternative to Multisim?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'NodeSim is a free browser-based alternative to Multisim. It uses the ngspice engine for accurate SPICE simulation, supports transient, AC sweep, DC analysis, and includes a 1-click lab report generator.',
+        {
+          lead: 'Verified Undergraduate Component Coverage: ',
+          body: 'Over 85+ standard SPICE devices—including 2N3904/2N2222/2N3906 BJTs, IRF540/2N7000 MOSFETs, 1N4148/1N4007/1N5819 diodes, 7805 regulators, NE555 timers, transformers, and op-amp macromodels—cover standard Circuit Theory, Analog Electronics, and Power Electronics syllabi cleanly.',
         },
-      },
-    ],
-  };
-
-  return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '800px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.7', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SEO
-        title="Free NI Multisim Alternative Online | NodeSim SPICE Simulator"
-        description="NodeSim is a free, open-source NI Multisim alternative. Run real SPICE circuit simulations in your browser — 250+ SPICE models, waveform grapher, AI tutor. No login or install needed."
-        url="https://www.nodesimapp.com/compare/multisim"
-        canonical="https://www.nodesimapp.com/compare/multisim"
-        keywords={[
-          'multisim alternative',
-          'multisim alternative online',
-          'free multisim alternative',
-          'multisim online free',
-          'ni multisim live alternative',
-          'online circuit simulator like multisim',
-          'free spice simulator',
-          'multisim online replacement'
-        ]}
-        breadcrumbs={[
-          { name: 'Home', path: '/' },
-          { name: 'Compare', path: '/compare' },
-          { name: 'Multisim Alternative', path: '/compare/multisim' }
-        ]}
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
-
-      <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: '#10b981' }}>Free NI Multisim Alternative Online — NodeSim SPICE Simulator</h1>
-      
-      <p style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>
-        Looking for a free alternative to NI Multisim? NodeSim is a web-native SPICE circuit simulator powered by ngspice WebAssembly for analog, power, digital logic gate, and IC circuits — featuring 250+ simulated SPICE &amp; behavioral models, real-time waveform graphing, and AI tutoring, 100% free with no install and no account required.
-      </p>
-
-      {/* Quick Launch Interactive CTA Banner */}
-      <div style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.12), rgba(15,23,42,0.6))', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '12px', padding: '1.5rem', marginBottom: '2.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-          <div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Instant In-Browser SPICE</div>
-            <h3 style={{ fontSize: '1.25rem', color: '#f8fafc', margin: '4px 0 0' }}>Launch NodeSim Simulator Workspace</h3>
-          </div>
-          <Link
-            to="/simulator"
-            style={{
-              backgroundColor: '#10b981',
-              color: '#0f172a',
-              padding: '0.75rem 1.5rem',
-              borderRadius: '8px',
-              fontWeight: 700,
-              textDecoration: 'none',
-              fontSize: '1rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            Launch Free Simulator →
-          </Link>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.85rem', color: '#94a3b8' }}>
-          <span>Try pre-built circuits:</span>
-          <Link to="/circuits/555-timer-astable" style={{ color: '#38bdf8', textDecoration: 'none', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '4px' }}>555 Timer</Link>
-          <Link to="/circuits/inverting-op-amp" style={{ color: '#38bdf8', textDecoration: 'none', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '4px' }}>Inverting Op-Amp</Link>
-          <Link to="/circuits/buck-converter" style={{ color: '#38bdf8', textDecoration: 'none', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '4px' }}>Buck Converter</Link>
-          <Link to="/circuits/rc-low-pass-filter" style={{ color: '#38bdf8', textDecoration: 'none', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '4px' }}>RC Low-Pass Filter</Link>
-        </div>
-      </div>
-
-      <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Comparison</h2>
-      
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0f172a', textAlign: 'left', color: '#ffffff' }}>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Feature</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>NodeSim</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>NI Multisim Live</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Access</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Free, no login required</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Login required (Premium tier exists)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Simulation Speed</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Instant (runs on your CPU via WASM)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Server-dependent</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Privacy</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>100% Local Processing</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Cloud-based</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AI Assistance</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Built-in Engineering Tutor</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>None</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Who is NodeSim for?</h2>
-        <p>
-          Anyone tired of paywalls, server lag, or cumbersome registration processes just to simulate basic circuits. NodeSim is ideal for rapid prototyping and educational environments where accessibility is key.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Honest Limitations</h2>
-        <p>
-          While NodeSim excels at standard educational simulations, it does not currently offer the vast proprietary vendor models or advanced instrumentation graphics found in the paid desktop versions of Multisim.
-        </p>
-      </section>
-
-      <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-        <Link 
-          to="/simulator" 
-          style={{ 
-            display: 'inline-block', 
-            backgroundColor: '#10b981', 
-            color: '#0f172a', 
-            padding: '1rem 2rem', 
-            borderRadius: '0.5rem', 
-            fontWeight: 'bold', 
-            textDecoration: 'none',
-            fontSize: '1.1rem'
-          }}
-        >
-          Try NodeSim Now →
-        </Link>
-      </div>
-      {/* Cross-links for SEO and navigation */}
-      <div className="tutorial-crosslinks">
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginRight: 4 }}>More tutorials:</span>
-        <Link to="/tutorials/rc-circuit">RC Circuit</Link>
-        <Link to="/tutorials/op-amp">Op-Amp Amplifier</Link>
-        <Link to="/tutorials/transistor-amplifier">Transistor Amplifier</Link>
-        <Link to="/tutorials/rlc-circuit">RLC Circuit</Link>
-        <Link to="/tutorials/diode-rectifier">Diode Rectifier</Link>
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Compare:</span>
-        <Link to="/compare/ltspice">NodeSim vs LTspice</Link>
-        <Link to="/compare/falstad">NodeSim vs Falstad</Link>
-      </div>
-    </div>
-  );
+        {
+          lead: 'Clean Lab Documentation & AI Study Companion: ',
+          body: 'Instead of pasting blurry cropped windows screenshots into word processors, students generate structured IEEE/DVR PDF lab reports, raw CSV traces for MATLAB/Python plotting, and ask NodeSim’s AI Circuit Tutor for intuition on cutoff or Q-point derivations.',
+        },
+        {
+          lead: 'Zero-Cost Open Licensing & Self-Hosted Permanence: ',
+          body: 'Whereas proprietary SaaS web platforms can disappear overnight (as happened when NI retired public Multisim Live), NodeSim is MIT-licensed open source software. Universities can adopt NodeSim without procurement delays, per-student subscription fees, or vendor shutdown anxiety, knowing standard ngspice netlists remain permanently portable.',
+        },
+      ],
+    },
+  ],
+  faqs: [
+    {
+      question: 'Is NI Multisim Live still free or active?',
+      answer: 'NI discontinued the public NI Multisim Live web platform, pushing users back toward Windows desktop licenses. NodeSim serves as a permanently free, browser-native alternative powered by ngspice WebAssembly.',
+    },
+    {
+      question: 'Can I run NodeSim on macOS, Linux, or Chromebooks instead of Windows?',
+      answer: 'Yes. NodeSim runs entirely inside Chrome, Safari, Firefox, and Edge across macOS, Linux, Windows, ChromeOS, and tablets with zero local software installation.',
+    },
+    {
+      question: 'Does NodeSim use real SPICE math like Multisim?',
+      answer: 'Yes. NodeSim compiles standard ngspice to WebAssembly and solves true Modified Nodal Analysis (MNA) differential equations for nonlinear semiconductors, transformers, op-amps, and reactive networks.',
+    },
+    {
+      question: 'Can NodeSim open proprietary NI Multisim .ms14 binary files?',
+      answer: 'No. NI’s .ms14 binary format is proprietary, so existing Multisim schematics must be redrawn or imported via standard SPICE netlist primitives in NodeSim.',
+    },
+    {
+      question: 'Do students need accounts to complete homework labs in NodeSim?',
+      answer: 'No account is required to build, simulate, share URLs, or export IEEE PDF reports. Optional Google/GitHub sign-in only unlocks cloud sync and publishing to the Community gallery.',
+    },
+  ],
+  ctaText: 'Launch Free Multisim Alternative →',
 };
+
+const VsMultisim: React.FC = () => <CompareLayout spec={MULTISIM_SPEC} />;
 
 export default VsMultisim;

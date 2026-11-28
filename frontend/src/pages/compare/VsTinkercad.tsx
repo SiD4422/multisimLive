@@ -1,191 +1,206 @@
 ﻿import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { CompareLayout, type ComparePageSpec } from '../../components/CompareLayout';
 
-const VsTinkercad: React.FC = () => {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
+function buildTinkercadSpec(canonicalPath?: string): ComparePageSpec {
+  return {
+    competitorName: 'Tinkercad Circuits',
+    slug: 'tinkercad',
+    canonicalPath,
+    title: 'Tinkercad Circuits Alternative — Real SPICE Simulator Free | NodeSim',
+    description:
+      'Compare NodeSim vs Tinkercad Circuits. Tinkercad excels at 3D Arduino breadboarding, while NodeSim runs real ngspice WASM SPICE analysis for Bode plots, op-amps, transistors, and IEEE lab reports — free with no login.',
+    h1: 'Tinkercad Circuits Alternative — NodeSim vs Tinkercad',
+    updatedLabel: 'Last updated November 2026',
+    introParagraph:
+      'Autodesk Tinkercad Circuits is one of the most popular entry points into electronics for middle schoolers, high school STEM classes, and first-year Arduino hobbyists. Its drag-and-drop 3D breadboard and Scratch/C++ block editor make wiring an LED to an Arduino Uno remarkably intuitive. However, the moment university engineering students or analog designers try to run an AC frequency sweep, measure phase margin on an op-amp, inspect BJT Q-point saturation, or turn in a university ECE lab report, they hit a hard ceiling: Tinkercad is not a full engineering SPICE environment. NodeSim complements and replaces Tinkercad for analog, power, and university SPICE coursework with real ngspice compiled to WebAssembly—completely free, open source, and ready with zero account creation.',
+    quickVerdictTitle: 'Quick Verdict: Breadboard Starter vs Real SPICE Lab',
+    quickVerdictBody:
+      'Use Tinkercad Circuits when teaching 3D physical breadboard wiring alongside beginner Arduino C++ code. Switch to NodeSim whenever your circuit needs real ngspice transient/AC/DC analysis, Bode magnitude and phase plots, IEEE/DVR PDF lab reports, KiCad netlist export, or instant unauthenticated browser access.',
+    warningBanner: {
+      lead: 'Tinkercad omits AC frequency sweeps and Bode plots.',
+      body: ' Tinkercad provides basic virtual multimeters and a fixed-window oscilloscope for simple time-domain checks, but it does not expose full ngspice .ac magnitude/phase sweeps, .op operating-point tables, or standard SPICE model parameter tuning required in university circuits labs.',
+    },
+    keywords: [
+      'Tinkercad alternative',
+      'Tinkercad Circuits alternative',
+      'Tinkercad SPICE',
+      'NodeSim vs Tinkercad',
+      'free circuit simulator no login',
+      'online SPICE simulator free',
+      'Bode plot circuit simulator online',
+      'engineering circuit simulator browser',
+    ],
+    rows: [
       {
-        '@type': 'Question',
-        name: 'Does Tinkercad support SPICE simulation?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No. Tinkercad Circuits uses a simplified non-SPICE solver. It cannot perform transient, AC sweep, or DC operating point analysis. For real SPICE simulation in the browser, use NodeSim which is powered by ngspice.',
-        },
+        feature: 'Simulation Engine',
+        nodesim: 'ngspice — real industry-standard SPICE engine (WASM)',
+        competitor: 'Custom educational DC/transient circuit solver',
+        nodesimTone: 'good',
+        competitorTone: 'neutral',
       },
       {
-        '@type': 'Question',
-        name: 'What is a Tinkercad alternative for SPICE simulation?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'NodeSim is a free browser-based SPICE simulator that uses the ngspice engine. Unlike Tinkercad, it supports accurate transient, AC sweep, and DC analysis of analog circuits without requiring an account or installation.',
-        },
+        feature: 'AC Sweep & Bode Plots',
+        nodesim: 'Full .ac magnitude (dB) + phase (deg) sweeps with -3 dB cursors',
+        competitor: 'Not supported — no Bode gain/phase frequency response',
+        nodesimTone: 'good',
+        competitorTone: 'warn',
+      },
+      {
+        feature: 'DC Operating Point (.op)',
+        nodesim: 'Full node voltage & branch current breakdown',
+        competitor: 'Manual multimeter placement only',
+        nodesimTone: 'good',
+      },
+      {
+        feature: '3D Virtual Breadboard',
+        nodesim: '2D clean schematic editor (no 3D breadboard)',
+        competitor: 'Rich 3D breadboard, batteries, servos, and LCDs',
+        nodesimTone: 'neutral',
+        competitorTone: 'good',
+      },
+      {
+        feature: 'Arduino / micro:bit Code',
+        nodesim: 'Not supported — pure SPICE circuit solver',
+        competitor: 'Built-in Scratch block & C++ Arduino Uno / micro:bit runner',
+        nodesimTone: 'neutral',
+        competitorTone: 'good',
+      },
+      {
+        feature: 'Account / Login Required',
+        nodesim: 'Zero login — open URL and simulate in 3 seconds',
+        competitor: 'Mandatory Autodesk account + classroom sign-in flow',
+        nodesimTone: 'good',
+        competitorTone: 'warn',
+      },
+      {
+        feature: 'Active Analog Devices',
+        nodesim: '85+ SPICE models (op-amps, BJTs, MOSFETs, Zeners, 555, PLLs)',
+        competitor: 'Basic ideal/simplified op-amp, transistor, and regulator blocks',
+        nodesimTone: 'good',
+      },
+      {
+        feature: 'AI Circuit Tutor',
+        nodesim: 'Included free — explains KVL/KCL math and waveforms step-by-step',
+        competitor: 'None',
+        nodesimTone: 'good',
+      },
+      {
+        feature: 'Lab Report PDF Export',
+        nodesim: 'One-click IEEE/DVR PDF with embedded schematic and plots',
+        competitor: 'PNG schematic snapshot only',
+        nodesimTone: 'good',
+      },
+      {
+        feature: 'KiCad Netlist & PCB Path',
+        nodesim: 'Exports standard KiCad/SPICE netlists',
+        competitor: 'No SPICE/KiCad netlist export (Schematic-to-Fusion export is limited)',
+        nodesimTone: 'good',
+      },
+      {
+        feature: 'Price & Licensing',
+        nodesim: '100% Free & MIT Open Source',
+        competitor: 'Freeware proprietary cloud web app (Autodesk hosted)',
+        nodesimTone: 'good',
       },
     ],
+    sections: [
+      {
+        heading: '1. Why Engineering Students Outgrow Tinkercad Circuits',
+        paragraphs: [
+          'Nearly every electrical and computer engineering undergraduate touches Tinkercad Circuits during their first introductory maker course. Watching an Arduino blink a virtual LED or sweep a hobby servo motor on a colorful 3D breadboard helps bridge physical wiring and basic programming without risking blown GPIO pins.',
+          'The friction starts in sophomore-year Circuit Theory, Signals and Systems, and Analog Electronics. Suddenly the curriculum moves past DC Ohm\'s Law and Arduino digitalWrite() loops into first-order RC/RL differential equations, second-order RLC damping ratios, active op-amp band-pass filters, BJT common-emitter small-signal gain, and power supply ripple rejection. In those courses, instructors grade quantitative frequency plots, exact capacitor charging constants, and verified SPICE operating points rather than visual breadboard photos.',
+          'Because Tinkercad is built around accessible 3D breadboard simulation, it lacks fundamental SPICE primitives like .ac logarithmic decade frequency sweeps, parametric sweeps, Bode phase plots, and editable semiconductor model cards (such as BF, IS, VAF for BJTs or VTO and KP for MOSFETs). Trying to verify a 15.9 kHz op-amp filter cutoff in Tinkercad forces clumsy manual frequency stepping on a tiny time-domain scope screen.',
+        ],
+      },
+      {
+        heading: '2. Inside the Solver Gap: ngspice WASM vs Educational Breadboard Simulators',
+        paragraphs: [
+          'NodeSim executes the genuine C codebase of ngspice directly inside your browser tab via WebAssembly. When you press Run Simulation in NodeSim, your schematic compiles into a standard Modified Nodal Analysis (MNA) netlist solved with Newton-Raphson nonlinear iteration and implicit backward-Euler or trapezoidal integration. Every resistor thermal model, diode Shockley exponential curve, BJT Gummel-Poon junction capacitance, and MOSFET square-law saturation boundary behaves identically to desktop ngspice or university SPICE installations.',
+          'Furthermore, NodeSim pairs that numerical rigor with live 60 FPS animated current particle flow and nodal voltage coloring along schematic wires. Students do not have to sacrifice visual intuition to gain SPICE accuracy: you can watch current reverse cleanly during an LC tank oscillation or an H-bridge PWM cycle while simultaneously reading sub-millivolt transient cursor measurements on the integrated oscilloscope.',
+        ],
+        bullets: [
+          {
+            lead: 'Transient (.tran) vs Fixed Oscilloscope Window: ',
+            body: 'Configure arbitrary nanosecond-to-second time horizons and zoom interactively into MOSFET switching edges, ringing, or diode reverse recovery without aliasing.',
+          },
+          {
+            lead: 'AC Frequency Sweep (.ac): ',
+            body: 'Plot gain in decibels (20 log10 |Vout/Vin|) and unwrapped phase across decades from 1 Hz to 100 MHz to verify -3 dB bandwidth, resonant peaks, and quality factor Q directly.',
+          },
+          {
+            lead: 'Zero Account Bottlenecks in Computer Labs: ',
+            body: 'University lab desktops frequently wipe cookies on reboot or block consumer OAuth popups. Tinkercad requires signing into an Autodesk account (and sometimes two-factor school verification). NodeSim loads unauthenticated from a single URL and stores circuit state directly in portable shareable #circuit= links.',
+          },
+        ],
+      },
+      {
+        heading: '3. Analog, Power & Filter Circuits You Cannot Properly Grade in Tinkercad',
+        paragraphs: [
+          'When choosing between Tinkercad and NodeSim, consider the specific electrical phenomena your assignment tests. Real analog courses inspect subtle second-order dynamics where a simplified breadboard emulator leaves too much ambiguity.',
+        ],
+        bullets: [
+          {
+            lead: 'RC, RL, and RLC Frequency Response: ',
+            body: 'Tinkercad cannot sweep a sinusoidal generator automatically from 10 Hz to 1 MHz to draw a smooth Bode curve. NodeSim generates publication-ready magnitude and phase charts showing exact -20 dB/decade and -40 dB/decade slopes.',
+          },
+          {
+            lead: 'Op-Amp Gain-Bandwidth & Slew-Rate Clipping: ',
+            body: 'Compare inverting, non-inverting, integrator, and Schmitt trigger topologies using realistic SPICE macromodels rather than frictionless ideal blocks, observing rail clipping and finite phase shift.',
+          },
+          {
+            lead: 'Buck Converter & Switch-Mode Ripple: ',
+            body: 'Simulate PWM inductor current ramps, freewheeling Schottky conduction, and LC output capacitor ripple voltage quantitatively before building hardware.',
+          },
+          {
+            lead: 'One-Click IEEE / DVR Lab Report PDFs: ',
+            body: 'Instead of cropping browser screenshots into Microsoft Word, NodeSim exports a formatted engineering report containing the schematic vector/snapshot, bill of materials, SPICE node voltages, and waveform figures ready for Canvas or Blackboard upload.',
+          },
+        ],
+      },
+      {
+        heading: '4. Where Tinkercad Circuits Still Wins (An Honest Assessment)',
+        paragraphs: [
+          'Good engineering means picking the right tool for the task rather than claiming one app replaces everything. Autodesk Tinkercad Circuits remains objectively stronger than NodeSim in three educational areas:',
+          'First, physical breadboard intuition: beginners often struggle to map an abstract schematic triangle onto numbered tie-points (rows A-E and F-J, plus outer power rails). Tinkercad\'s realistic 3D breadboard teaches real-world jumper hygiene before touching physical hardware. Second, microcontroller co-simulation: Tinkercad embeds a full Arduino Uno ATmega328P and BBC micro:bit simulator so students can write C++ or Drag-and-Drop Blocks to drive ultrasonic distance sensors, LCD screens, and stepper motors. NodeSim does not run microcontroller C++ firmware. Third, classroom assignment orchestration: Tinkercad integrates Autodesk Classrooms for K-12 teachers monitoring 30 students simultaneously.',
+          'Many instructors successfully pair both platforms: introduce breadboarding and Arduino I/O in Tinkercad during week one, then transition students to NodeSim for analog SPICE circuit theory, filters, amplifiers, and lab documentation.',
+        ],
+      },
+      {
+        heading: '5. How Instructors Graduate Classes From Tinkercad to NodeSim SPICE',
+        paragraphs: [
+          'Making the conceptual jump from physical breadboard pictures to abstract schematic symbols and SPICE simulation does not have to overwhelm freshmen. In week two or three, take an exact lab Tinkercad students already wired physically—such as an unloaded vs loaded resistive voltage divider driving a 1 kOhm LED load—and open its schematic equivalent inside NodeSim using a single shared /c/ or #circuit= classroom URL.',
+          'Within seconds students watch animated 60 FPS SPICE current particles trace the identical divider loop, verify DC Operating Point (.op) numbers down to four decimal places, and export an official IEEE PDF lab report instead of pasted screenshots. From there, graduating the class smoothly into RC filter Bode plots, 555 timer duty cycles, common-emitter BJT biasing, and buck converter ripple happens cleanly inside one zero-login URL.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is Tinkercad Circuits a true SPICE simulator?',
+        answer:
+          'No. Tinkercad uses an educational custom solver optimized for 3D breadboard components and basic Arduino firmware loops. While fine for LEDs, simple DC dividers, and introductory Arduino sketches, it lacks .ac frequency sweeps, Bode phase plots, and editable SPICE model cards that ngspice provides in NodeSim.',
+      },
+      {
+        question: 'What is the best free Tinkercad alternative without login or Autodesk account?',
+        answer:
+          'NodeSim is a free, open-source (MIT) browser circuit simulator that runs immediately with no account creation. Just visit nodesimapp.com/simulator, place components, and run ngspice transient, AC Bode, or DC operating point simulations directly in your browser.',
+      },
+      {
+        question: 'Can NodeSim simulate Arduino or micro:bit code like Tinkercad?',
+        answer:
+          'No. NodeSim focuses exclusively on accurate SPICE simulation of analog, power, and mixed-signal circuits using ngspice WebAssembly. If you need Arduino, ESP32, or micro:bit firmware execution, pair NodeSim with Tinkercad or Wokwi for the microcontroller half of your project.',
+      },
+      {
+        question: 'Can I move from Tinkercad to KiCad or a real PCB workflow?',
+        answer:
+          'NodeSim supports standard SPICE netlists and exports KiCad-compatible netlists alongside printable IEEE lab report PDFs, bridging classroom circuit simulation with real PCB schematic capture.',
+      },
+    ],
+    ctaText: 'Launch NodeSim Free — No Account Required',
   };
+}
 
-  return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '800px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.7', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SEO
-        title="NodeSim vs Tinkercad Circuits — Real SPICE vs Visual Toy Simulator"
-        description="Compare NodeSim vs Tinkercad Circuits. Tinkercad is great for basic Arduino/LED demos but has no real SPICE engine. NodeSim runs ngspice WASM for accurate analog simulation."
-        url="https://www.nodesimapp.com/compare/tinkercad"
-      />
-      <Helmet>
-        <meta name="keywords" content="NodeSim vs Tinkercad, Tinkercad alternative, Tinkercad SPICE, free circuit simulator, browser SPICE simulation, Tinkercad circuits" />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
+const VsTinkercad: React.FC = () => <CompareLayout spec={buildTinkercadSpec()} />;
 
-      <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#10b981' }}>NodeSim vs Tinkercad Circuits</h1>
-      <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '2rem' }}>Last updated October 2026</p>
-
-      <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>
-        Tinkercad Circuits is a fun entry-level tool made by Autodesk — great for blinking LEDs with an Arduino. 
-        But it is <strong>not a SPICE simulator</strong>. It uses a simplified, non-standard solver that cannot accurately simulate analog circuits. 
-        NodeSim uses ngspice, the same engine trusted by professional engineers worldwide.
-      </p>
-
-      <div style={{ background: 'rgba(234,88,12,0.1)', border: '1px solid rgba(234,88,12,0.3)', borderRadius: 12, padding: '1rem 1.5rem', marginBottom: '2rem' }}>
-        <strong style={{ color: '#fb923c' }}>⚠️ Tinkercad is not a SPICE simulator.</strong>
-        <span style={{ color: '#fdba74' }}> It uses a simplified visual solver and does not support Transient, AC Sweep, or accurate analog analysis. If you need real simulation results, you need ngspice or equivalent.</span>
-      </div>
-
-      <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Feature Comparison</h2>
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0f172a', textAlign: 'left', color: '#ffffff' }}>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Feature</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>NodeSim</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Tinkercad Circuits</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Simulation Engine</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 700, color: '#4ade80' }}>ngspice WASM — industry-standard SPICE</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', color: '#f87171' }}>Non-standard simplified solver (not SPICE)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Transient Analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full SPICE transient</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Basic animation only</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AC Sweep / Bode Plot</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full AC analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>DC Operating Point</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full SPICE .op analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Price</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>100% Free</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Free (Autodesk account required)</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Login Required</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>No — open instantly</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Yes — Autodesk account required</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Op-Amp Simulation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Accurate LM741, LM358 models</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Simplified, not SPICE-accurate</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>BJT / MOSFET Simulation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full SPICE device models</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Simplified behavioral models</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Arduino / Microcontroller</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Analog circuits only</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Arduino simulation supported</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Lab Report / PDF Export</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ 1-click IEEE/DVR PDF</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not available</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Current Flow Visualization</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ 60 FPS animated particles with real current values</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Basic current animation</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Offline / No Login</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Works without login</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Requires Autodesk account</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>When Should You Use Tinkercad?</h2>
-        <p>
-          Tinkercad Circuits is excellent for <strong>beginners and K-12 students</strong> learning basic electronics and Arduino programming. 
-          Its 3D breadboard view is intuitive, and the Arduino integration is genuinely useful for maker projects. 
-          If you're building a blinking LED or a basic sensor project, Tinkercad is fine.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>When Should You Use NodeSim?</h2>
-        <p>
-          NodeSim is the right choice when you need <strong>real SPICE simulation</strong>: precise voltage and current waveforms, 
-          accurate op-amp behavior, transistor Q-point analysis, filter frequency response, or any circuit that requires 
-          mathematically correct simulation results. It's designed for engineering students, ECE/EEE undergraduates, 
-          and professional engineers who need accuracy — not just visual animations.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Honest Limitations of NodeSim</h2>
-        <p>
-          NodeSim does not simulate Arduino or microcontroller code — it's purely an analog/mixed-signal SPICE tool. 
-          If your project involves coding an ATmega or ESP32, Tinkercad or Wokwi are better options for the firmware side.
-        </p>
-      </section>
-
-      <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-        <Link
-          to="/simulator"
-          style={{
-            display: 'inline-block',
-            backgroundColor: '#10b981',
-            color: '#0f172a',
-            padding: '1rem 2rem',
-            borderRadius: '0.5rem',
-            fontWeight: 'bold',
-            textDecoration: 'none',
-            fontSize: '1.1rem'
-          }}
-        >
-          Try NodeSim Free — Real SPICE in Your Browser →
-        </Link>
-      </div>
-
-      {/* Cross-links for SEO and navigation */}
-      <div className="tutorial-crosslinks">
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginRight: 4 }}>More comparisons:</span>
-        <Link to="/compare/circuitlab">NodeSim vs CircuitLab</Link>
-        <Link to="/compare/ltspice">NodeSim vs LTspice</Link>
-        <Link to="/compare/multisim">NodeSim vs Multisim</Link>
-        <Link to="/compare/falstad">NodeSim vs Falstad</Link>
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Tutorials:</span>
-        <Link to="/tutorials/rc-circuit">RC Circuit</Link>
-        <Link to="/tutorials/op-amp">Op-Amp</Link>
-        <Link to="/tutorials/transistor-amplifier">Transistor Amplifier</Link>
-      </div>
-    </div>
-  );
-};
+export const VsTinkercadCircuits: React.FC = () => <CompareLayout spec={buildTinkercadSpec('tinkercad')} />;
 
 export default VsTinkercad;

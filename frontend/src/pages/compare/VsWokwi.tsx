@@ -1,212 +1,212 @@
 ﻿import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import SEO from '../../components/SEO';
+import { CompareLayout, type ComparePageSpec } from '../../components/CompareLayout';
 
-const VsWokwi: React.FC = () => {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Is Wokwi a SPICE simulator?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No. Wokwi is a microcontroller / Arduino / ESP32 simulator that runs firmware code. It does not use a SPICE engine and cannot accurately simulate analog circuits like op-amps, transistors, or filters.',
+const WOKWI_SPEC: ComparePageSpec = {
+  competitorName: 'Wokwi',
+  slug: 'wokwi',
+  title: 'NodeSim vs Wokwi — SPICE Analog Simulator vs Arduino & ESP32 Emulator',
+  description:
+    'Compare NodeSim vs Wokwi. Wokwi emulates Arduino, ESP32, and RP2040 C++/MicroPython firmware, while NodeSim runs real ngspice SPICE simulation for op-amps, filters, transistors, and power circuits. Learn when to use each.',
+  h1: 'NodeSim vs Wokwi — Analog SPICE vs Microcontroller Firmware',
+  updatedLabel: 'Last updated November 2026',
+  introParagraph:
+    'Embedded hardware engineers often lump Wokwi and NodeSim together under "online electronics simulators," yet they actually solve opposite halves of an embedded product. Wokwi is an exceptional cloud-based CPU and peripheral emulator that compiles and runs real Arduino, ESP32, STM32, and Raspberry Pi Pico firmware code alongside virtual LEDs, OLEDs, Wi-Fi stacks, and SPI sensors. NodeSim is a pure SPICE circuit simulator powered by ngspice WebAssembly, designed to solve differential equations for analog front-ends, active filters, transistor amplifiers, and switching power converters. Knowing where Wokwi stops and NodeSim starts saves hours of debugging hardware failures in real prototypes.',
+  quickVerdictTitle: 'Quick Verdict: Two Complementary Tools, Zero Wasted Effort',
+  quickVerdictBody:
+    'Use Wokwi when validating embedded firmware (C/C++, MicroPython, Rust), I2C/SPI sensor protocols, timers, interrupts, and GPIO state machines. Use NodeSim to engineer and verify the analog electronics connected to those microcontroller pins—amplifier gain, anti-aliasing filters, level shifters, MOSFET gate drivers, and voltage regulators.',
+  warningBanner: {
+    lead: 'Wokwi is a digital firmware emulator, not an analog SPICE solver.',
+    body: ' Wokwi executes CPU machine instructions accurately, so analog nodes like op-amp feedback loops, BJT biasing stages, LC tank ringing, and Bode phase margins cannot be simulated with SPICE physics inside Wokwi. NodeSim handles the analog physics while Wokwi handles your firmware.',
+  },
+  keywords: [
+    'NodeSim vs Wokwi',
+    'Wokwi alternative analog',
+    'Wokwi SPICE',
+    'ESP32 analog front end simulator',
+    'Arduino SPICE circuit simulator',
+    'browser SPICE simulation free',
+    'analog circuit simulator online',
+  ],
+  rows: [
+    {
+      feature: 'Core Engineering Domain',
+      nodesim: 'Analog, power & mixed-signal SPICE circuit simulation',
+      competitor: 'Microcontroller firmware & digital peripheral emulation',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Underlying Engine',
+      nodesim: 'ngspice WASM (Modified Nodal Analysis SPICE solver)',
+      competitor: 'Instruction-accurate AVR / Xtensa / ARM / RISC-V emulators',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Arduino / ESP32 / Pico Firmware',
+      nodesim: 'Not supported — does not execute C++ or MicroPython',
+      competitor: 'Full C++, Arduino, MicroPython, ESP-IDF, and Rust build/run',
+      nodesimTone: 'neutral',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'SPICE Analysis (.tran / .ac / .op)',
+      nodesim: 'Full transient, logarithmic AC Bode, and DC operating point',
+      competitor: 'Not available',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'Op-Amps, BJTs & MOSFET Physics',
+      nodesim: 'Real SPICE device equations (clipping, slew, Q-point, Rds(on))',
+      competitor: 'Ideal/digital pin logic & basic behavioral resistor/LED checks',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: 'Bode Plots & Filter Cutoff (-3 dB)',
+      nodesim: 'Full gain (dB) + phase (deg) sweeps across frequency',
+      competitor: 'Not available',
+      nodesimTone: 'good',
+      competitorTone: 'warn',
+    },
+    {
+      feature: '60 FPS Current Flow & Graphs',
+      nodesim: 'Animated current particles + synchronized oscilloscope traces',
+      competitor: 'Logic analyzer VCD dump & animated LEDs/displays',
+      nodesimTone: 'good',
+      competitorTone: 'good',
+    },
+    {
+      feature: 'Account / Pricing Model',
+      nodesim: '100% Free, MIT Open Source, zero login required',
+      competitor: 'Free tier with public projects; paid Club plan for private & IoT perks',
+      nodesimTone: 'good',
+      competitorTone: 'neutral',
+    },
+    {
+      feature: 'AI Circuit Tutor',
+      nodesim: 'Explains analog transfer functions, waveforms, and bias math',
+      competitor: 'AI features geared toward sketch / embedded project context',
+      nodesimTone: 'good',
+    },
+    {
+      feature: 'IEEE Lab Report & KiCad Netlist',
+      nodesim: 'One-click PDF engineering report + KiCad netlist export',
+      competitor: 'Firmware project zip / diagram.json sharing',
+      nodesimTone: 'good',
+    },
+  ],
+  sections: [
+    {
+      heading: '1. Firmware Emulation vs Circuit Physics: The Real Divide',
+      paragraphs: [
+        'Suppose you are building an ESP32 battery-powered environmental sensor node. Your firmware needs to wake from deep sleep, initialize an I2C OLED, read an ADC pin, sample an NTC thermistor or microphone pre-amplifier, log packets over MQTT, and PWM-dim a status LED. Wokwi shines on the software side of that pipeline: you can single-step through real ESP32 FreeRTOS tasks, verify I2C timing on a virtual logic analyzer, and validate display buffers before a physical PCB ever arrives.',
+        'Yet almost half of hardware field failures in MCU projects happen outside the CPU—in the analog interface surrounding the GPIO and ADC pins. Will your non-inverting thermistor amplifier rail out before hitting 3.3 V? How much 50/60 Hz mains hum does your anti-aliasing RC low-pass filter attenuate at the ADC Nyquist frequency? When an inductive relay coil switches off through a MOSFET, does the flyback transient exceed the MOSFET drain breakdown voltage? Wokwi does not solve KVL/KCL differential equations across inductors, non-linear diodes, and op-amp feedback loops. NodeSim answers all of those analog questions numerically in your browser before you order components.',
+      ],
+    },
+    {
+      heading: '2. How Makers Pair NodeSim and Wokwi Together',
+      paragraphs: [
+        'Instead of viewing NodeSim vs Wokwi as an either-or battle, most serious makers and embedded engineers keep both open in neighboring browser tabs:',
+      ],
+      bullets: [
+        {
+          lead: 'Step 1 — Engineer the Sensor Conditioning in NodeSim: ',
+          body: 'Simulate your Wheatstone bridge, instrumentation/op-amp gain stage, DC offset shift, and RC anti-aliasing filter with ngspice .ac Bode plots and .tran sweeps so the voltage swing maps cleanly inside 0–3.3 V without clipping.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can NodeSim simulate Arduino code?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No. NodeSim is a pure analog SPICE simulator powered by ngspice WASM. It is designed for accurate analog and mixed-signal circuit simulation, not microcontroller firmware execution.',
+        {
+          lead: 'Step 2 — Verify Power & Driver Stages in NodeSim: ',
+          body: 'Test your 3.3 V linear or Zener reference, flyback clamping diode, and N-channel logic-level MOSFET switching waveform using NodeSim\'s PWM pulse sources to check rise time and peak current.',
         },
-      },
-      {
-        '@type': 'Question',
-        name: 'Which is better: NodeSim or Wokwi?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'They solve different problems. Use Wokwi when you need to simulate Arduino/ESP32 firmware. Use NodeSim when you need accurate SPICE simulation of analog circuits — op-amps, filters, transistor amplifiers, power supplies.',
+        {
+          lead: 'Step 3 — Develop & Debug Firmware in Wokwi: ',
+          body: 'Move to Wokwi to test ADC scaling math, filtering firmware, interrupts, OLED UI layouts, and Wi-Fi telemetry cleanly.',
         },
-      },
-    ],
-  };
-
-  return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '800px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.7', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <SEO
-        title="NodeSim vs Wokwi — SPICE Analog Simulator vs Arduino/ESP32 Emulator"
-        description="Compare NodeSim vs Wokwi. Wokwi simulates Arduino and ESP32 firmware. NodeSim runs real ngspice SPICE for accurate analog circuit simulation. Different tools for different jobs."
-        url="https://www.nodesimapp.com/compare/wokwi"
-      />
-      <Helmet>
-        <meta name="keywords" content="NodeSim vs Wokwi, Wokwi alternative, Wokwi SPICE, ESP32 circuit simulator, Arduino circuit simulator, browser SPICE simulation, analog circuit simulator" />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
-
-      <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', color: '#10b981' }}>NodeSim vs Wokwi</h1>
-      <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '2rem' }}>Last updated October 2026</p>
-
-      <p style={{ fontSize: '1.1rem', marginBottom: '2rem' }}>
-        Wokwi is one of the best online Arduino and ESP32 simulators — and NodeSim is not trying to compete with it on that front. 
-        These are <strong>fundamentally different tools</strong> for different problems. 
-        Wokwi runs your <em>firmware code</em>. NodeSim runs real <em>SPICE circuit simulation</em> using ngspice compiled to WebAssembly.
-      </p>
-
-      <div style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.3)', borderRadius: 12, padding: '1rem 1.5rem', marginBottom: '2rem' }}>
-        <strong style={{ color: '#60a5fa' }}>🔑 Key difference:</strong>
-        <span style={{ color: '#93c5fd' }}> Wokwi emulates a microcontroller's CPU and runs C/C++ sketch code. NodeSim numerically solves circuit differential equations using SPICE algorithms. They are not interchangeable.</span>
-      </div>
-
-      <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Feature Comparison</h2>
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0f172a', textAlign: 'left', color: '#ffffff' }}>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Feature</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>NodeSim</th>
-            <th style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Wokwi</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Core Purpose</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600 }}>Analog / mixed-signal SPICE simulation</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600 }}>Arduino / ESP32 / RP2040 firmware emulation</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Simulation Engine</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>ngspice WASM (industry-standard SPICE)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>AVR / Xtensa / ARM CPU emulator</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>SPICE Analysis (Transient / AC / DC)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full SPICE solver</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Arduino / ESP32 Code Execution</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full firmware execution</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Op-Amp / BJT / MOSFET Models</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Accurate SPICE device models</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>⚠️ Basic behavioral only</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Bode Plot / AC Frequency Sweep</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Full AC analysis</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Price</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>100% Free, no account</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Free tier + paid plans for advanced features</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Login Required</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>No — open instantly</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Yes — account required to save</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>60 FPS Current Flow Visualization</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Animated current particles (SPICE-accurate values)</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not available</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Lab Report / PDF Export</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ 1-click IEEE / DVR PDF report</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not available</td>
-          </tr>
-          <tr>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>KiCad Netlist Export</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Supported</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>❌ Not supported</td>
-          </tr>
-          <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>Iframe Embedding</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Free embed</td>
-            <td style={{ padding: '0.75rem', border: '1px solid rgba(255,255,255,0.1)' }}>✅ Paid embed</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Use Both — They Complement Each Other</h2>
-        <p>
-          A common workflow for embedded systems engineers: <strong>design and verify the analog front-end in NodeSim</strong> (sensor conditioning, power supply, signal amplification), 
-          then <strong>simulate the microcontroller firmware in Wokwi</strong> to test the software side. 
-          The two tools cover the full hardware + firmware stack together.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>When NodeSim is the Right Choice</h2>
-        <p>
-          Choose NodeSim when you need to answer questions like:
-        </p>
-        <ul style={{ paddingLeft: '1.5rem' }}>
-          <li>What is the gain and phase margin of my op-amp feedback loop?</li>
-          <li>Does my transistor BJT amplifier saturate at the expected input swing?</li>
-          <li>What is the -3dB frequency of my RC low-pass filter?</li>
-          <li>How much ripple does my rectifier circuit produce under load?</li>
-          <li>Is my 555 timer astable multivibrator oscillating at the right frequency?</li>
-        </ul>
-        <p style={{ marginTop: '0.75rem' }}>These are SPICE questions — and Wokwi cannot answer them.</p>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>FAQ</h2>
-        <div style={{ marginBottom: '1rem' }}>
-          <strong>Q: Is Wokwi a SPICE simulator?</strong>
-          <p style={{ marginTop: '0.3rem' }}>No. Wokwi emulates microcontroller CPUs (AVR, Xtensa, ARM). It does not solve SPICE equations and cannot accurately simulate analog circuits.</p>
-        </div>
-        <div style={{ marginBottom: '1rem' }}>
-          <strong>Q: Can NodeSim simulate Arduino code?</strong>
-          <p style={{ marginTop: '0.3rem' }}>No. NodeSim is a pure analog SPICE simulator. For Arduino/ESP32 firmware, use Wokwi.</p>
-        </div>
-        <div>
-          <strong>Q: Which is better for engineering students?</strong>
-          <p style={{ marginTop: '0.3rem' }}>If your lab is about analog electronics (op-amps, filters, power supplies, BJTs), use NodeSim. If your lab involves microcontrollers and embedded programming, use Wokwi. Most ECE/EEE programs need both.</p>
-        </div>
-      </section>
-
-      <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-        <Link
-          to="/simulator"
-          style={{
-            display: 'inline-block',
-            backgroundColor: '#10b981',
-            color: '#0f172a',
-            padding: '1rem 2rem',
-            borderRadius: '0.5rem',
-            fontWeight: 'bold',
-            textDecoration: 'none',
-            fontSize: '1.1rem',
-          }}
-        >
-          Try NodeSim Free — Real SPICE in Your Browser →
-        </Link>
-      </div>
-
-      {/* Cross-links for SEO and navigation */}
-      <div className="tutorial-crosslinks">
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginRight: 4 }}>More comparisons:</span>
-        <Link to="/compare/circuitlab">NodeSim vs CircuitLab</Link>
-        <Link to="/compare/tinkercad">NodeSim vs Tinkercad</Link>
-        <Link to="/compare/ltspice">NodeSim vs LTspice</Link>
-        <Link to="/compare/multisim">NodeSim vs Multisim</Link>
-        <span style={{ color: '#64748b', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Tutorials:</span>
-        <Link to="/tutorials/op-amp">Op-Amp</Link>
-        <Link to="/tutorials/rc-circuit">RC Circuit</Link>
-        <Link to="/tutorials/transistor-amplifier">Transistor Amplifier</Link>
-      </div>
-    </div>
-  );
+      ],
+    },
+    {
+      heading: '3. Analog Lab Scenarios Where Wokwi Cannot Help',
+      paragraphs: [
+        'If you are taking an Analog Electronics, Circuit Theory, Power Electronics, or Signals & Systems class, you should start directly in NodeSim rather than trying to bend a microcontroller emulator into an analog workbench:',
+      ],
+      bullets: [
+        {
+          lead: 'Amplifier Gain & Clipping Verification: ',
+          body: 'Inspect small-signal gain, emitter degeneration linearity, and rail saturation on BJT common-emitter or MOSFET common-source amplifiers.',
+        },
+        {
+          lead: 'Active & Passive Filter Bode Plots: ',
+          body: 'Measure exact -3 dB cutoff points, roll-off steepness (-20 dB/dec or -40 dB/dec), and RLC resonant Q factors.',
+        },
+        {
+          lead: '555 Timer, Wien Bridge & Schmitt Trigger Dynamics: ',
+          body: 'Examine hysteresis thresholds, capacitor charging exponentials, and sustained oscillation startup using authentic ngspice transient stepping.',
+        },
+        {
+          lead: 'Instant Submission-Ready Documentation: ',
+          body: 'Export PDF lab reports containing circuit schematics, computed DC operating voltages, and oscilloscope waveforms—no login required.',
+        },
+      ],
+    },
+    {
+      heading: '4. When Wokwi is Clearly the Better Choice—And Co-Design Best Practices',
+      paragraphs: [
+        'If your primary deliverable is C/C++, Arduino, Rust, or MicroPython code interacting with smart peripherals—SD cards, Neopixel strips, DHT22 sensors, servos, keypads, or ESP32 Wi-Fi—NodeSim cannot substitute for Wokwi. NodeSim intentionally excludes CPU emulation to keep its client-side WASM ngspice solver ultra-fast, lightweight, and friction-free without server compile queues or mandatory user accounts.',
+        'Hardware engineers working on real custom PCBs—such as ESP32 battery monitors, motor controllers, or industrial sensor dataloggers—achieve the cleanest prototypes by treating NodeSim and Wokwi as distinct validation gates in their bring-up pipeline rather than expecting one browser app to cover everything.',
+        'Think through every boundary where MCU GPIO meets continuous analog electronics: how do you step an industrial 0–24 V signal down safely into a 0–3.3 V ADC without attenuating signal bandwidth or exposing pins to ESD faults? Does your PWM output driving a 12 V DC fan via a logic-level MOSFET saturate cleanly with cool milliwatt losses, and does your Schottky flyback diode suppress turn-off ringing? Verify every analog subcircuit physically inside NodeSim ngspice first—checking Transient margins, Bode anti-aliasing attenuation, and DC operating points—then jump to Wokwi to validate firmware state machines, interrupts, DMA timers, and IoT communication protocols cleanly before fabricating hardware.',
+      ],
+      bullets: [
+        {
+          lead: 'Student Course Separation Strategy: ',
+          body: 'Bookmark NodeSim for analog/linear courses (Circuit Theory, Electronics I/II, Signals & Filters, Power Electronics) and bookmark Wokwi for Embedded Systems, Microcontrollers, and IoT Robotics labs.',
+        },
+        {
+          lead: 'Zero Paywall Overlap: ',
+          body: 'Both workflows run directly inside your web browser—meaning Chromebook, macOS, and Linux engineering students never need expensive proprietary Windows desktop suites just to simulate full systems.',
+        },
+        {
+          lead: 'Pre-Firmware Power Budget & Thermal Checks: ',
+          body: 'Before wiring linear 7805 or switching buck rails to feed a power-hungry Wi-Fi transmitting ESP32 module (which spikes hundreds of milliamps), simulate input reservoir capacitor ripple, Schottky catch-diode losses, and regulator thermal headroom in NodeSim so your physical prototype never brownouts mid-boot.',
+        },
+        {
+          lead: 'Instant Analog Debugging Without Login Gates: ',
+          body: 'Wokwi restricts private projects and IoT gateway perks behind Club tiers, whereas NodeSim ships open source under the MIT license—allowing any embedded engineer to test op-amp hysteresis thresholds, Wheatstone transducer bridges, or MOSFET gate resistors instantly without creating an account or bumping against paywalls.',
+        },
+      ],
+    },
+    {
+      heading: '5. Quick Interface Signal Checklist Before Firmware Brings Up GPIO',
+      paragraphs: [
+        'Whenever connecting analog external sensors or high-power actuators into an Arduino Nano, RP2040, STM32, or ESP32 verified in Wokwi, verify voltage dividers, Schottky clamping thresholds, gate pull-downs, and RC anti-aliasing roll-off first inside NodeSim—ensuring your microcontroller ADC reads distortion-free voltages while GPIO drivers never soak dangerous inductive kickback.',
+      ],
+    },
+  ],
+  faqs: [
+    {
+      question: 'Is Wokwi a SPICE circuit simulator?',
+      answer:
+        'No. Wokwi emulates microcontroller instruction sets (AVR, Xtensa, ARM, RISC-V) and digital peripherals. It does not execute a SPICE differential-equation solver and cannot perform Bode frequency sweeps or accurate op-amp/BJT analog analysis.',
+    },
+    {
+      question: 'Can NodeSim compile and run Arduino sketches or ESP32 code?',
+      answer:
+        'No. NodeSim is a pure SPICE circuit simulator built around ngspice WebAssembly for analog, power, and mixed-signal schematics. Use Wokwi for firmware execution and NodeSim for the analog electronics.',
+    },
+    {
+      question: 'Which tool is better for university EE/ECE students?',
+      answer:
+        'Almost every ECE/EEE curriculum requires both categories: use NodeSim for Circuit Theory, Analog Electronics, Filters, and Power Electronics lab reports, and use Wokwi for Embedded Systems and Microcontroller programming labs.',
+    },
+    {
+      question: 'Do I need to create an account to use NodeSim?',
+      answer:
+        'No. NodeSim opens directly in the browser with zero signup, no private-project paywall, and MIT open-source freedom.',
+    },
+  ],
+  ctaText: 'Open NodeSim Free — Simulate Your Analog Front-End Now',
 };
+
+const VsWokwi: React.FC = () => <CompareLayout spec={WOKWI_SPEC} />;
 
 export default VsWokwi;
