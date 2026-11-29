@@ -71,7 +71,7 @@ export function AboutPage() {
 <div class="stage up" style="--d:.4s">
 <div class="frame">
 <div class="bar"><i></i><i></i><i></i><span>nodesimapp.com/simulator</span></div>
-<video src="videos/hero-demo.mp4" autoplay loop muted playsinline style="width: 100%; height: auto; display: block; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;"></video>
+<a href="https://youtu.be/JSuCJqfbF9E" target="_blank" rel="noopener noreferrer" aria-label="Watch NodeSim live product showcase on YouTube" style="display: block;"><img src="assets/poster-showcase.jpg" width="1280" height="720" alt="NodeSim live ngspice browser circuit simulator interface" style="width: 100%; height: auto; display: block; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;" /></a>
 </div>
 </div>
 <p class="cap" style="margin:0;padding-bottom:40px">Real NodeSim interface — complete browser-based SPICE simulation in action.</p>

@@ -190,17 +190,72 @@ XOP2 IN2P IN2M VCC GND OUT2 UA741_SUB
 
   // 7474 D Flip-Flop â€” behavioural latch with edge-detect
   DFF_7474: `.subckt DFF_7474 D CLK PRE CLR Q QB VCC GND
-* Rising-edge D flip-flop with active-low async PRE and CLR
-C_clk clk_prev GND 1p
-B_edge clk_rise GND V = (V(CLK)>2.5 && V(clk_prev)<2.5) ? 5 : 0
-R_cp clk_rise clk_prev 1k
-* Latch state node
-C_q q_state GND 1p
-R_leak q_state GND 1G
-B_set q_state GND V = (V(CLR)<1) ? 0 : ((V(PRE)<1) ? 5 : ((V(clk_rise)>2.5) ? V(D) : V(q_state)))
-B_Q Q GND V = (V(q_state)>2.5) ? 5 : 0
-B_QB QB GND V = (V(q_state)>2.5) ? 0 : 5
+* Rising-edge Master-Slave CMOS transmission-gate D flip-flop (active-low async PRE/CLR)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_dn dn GND V = 0.5*(1 + tanh(12*(V(D,GND) - 0.5*V(vhi,GND))))
+R_dn dn GND 1Meg
+B_clk_m c_m GND V = 0.35*V(vhi,GND) - V(CLK,GND)
+R_cm c_m GND 1Meg
+S_m dn m_raw c_m GND SW_TG
+C_m m_raw GND 20p
+R_m0 m_raw GND 100k
+B_mk m_k GND V = (V(CLR,GND) < 0.8) ? 0 : ((V(PRE,GND) < 0.8) ? 1 : 0.5*(1 + tanh(14*(V(m_raw,GND) - 0.5))))
+R_mk m_k m_raw 2k
+B_clk_s c_s GND V = V(CLK,GND) - 0.65*V(vhi,GND)
+R_cs c_s GND 1Meg
+S_s m_k s_raw c_s GND SW_TG
+C_s s_raw GND 20p
+R_s0 s_raw GND 100k
+B_sk s_k GND V = (V(CLR,GND) < 0.8) ? 0 : ((V(PRE,GND) < 0.8) ? 1 : 0.5*(1 + tanh(14*(V(s_raw,GND) - 0.5))))
+R_sk s_k s_raw 2k
+B_Q Q GND V = V(s_k,GND) * V(vhi,GND)
+B_QB QB GND V = (1 - V(s_k,GND)) * V(vhi,GND)
+.model SW_TG SW(VT=0.0 VH=0.05 RON=10 ROFF=100Meg)
 .ends DFF_7474`,
+
+  // Shared falling-edge Master-Slave CMOS D flip-flop primitive (reused by 7490, 74HC73, 74HC76)
+  DFF_NEG_INT: `.subckt DFF_NEG_INT D CLK PRE CLR Q QB VCC GND
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_dn dn GND V = 0.5*(1 + tanh(12*(V(D,GND) - 0.5*V(vhi,GND))))
+R_dn dn GND 1Meg
+B_clk_m c_m GND V = V(CLK,GND) - 0.65*V(vhi,GND)
+R_cm c_m GND 1Meg
+S_m dn m_raw c_m GND SW_TGN
+C_m m_raw GND 20p
+R_m0 m_raw GND 100k
+B_mk m_k GND V = (V(CLR,GND) < 0.8) ? 0 : ((V(PRE,GND) < 0.8) ? 1 : 0.5*(1 + tanh(14*(V(m_raw,GND) - 0.5))))
+R_mk m_k m_raw 2k
+B_clk_s c_s GND V = 0.35*V(vhi,GND) - V(CLK,GND)
+R_cs c_s GND 1Meg
+S_s m_k s_raw c_s GND SW_TGN
+C_s s_raw GND 20p
+R_s0 s_raw GND 100k
+B_sk s_k GND V = (V(CLR,GND) < 0.8) ? 0 : ((V(PRE,GND) < 0.8) ? 1 : 0.5*(1 + tanh(14*(V(s_raw,GND) - 0.5))))
+R_sk s_k s_raw 2k
+B_Q Q GND V = V(s_k,GND) * V(vhi,GND)
+B_QB QB GND V = (1 - V(s_k,GND)) * V(vhi,GND)
+.model SW_TGN SW(VT=0.0 VH=0.05 RON=10 ROFF=100Meg)
+.ends DFF_NEG_INT`,
+
+  // Shared transparent D-Latch primitive (reused by 74HC373, 74HC573)
+  DLATCH_INT: `.subckt DLATCH_INT D LE Q QB VCC GND
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_dn dn GND V = 0.5*(1 + tanh(12*(V(D,GND) - 0.5*V(vhi,GND))))
+R_dn dn GND 1Meg
+B_le en_n GND V = V(LE,GND) - 0.5*V(vhi,GND)
+R_le en_n GND 1Meg
+S_lat dn q_raw en_n GND SW_LAT
+C_lat q_raw GND 20p
+R_q0 q_raw GND 100k
+B_qk qk GND V = 0.5*(1 + tanh(14*(V(q_raw,GND) - 0.5)))
+R_qk qk q_raw 2k
+B_Q Q GND V = V(qk,GND) * V(vhi,GND)
+B_QB QB GND V = (1 - V(qk,GND)) * V(vhi,GND)
+.model SW_LAT SW(VT=0.0 VH=0.05 RON=10 ROFF=100Meg)
+.ends DLATCH_INT`,
 
   // L293D Motor Driver â€” two H-bridge half-channels (EN1, IN1â†’OUT1, IN2â†’OUT2)
   L293D: `.subckt L293D EN1 IN1 OUT1 OUT2 IN2 VCC1 VCC2 GND
@@ -284,17 +339,21 @@ Rvcc VCC GND 100Meg
 
   // 7490 Decade Counter â€” behavioural BCD counter (clocked on CLKA negedge)
   CTR_7490: `.subckt CTR_7490 CLKA CLKB R01 R02 QA QB QC QD VCC GND
-* Simplified behavioural: resets when R01 & R02 high, extracts BCD bits from cnt
-C_cnt cnt GND 1p
-R_cnt cnt GND 1G
-B_cnt cnt GND V = (V(R01)>2.5 && V(R02)>2.5) ? 0 : V(cnt)
-B_qa QA GND V = (floor(V(cnt)*10+0.5) - 2*floor(floor(V(cnt)*10+0.5)/2)) > 0.5 ? 5 : 0
-B_qb QB GND V = (floor(floor(V(cnt)*10+0.5)/2) - 2*floor(floor(V(cnt)*10+0.5)/4)) > 0.5 ? 5 : 0
-B_qc QC GND V = (floor(floor(V(cnt)*10+0.5)/4) - 2*floor(floor(V(cnt)*10+0.5)/8)) > 0.5 ? 5 : 0
-B_qd QD GND V = (floor(floor(V(cnt)*10+0.5)/8) - 2*floor(floor(V(cnt)*10+0.5)/16)) > 0.5 ? 5 : 0
-R_clka CLKA GND 10Meg
-R_clkb CLKB GND 10Meg
-R_vcc VCC GND 100Meg
+* Real negedge BCD decade counter: divide-by-2 (CLKA->QA) + divide-by-5 (CLKB->QB,QC,QD)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_clrb clrb GND V = (V(R01,GND) > 0.5*V(vhi,GND) && V(R02,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_clrb clrb GND 1Meg
+X_A qab CLKA vhi clrb QA qab vhi GND DFF_NEG_INT
+B_nb nb GND V = (V(QB,GND) < 0.5*V(vhi,GND) && V(QD,GND) < 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
+R_nb nb GND 1Meg
+B_nc nc GND V = ((V(QB,GND) > 0.5*V(vhi,GND)) != (V(QC,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0
+R_nc nc GND 1Meg
+B_nd nd GND V = (V(QB,GND) > 0.5*V(vhi,GND) && V(QC,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
+R_nd nd GND 1Meg
+X_B nb CLKB vhi clrb QB qbb vhi GND DFF_NEG_INT
+X_C nc CLKB vhi clrb QC qcb vhi GND DFF_NEG_INT
+X_D nd CLKB vhi clrb QD qdb vhi GND DFF_NEG_INT
 .ends CTR_7490`,
 
   // ULN2003 â€” 4-channel Darlington sink driver (open-collector, 500mA/ch)
@@ -309,12 +368,19 @@ Rcom COM GND 1Meg
 
   // 74HC595 Shift Register â€” behavioural 8-bit SIPO with latch
   SR_74HC595: `.subckt SR_74HC595 SER SRCLK RCLK SRCLR OE Q7S VCC GND
-* Simplified: Q7S mirrors SER delayed one clock (fully behavioural output)
-* Real parallel outputs (QA-QH) are accessed via DIP14 in full schematics
-C_sr sr_node GND 1p
-R_sr sr_node GND 1G
-B_sr sr_node GND V = (V(SRCLR)<1) ? 0 : V(SER)
-B_q7s Q7S GND V = (V(OE)<1) ? V(sr_node) : 0
+* 8-stage rising-edge serial-in shift register (Q7S shifts SER by 8 SRCLK edges; SRCLR active-low)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+R_rclk RCLK GND 10Meg
+R_oe OE GND 10Meg
+X_0 SER SRCLK vhi SRCLR s0 s0b vhi GND DFF_7474
+X_1 s0 SRCLK vhi SRCLR s1 s1b vhi GND DFF_7474
+X_2 s1 SRCLK vhi SRCLR s2 s2b vhi GND DFF_7474
+X_3 s2 SRCLK vhi SRCLR s3 s3b vhi GND DFF_7474
+X_4 s3 SRCLK vhi SRCLR s4 s4b vhi GND DFF_7474
+X_5 s4 SRCLK vhi SRCLR s5 s5b vhi GND DFF_7474
+X_6 s5 SRCLK vhi SRCLR s6 s6b vhi GND DFF_7474
+X_7 s6 SRCLK vhi SRCLR Q7S s7b vhi GND DFF_7474
 .ends SR_74HC595`,
 
   // â”€â”€ Fixed Voltage Regulators (78xx) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -402,16 +468,26 @@ B_sq SQOUT GND V = (V(TRIOUT)>V(VCC)/2) ? V(VCC)-1 : 1
 
   // CD4017 Johnson Decade Counter â€” 10 decoded outputs Q0â€“Q4 + carry-out
   CD4017: `.subckt CD4017 CLK CLKINH RST Q0 Q1 Q2 Q3 Q4 CO VDD VSS
-* Simplified: counts 0-9, exposes Q0-Q4 and carry-out CO
-C_cnt cnt VSS 1p
-R_cnt cnt VSS 1G
-B_cnt cnt VSS V = (V(RST)>2.5) ? 0 : V(cnt)
-B_q0 Q0 VSS V = (floor(V(cnt)*10)==0) ? V(VDD) : 0
-B_q1 Q1 VSS V = (floor(V(cnt)*10)==1) ? V(VDD) : 0
-B_q2 Q2 VSS V = (floor(V(cnt)*10)==2) ? V(VDD) : 0
-B_q3 Q3 VSS V = (floor(V(cnt)*10)==3) ? V(VDD) : 0
-B_q4 Q4 VSS V = (floor(V(cnt)*10)==4) ? V(VDD) : 0
-B_co CO VSS V = (V(cnt)>0.5) ? V(VDD) : 0
+* 5-stage CMOS Johnson decade counter with one-hot decoded Q0-Q4 and carry-out CO
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_clrb clrb VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_clrb clrb VSS 1Meg
+B_clk clk_eff VSS V = (V(CLKINH,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(CLK,VSS)
+R_clk clk_eff VSS 1Meg
+B_d0 d0 VSS V = (V(r4,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_d0 d0 VSS 1Meg
+X_0 d0 clk_eff vhi clrb r0 r0b vhi VSS DFF_7474
+X_1 r0 clk_eff vhi clrb r1 r1b vhi VSS DFF_7474
+X_2 r1 clk_eff vhi clrb r2 r2b vhi VSS DFF_7474
+X_3 r2 clk_eff vhi clrb r3 r3b vhi VSS DFF_7474
+X_4 r3 clk_eff vhi clrb r4 r4b vhi VSS DFF_7474
+B_q0 Q0 VSS V = (V(r0,VSS) < 0.5*V(vhi,VSS) && V(r4,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
+B_q1 Q1 VSS V = (V(r0,VSS) > 0.5*V(vhi,VSS) && V(r1,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
+B_q2 Q2 VSS V = (V(r1,VSS) > 0.5*V(vhi,VSS) && V(r2,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
+B_q3 Q3 VSS V = (V(r2,VSS) > 0.5*V(vhi,VSS) && V(r3,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
+B_q4 Q4 VSS V = (V(r3,VSS) > 0.5*V(vhi,VSS) && V(r4,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
+B_co CO VSS V = (V(r4,VSS) < 0.5*V(vhi,VSS)) ? V(vhi,VSS) : 0
 .ends CD4017`,
 
   // â”€â”€ Isolation, Protection & Power â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -733,17 +809,33 @@ Rvcc VCC GND 100Meg
 .ends HALL_A3144`,
 
   HC573: `.subckt HC573 D0 D1 D2 D3 D4 D5 D6 D7 LE OE Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 VCC GND
-* 74HC573 Octal Transparent Latch -- when LE high outputs follow inputs; when LOW latched
-* OE active low enables outputs
-B_E0 Q0 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D0) : (V(OE)<1.5) ? V(Q0) : 0
-B_E1 Q1 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D1) : (V(OE)<1.5) ? V(Q1) : 0
-B_E2 Q2 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D2) : (V(OE)<1.5) ? V(Q2) : 0
-B_E3 Q3 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D3) : (V(OE)<1.5) ? V(Q3) : 0
-B_E4 Q4 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D4) : (V(OE)<1.5) ? V(Q4) : 0
-B_E5 Q5 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D5) : (V(OE)<1.5) ? V(Q5) : 0
-B_E6 Q6 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D6) : (V(OE)<1.5) ? V(Q6) : 0
-B_E7 Q7 GND V = (V(OE)<1.5 && V(LE)>1.5) ? V(D7) : (V(OE)<1.5) ? V(Q7) : 0
-Rvcc VCC GND 100Meg
+* 74HC573 Octal Transparent Latch (LE=1 tracks D, LE=0 latches; OE active-low 3-state)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+X_0 D0 LE q0i q0b vhi GND DLATCH_INT
+X_1 D1 LE q1i q1b vhi GND DLATCH_INT
+X_2 D2 LE q2i q2b vhi GND DLATCH_INT
+X_3 D3 LE q3i q3b vhi GND DLATCH_INT
+X_4 D4 LE q4i q4b vhi GND DLATCH_INT
+X_5 D5 LE q5i q5b vhi GND DLATCH_INT
+X_6 D6 LE q6i q6b vhi GND DLATCH_INT
+X_7 D7 LE q7i q7b vhi GND DLATCH_INT
+B_E0 Q0 GND I = (V(OE,GND)<1.5) ? V(Q0,q0i)/10 : V(Q0,GND)/1e8
+B_E1 Q1 GND I = (V(OE,GND)<1.5) ? V(Q1,q1i)/10 : V(Q1,GND)/1e8
+B_E2 Q2 GND I = (V(OE,GND)<1.5) ? V(Q2,q2i)/10 : V(Q2,GND)/1e8
+B_E3 Q3 GND I = (V(OE,GND)<1.5) ? V(Q3,q3i)/10 : V(Q3,GND)/1e8
+B_E4 Q4 GND I = (V(OE,GND)<1.5) ? V(Q4,q4i)/10 : V(Q4,GND)/1e8
+B_E5 Q5 GND I = (V(OE,GND)<1.5) ? V(Q5,q5i)/10 : V(Q5,GND)/1e8
+B_E6 Q6 GND I = (V(OE,GND)<1.5) ? V(Q6,q6i)/10 : V(Q6,GND)/1e8
+B_E7 Q7 GND I = (V(OE,GND)<1.5) ? V(Q7,q7i)/10 : V(Q7,GND)/1e8
+R_q0 Q0 GND 100Meg
+R_q1 Q1 GND 100Meg
+R_q2 Q2 GND 100Meg
+R_q3 Q3 GND 100Meg
+R_q4 Q4 GND 100Meg
+R_q5 Q5 GND 100Meg
+R_q6 Q6 GND 100Meg
+R_q7 Q7 GND 100Meg
 .ends HC573`,
 
   HC165: `.subckt HC165 PL CLK CE SER A B C D E F G H QH QHN VCC GND
@@ -831,16 +923,33 @@ Rvcc VCC GND 100Meg
 .ends HC244`,
 
   HC374: `.subckt HC374 D1 D2 D3 D4 D5 D6 D7 D8 CLK OE Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 VCC GND
-* 74HC374 Octal D Flip-Flop edge-triggered -- simplified level model
-B_E1 Q1 GND V = (V(OE)<1.5) ? V(D1) : 0
-B_E2 Q2 GND V = (V(OE)<1.5) ? V(D2) : 0
-B_E3 Q3 GND V = (V(OE)<1.5) ? V(D3) : 0
-B_E4 Q4 GND V = (V(OE)<1.5) ? V(D4) : 0
-B_E5 Q5 GND V = (V(OE)<1.5) ? V(D5) : 0
-B_E6 Q6 GND V = (V(OE)<1.5) ? V(D6) : 0
-B_E7 Q7 GND V = (V(OE)<1.5) ? V(D7) : 0
-B_E8 Q8 GND V = (V(OE)<1.5) ? V(D8) : 0
-Rvcc VCC GND 100Meg
+* 74HC374 Octal rising-edge D Flip-Flop with active-low 3-state OE
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+X_1 D1 CLK vhi vhi q1i q1b vhi GND DFF_7474
+X_2 D2 CLK vhi vhi q2i q2b vhi GND DFF_7474
+X_3 D3 CLK vhi vhi q3i q3b vhi GND DFF_7474
+X_4 D4 CLK vhi vhi q4i q4b vhi GND DFF_7474
+X_5 D5 CLK vhi vhi q5i q5b vhi GND DFF_7474
+X_6 D6 CLK vhi vhi q6i q6b vhi GND DFF_7474
+X_7 D7 CLK vhi vhi q7i q7b vhi GND DFF_7474
+X_8 D8 CLK vhi vhi q8i q8b vhi GND DFF_7474
+B_E1 Q1 GND I = (V(OE,GND)<1.5) ? V(Q1,q1i)/10 : V(Q1,GND)/1e8
+B_E2 Q2 GND I = (V(OE,GND)<1.5) ? V(Q2,q2i)/10 : V(Q2,GND)/1e8
+B_E3 Q3 GND I = (V(OE,GND)<1.5) ? V(Q3,q3i)/10 : V(Q3,GND)/1e8
+B_E4 Q4 GND I = (V(OE,GND)<1.5) ? V(Q4,q4i)/10 : V(Q4,GND)/1e8
+B_E5 Q5 GND I = (V(OE,GND)<1.5) ? V(Q5,q5i)/10 : V(Q5,GND)/1e8
+B_E6 Q6 GND I = (V(OE,GND)<1.5) ? V(Q6,q6i)/10 : V(Q6,GND)/1e8
+B_E7 Q7 GND I = (V(OE,GND)<1.5) ? V(Q7,q7i)/10 : V(Q7,GND)/1e8
+B_E8 Q8 GND I = (V(OE,GND)<1.5) ? V(Q8,q8i)/10 : V(Q8,GND)/1e8
+R_q1 Q1 GND 100Meg
+R_q2 Q2 GND 100Meg
+R_q3 Q3 GND 100Meg
+R_q4 Q4 GND 100Meg
+R_q5 Q5 GND 100Meg
+R_q6 Q6 GND 100Meg
+R_q7 Q7 GND 100Meg
+R_q8 Q8 GND 100Meg
 .ends HC374`,
 
   HC151: `.subckt HC151 D0 D1 D2 D3 D4 D5 D6 D7 S0 S1 S2 EN Y W VCC GND
@@ -1225,10 +1334,14 @@ R_OUT OUT_INT OUT 0.1
 .ends TDA7294_SUB`,
 
   CD4013_SUB: `.subckt CD4013_SUB D1 CLK1 SET1 RST1 Q1 Q1_BAR VDD VSS
-* CD4013 dual D-type flip-flop (channel 1 modeled)
-B_Q1 Q1 VSS V = ((V(SET1,VSS)>2.5) ? (V(VDD,VSS)) : (((V(RST1,VSS)>2.5) ? (0) : (V(D1,VSS)))))
-B_Q1B Q1_BAR VSS V = ((V(SET1,VSS)>2.5) ? (0) : (((V(RST1,VSS)>2.5) ? (V(VDD,VSS)) : (V(VDD,VSS)-V(D1,VSS)))))
-R_PWR VDD VSS 100k
+* CD4013 CMOS rising-edge D flip-flop (active-high async SET1/RST1)
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_preb preb VSS V = (V(SET1,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_preb preb VSS 1Meg
+B_clrb clrb VSS V = (V(RST1,VSS) > 0.5*V(vhi,VSS) && V(SET1,VSS) <= 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_clrb clrb VSS 1Meg
+X_1 D1 CLK1 preb clrb Q1 Q1_BAR vhi VSS DFF_7474
 .ends CD4013_SUB`,
 
   HC125_SUB: `.subckt HC125_SUB A OE Y VCC GND
@@ -1439,109 +1552,150 @@ R_PWR VCC GND 100k
 .ends HC139_SUB`,
 
   HC154_SUB: `.subckt HC154_SUB A0 A1 A2 A3 E1 E2 Y0 Y1 Y2 Y3 Y4 Y5 Y6 Y7 VCC GND
-* 74HC154 4-to-16 decoder stub
-R_PWR VCC GND 100k
-B0 Y0 GND V = ((V(E1,GND)<1.5 && V(E2,GND)<1.5 && V(A0,GND)<1.5 && V(A1,GND)<1.5 && V(A2,GND)<1.5 && V(A3,GND)<1.5) ? (0) : (V(VCC,GND)))
-B1 Y1 GND V = V(VCC,GND)
-B2 Y2 GND V = V(VCC,GND)
-B3 Y3 GND V = V(VCC,GND)
-B4 Y4 GND V = V(VCC,GND)
-B5 Y5 GND V = V(VCC,GND)
-B6 Y6 GND V = V(VCC,GND)
-B7 Y7 GND V = V(VCC,GND)
+* 74HC154 4-to-16 active-low decoder (exposes Y0-Y7 for addresses 0..7)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_en en GND V = (V(E1,GND) < 0.5*V(vhi,GND) && V(E2,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+B_addr addr GND V = (V(A3,GND)>0.5*V(vhi,GND)?8:0)+(V(A2,GND)>0.5*V(vhi,GND)?4:0)+(V(A1,GND)>0.5*V(vhi,GND)?2:0)+(V(A0,GND)>0.5*V(vhi,GND)?1:0)
+B0 Y0 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==0) ? 0 : V(vhi,GND)
+B1 Y1 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==1) ? 0 : V(vhi,GND)
+B2 Y2 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==2) ? 0 : V(vhi,GND)
+B3 Y3 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==3) ? 0 : V(vhi,GND)
+B4 Y4 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==4) ? 0 : V(vhi,GND)
+B5 Y5 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==5) ? 0 : V(vhi,GND)
+B6 Y6 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==6) ? 0 : V(vhi,GND)
+B7 Y7 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==7) ? 0 : V(vhi,GND)
 .ends HC154_SUB`,
 
   HC42_SUB: `.subckt HC42_SUB A B C D Y0 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 Y9 VCC GND
-* 74HC42 BCD to decimal decoder
-R_PWR VCC GND 100k
-B0 Y0 GND V = ((V(A,GND)<1.5 && V(B,GND)<1.5 && V(C,GND)<1.5 && V(D,GND)<1.5) ? (0) : (V(VCC,GND)))
-B1 Y1 GND V = V(VCC,GND)
-B2 Y2 GND V = V(VCC,GND)
-B3 Y3 GND V = V(VCC,GND)
-B4 Y4 GND V = V(VCC,GND)
-B5 Y5 GND V = V(VCC,GND)
-B6 Y6 GND V = V(VCC,GND)
-B7 Y7 GND V = V(VCC,GND)
-B8 Y8 GND V = V(VCC,GND)
-B9 Y9 GND V = V(VCC,GND)
+* 74HC42 BCD-to-decimal active-low decoder (all 10 outputs Y0-Y9)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_addr addr GND V = (V(D,GND)>0.5*V(vhi,GND)?8:0)+(V(C,GND)>0.5*V(vhi,GND)?4:0)+(V(B,GND)>0.5*V(vhi,GND)?2:0)+(V(A,GND)>0.5*V(vhi,GND)?1:0)
+B0 Y0 GND V = (floor(V(addr,GND)+0.5)==0) ? 0 : V(vhi,GND)
+B1 Y1 GND V = (floor(V(addr,GND)+0.5)==1) ? 0 : V(vhi,GND)
+B2 Y2 GND V = (floor(V(addr,GND)+0.5)==2) ? 0 : V(vhi,GND)
+B3 Y3 GND V = (floor(V(addr,GND)+0.5)==3) ? 0 : V(vhi,GND)
+B4 Y4 GND V = (floor(V(addr,GND)+0.5)==4) ? 0 : V(vhi,GND)
+B5 Y5 GND V = (floor(V(addr,GND)+0.5)==5) ? 0 : V(vhi,GND)
+B6 Y6 GND V = (floor(V(addr,GND)+0.5)==6) ? 0 : V(vhi,GND)
+B7 Y7 GND V = (floor(V(addr,GND)+0.5)==7) ? 0 : V(vhi,GND)
+B8 Y8 GND V = (floor(V(addr,GND)+0.5)==8) ? 0 : V(vhi,GND)
+B9 Y9 GND V = (floor(V(addr,GND)+0.5)==9) ? 0 : V(vhi,GND)
 .ends HC42_SUB`,
 
   HC238_SUB: `.subckt HC238_SUB A0 A1 A2 E1 E2 Y0 Y1 Y2 Y3 Y4 Y5 Y6 Y7 VCC GND
-* 74HC238 3-to-8 decoder (active high outputs)
-R_PWR VCC GND 100k
-B0 Y0 GND V = ((V(E1,GND)>2.0 && V(E2,GND)<1.5 && V(A0,GND)<1.5 && V(A1,GND)<1.5 && V(A2,GND)<1.5) ? (V(VCC,GND)) : (0))
-B1 Y1 GND V = 0
-B2 Y2 GND V = 0
-B3 Y3 GND V = 0
-B4 Y4 GND V = 0
-B5 Y5 GND V = 0
-B6 Y6 GND V = 0
-B7 Y7 GND V = 0
+* 74HC238 3-to-8 active-high decoder (E1 active-high, E2 active-low)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_en en GND V = (V(E1,GND) > 0.5*V(vhi,GND) && V(E2,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+B_addr addr GND V = (V(A2,GND)>0.5*V(vhi,GND)?4:0)+(V(A1,GND)>0.5*V(vhi,GND)?2:0)+(V(A0,GND)>0.5*V(vhi,GND)?1:0)
+B0 Y0 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==0) ? V(vhi,GND) : 0
+B1 Y1 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==1) ? V(vhi,GND) : 0
+B2 Y2 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==2) ? V(vhi,GND) : 0
+B3 Y3 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==3) ? V(vhi,GND) : 0
+B4 Y4 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==4) ? V(vhi,GND) : 0
+B5 Y5 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==5) ? V(vhi,GND) : 0
+B6 Y6 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==6) ? V(vhi,GND) : 0
+B7 Y7 GND V = (V(en,GND)>0.5 && floor(V(addr,GND)+0.5)==7) ? V(vhi,GND) : 0
 .ends HC238_SUB`,
 
   HC73_SUB: `.subckt HC73_SUB CLK CLR J K Q QBAR VCC GND
-* 74HC73 JK flip-flop
-R_PWR VCC GND 100k
-B_Q Q GND V = ((V(CLR,GND)<0.8) ? (0) : (V(J,GND)))
-B_QB QBAR GND V = ((V(CLR,GND)<0.8) ? (V(VCC,GND)) : (V(VCC,GND)-V(J,GND)))
+* 74HC73 negedge JK flip-flop with active-low async CLR
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_d d_jk GND V = ((V(J,GND)>0.5*V(vhi,GND) && V(Q,GND)<0.5*V(vhi,GND)) || (V(K,GND)<0.5*V(vhi,GND) && V(Q,GND)>0.5*V(vhi,GND))) ? V(vhi,GND) : 0
+R_d d_jk GND 1Meg
+X_jk d_jk CLK vhi CLR Q QBAR vhi GND DFF_NEG_INT
 .ends HC73_SUB`,
 
   HC76_SUB: `.subckt HC76_SUB CLK PRE CLR J K Q QBAR VCC GND
-* 74HC76 JK flip-flop with preset and clear
-R_PWR VCC GND 100k
-B_Q Q GND V = ((V(PRE,GND)<0.8) ? (V(VCC,GND)) : (((V(CLR,GND)<0.8) ? (0) : (V(J,GND)))))
-B_QB QBAR GND V = ((V(CLR,GND)<0.8) ? (V(VCC,GND)) : (((V(PRE,GND)<0.8) ? (0) : (V(VCC,GND)-V(J,GND)))))
+* 74HC76 negedge JK flip-flop with active-low async PRE and CLR
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_d d_jk GND V = ((V(J,GND)>0.5*V(vhi,GND) && V(Q,GND)<0.5*V(vhi,GND)) || (V(K,GND)<0.5*V(vhi,GND) && V(Q,GND)>0.5*V(vhi,GND))) ? V(vhi,GND) : 0
+R_d d_jk GND 1Meg
+X_jk d_jk CLK PRE CLR Q QBAR vhi GND DFF_NEG_INT
 .ends HC76_SUB`,
 
   HC174_SUB: `.subckt HC174_SUB MR CP D0 D1 D2 D3 D4 D5 Q0 Q1 Q2 Q3 Q4 Q5 VCC GND
-* 74HC174 hex D-FF stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D0,GND)))
-B1 Q1 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D1,GND)))
-B2 Q2 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D2,GND)))
-B3 Q3 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D3,GND)))
-B4 Q4 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D4,GND)))
-B5 Q5 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D5,GND)))
+* 74HC174 hex rising-edge D flip-flop with async active-low MR
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+X_0 D0 CP vhi MR Q0 q0b vhi GND DFF_7474
+X_1 D1 CP vhi MR Q1 q1b vhi GND DFF_7474
+X_2 D2 CP vhi MR Q2 q2b vhi GND DFF_7474
+X_3 D3 CP vhi MR Q3 q3b vhi GND DFF_7474
+X_4 D4 CP vhi MR Q4 q4b vhi GND DFF_7474
+X_5 D5 CP vhi MR Q5 q5b vhi GND DFF_7474
 .ends HC174_SUB`,
 
   HC175_SUB: `.subckt HC175_SUB MR CP D0 D1 D2 D3 Q0 Q0B Q1 Q1B VCC GND
-* 74HC175 quad D-FF stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D0,GND)))
-B0B Q0B GND V = ((V(MR,GND)<0.8) ? (V(VCC,GND)) : (V(VCC,GND)-V(D0,GND)))
-B1 Q1 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D1,GND)))
-B1B Q1B GND V = ((V(MR,GND)<0.8) ? (V(VCC,GND)) : (V(VCC,GND)-V(D1,GND)))
+* 74HC175 quad rising-edge D flip-flop (models exposed Q0/Q0B/Q1/Q1B)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+R_d2 D2 GND 10Meg
+R_d3 D3 GND 10Meg
+X_0 D0 CP vhi MR Q0 Q0B vhi GND DFF_7474
+X_1 D1 CP vhi MR Q1 Q1B vhi GND DFF_7474
 .ends HC175_SUB`,
 
   HC273_SUB: `.subckt HC273_SUB MR CP D0 D1 D2 D3 D4 D5 D6 D7 Q0 Q1 Q2 Q3 Q4 Q5 VCC GND
-* 74HC273 octal D-FF stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D0,GND)))
-B1 Q1 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D1,GND)))
-B2 Q2 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D2,GND)))
-B3 Q3 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D3,GND)))
-B4 Q4 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D4,GND)))
-B5 Q5 GND V = ((V(MR,GND)<0.8) ? (0) : (V(D5,GND)))
+* 74HC273 octal rising-edge D flip-flop (models exposed Q0-Q5 with async MR)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+R_d6 D6 GND 10Meg
+R_d7 D7 GND 10Meg
+X_0 D0 CP vhi MR Q0 q0b vhi GND DFF_7474
+X_1 D1 CP vhi MR Q1 q1b vhi GND DFF_7474
+X_2 D2 CP vhi MR Q2 q2b vhi GND DFF_7474
+X_3 D3 CP vhi MR Q3 q3b vhi GND DFF_7474
+X_4 D4 CP vhi MR Q4 q4b vhi GND DFF_7474
+X_5 D5 CP vhi MR Q5 q5b vhi GND DFF_7474
 .ends HC273_SUB`,
 
   HC373_SUB: `.subckt HC373_SUB OE LE D0 D1 D2 D3 D4 D5 Q0 Q1 Q2 Q3 Q4 VCC GND
-* 74HC373 octal transparent latch stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(OE,GND)<0.8) ? (V(D0,GND)) : (0))
-B1 Q1 GND V = ((V(OE,GND)<0.8) ? (V(D1,GND)) : (0))
-B2 Q2 GND V = ((V(OE,GND)<0.8) ? (V(D2,GND)) : (0))
-B3 Q3 GND V = ((V(OE,GND)<0.8) ? (V(D3,GND)) : (0))
-B4 Q4 GND V = ((V(OE,GND)<0.8) ? (V(D4,GND)) : (0))
+* 74HC373 transparent latch (models exposed Q0-Q4; LE=1 tracks D, OE active-low 3-state)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+R_d5 D5 GND 10Meg
+X_0 D0 LE q0i q0b vhi GND DLATCH_INT
+X_1 D1 LE q1i q1b vhi GND DLATCH_INT
+X_2 D2 LE q2i q2b vhi GND DLATCH_INT
+X_3 D3 LE q3i q3b vhi GND DLATCH_INT
+X_4 D4 LE q4i q4b vhi GND DLATCH_INT
+B_E0 Q0 GND I = (V(OE,GND)<0.8) ? V(Q0,q0i)/10 : V(Q0,GND)/1e8
+B_E1 Q1 GND I = (V(OE,GND)<0.8) ? V(Q1,q1i)/10 : V(Q1,GND)/1e8
+B_E2 Q2 GND I = (V(OE,GND)<0.8) ? V(Q2,q2i)/10 : V(Q2,GND)/1e8
+B_E3 Q3 GND I = (V(OE,GND)<0.8) ? V(Q3,q3i)/10 : V(Q3,GND)/1e8
+B_E4 Q4 GND I = (V(OE,GND)<0.8) ? V(Q4,q4i)/10 : V(Q4,GND)/1e8
+R_q0 Q0 GND 100Meg
+R_q1 Q1 GND 100Meg
+R_q2 Q2 GND 100Meg
+R_q3 Q3 GND 100Meg
+R_q4 Q4 GND 100Meg
 .ends HC373_SUB`,
 
   HC574_SUB: `.subckt HC574_SUB OE CP D0 D1 D2 D3 D4 D5 Q0 Q1 Q2 Q3 Q4 VCC GND
-* 74HC574 octal D-FF stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(OE,GND)<0.8) ? (V(D0,GND)) : (0))
-B1 Q1 GND V = ((V(OE,GND)<0.8) ? (V(D1,GND)) : (0))
-B2 Q2 GND V = ((V(OE,GND)<0.8) ? (V(D2,GND)) : (0))
-B3 Q3 GND V = ((V(OE,GND)<0.8) ? (V(D3,GND)) : (0))
-B4 Q4 GND V = ((V(OE,GND)<0.8) ? (V(D4,GND)) : (0))
+* 74HC574 rising-edge octal D flip-flop (models exposed Q0-Q4; OE active-low 3-state)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+R_d5 D5 GND 10Meg
+X_0 D0 CP vhi vhi q0i q0b vhi GND DFF_7474
+X_1 D1 CP vhi vhi q1i q1b vhi GND DFF_7474
+X_2 D2 CP vhi vhi q2i q2b vhi GND DFF_7474
+X_3 D3 CP vhi vhi q3i q3b vhi GND DFF_7474
+X_4 D4 CP vhi vhi q4i q4b vhi GND DFF_7474
+B_E0 Q0 GND I = (V(OE,GND)<0.8) ? V(Q0,q0i)/10 : V(Q0,GND)/1e8
+B_E1 Q1 GND I = (V(OE,GND)<0.8) ? V(Q1,q1i)/10 : V(Q1,GND)/1e8
+B_E2 Q2 GND I = (V(OE,GND)<0.8) ? V(Q2,q2i)/10 : V(Q2,GND)/1e8
+B_E3 Q3 GND I = (V(OE,GND)<0.8) ? V(Q3,q3i)/10 : V(Q3,GND)/1e8
+B_E4 Q4 GND I = (V(OE,GND)<0.8) ? V(Q4,q4i)/10 : V(Q4,GND)/1e8
+R_q0 Q0 GND 100Meg
+R_q1 Q1 GND 100Meg
+R_q2 Q2 GND 100Meg
+R_q3 Q3 GND 100Meg
+R_q4 Q4 GND 100Meg
 .ends HC574_SUB`,
 
   HC93_SUB: `.subckt HC93_SUB CP0 CP1 MR1 MR2 Q0 Q1 Q2 Q3 VCC GND
@@ -1628,10 +1782,12 @@ B_AEQB AEQB GND V = V(VCC,GND)
 .ends HC181_SUB`,
 
   HC280_SUB: `.subckt HC280_SUB I0 I1 I2 I3 I4 I5 I6 I7 PEVEN PODD VCC GND
-* 74HC280 9-bit parity generator model
-R_PWR VCC GND 100k
-B_EVEN PEVEN GND V = V(VCC,GND)
-B_ODD PODD GND V = 0
+* 74HC280 parity generator (PEVEN high for even count of high inputs, PODD high for odd)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_sum sum GND V = (V(I0,GND)>0.5*V(vhi,GND)?1:0)+(V(I1,GND)>0.5*V(vhi,GND)?1:0)+(V(I2,GND)>0.5*V(vhi,GND)?1:0)+(V(I3,GND)>0.5*V(vhi,GND)?1:0)+(V(I4,GND)>0.5*V(vhi,GND)?1:0)+(V(I5,GND)>0.5*V(vhi,GND)?1:0)+(V(I6,GND)>0.5*V(vhi,GND)?1:0)+(V(I7,GND)>0.5*V(vhi,GND)?1:0)
+B_EVEN PEVEN GND V = (floor(V(sum,GND)+0.5) - 2*floor(floor(V(sum,GND)+0.5)/2) < 0.5) ? V(vhi,GND) : 0
+B_ODD PODD GND V = (floor(V(sum,GND)+0.5) - 2*floor(floor(V(sum,GND)+0.5)/2) > 0.5) ? V(vhi,GND) : 0
 .ends HC280_SUB`,
 
   HC688_SUB: `.subckt HC688_SUB G P0 P1 Q0 Q1 PEQ VCC GND
@@ -1647,12 +1803,16 @@ R_PWR VCC GND 100k
 .ends HC126_SUB`,
 
   HC541_SUB: `.subckt HC541_SUB OE1 OE2 A0 A1 A2 A3 Y0 Y1 Y2 Y3 VCC GND
-* 74HC541 octal buffer stub
+* 74HC541 octal buffer (exposes Y0-Y3; OE1 & OE2 active-low 3-state enable)
 R_PWR VCC GND 100k
-B0 Y0 GND V = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? (V(A0,GND)) : (0))
-B1 Y1 GND V = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? (V(A1,GND)) : (0))
-B2 Y2 GND V = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? (V(A2,GND)) : (0))
-B3 Y3 GND V = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? (V(A3,GND)) : (0))
+B0 Y0 GND I = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? V(Y0,A0)/10 : V(Y0,GND)/1e8)
+B1 Y1 GND I = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? V(Y1,A1)/10 : V(Y1,GND)/1e8)
+B2 Y2 GND I = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? V(Y2,A2)/10 : V(Y2,GND)/1e8)
+B3 Y3 GND I = ((V(OE1,GND)<0.8 && V(OE2,GND)<0.8) ? V(Y3,A3)/10 : V(Y3,GND)/1e8)
+R0 Y0 GND 100Meg
+R1 Y1 GND 100Meg
+R2 Y2 GND 100Meg
+R3 Y3 GND 100Meg
 .ends HC541_SUB`,
 
   CD4001_SUB: `.subckt CD4001_SUB A B Y VDD VSS
@@ -1680,25 +1840,33 @@ R_PWR VDD VSS 100k
 .ends CD4023_SUB`,
 
   CD4027_SUB: `.subckt CD4027_SUB J CLK K SET RST Q QBAR VDD VSS
-* CD4027 CMOS dual JK flip-flop
-R_PWR VDD VSS 100k
-B_Q Q VSS V = ((V(SET,VSS)>0.7*V(VDD,VSS)) ? (V(VDD,VSS)) : (((V(RST,VSS)>0.7*V(VDD,VSS)) ? (0) : (V(J,VSS)))))
-B_QB QBAR VSS V = ((V(RST,VSS)>0.7*V(VDD,VSS)) ? (V(VDD,VSS)) : (((V(SET,VSS)>0.7*V(VDD,VSS)) ? (0) : (V(VDD,VSS)-V(J,VSS)))))
+* CD4027 CMOS rising-edge JK flip-flop (active-high async SET/RST)
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_d d_jk VSS V = ((V(J,VSS)>0.5*V(vhi,VSS) && V(Q,VSS)<0.5*V(vhi,VSS)) || (V(K,VSS)<0.5*V(vhi,VSS) && V(Q,VSS)>0.5*V(vhi,VSS))) ? V(vhi,VSS) : 0
+R_d d_jk VSS 1Meg
+B_preb preb VSS V = (V(SET,VSS)>0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_preb preb VSS 1Meg
+B_clrb clrb VSS V = (V(RST,VSS)>0.5*V(vhi,VSS) && V(SET,VSS)<=0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_clrb clrb VSS 1Meg
+X_jk d_jk CLK preb clrb Q QBAR vhi VSS DFF_7474
 .ends CD4027_SUB`,
 
   CD4028_SUB: `.subckt CD4028_SUB A B C D Y0 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 Y9 VDD VSS
-* CD4028 CMOS BCD-to-decimal decoder
-R_PWR VDD VSS 100k
-B0 Y0 VSS V = ((V(A,VSS)<1.5 && V(B,VSS)<1.5 && V(C,VSS)<1.5 && V(D,VSS)<1.5) ? (V(VDD,VSS)) : (0))
-B1 Y1 VSS V = 0
-B2 Y2 VSS V = 0
-B3 Y3 VSS V = 0
-B4 Y4 VSS V = 0
-B5 Y5 VSS V = 0
-B6 Y6 VSS V = 0
-B7 Y7 VSS V = 0
-B8 Y8 VSS V = 0
-B9 Y9 VSS V = 0
+* CD4028 CMOS BCD-to-decimal active-high decoder (all 10 outputs Y0-Y9)
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_addr addr VSS V = (V(D,VSS)>0.5*V(vhi,VSS)?8:0)+(V(C,VSS)>0.5*V(vhi,VSS)?4:0)+(V(B,VSS)>0.5*V(vhi,VSS)?2:0)+(V(A,VSS)>0.5*V(vhi,VSS)?1:0)
+B0 Y0 VSS V = (floor(V(addr,VSS)+0.5)==0) ? V(vhi,VSS) : 0
+B1 Y1 VSS V = (floor(V(addr,VSS)+0.5)==1) ? V(vhi,VSS) : 0
+B2 Y2 VSS V = (floor(V(addr,VSS)+0.5)==2) ? V(vhi,VSS) : 0
+B3 Y3 VSS V = (floor(V(addr,VSS)+0.5)==3) ? V(vhi,VSS) : 0
+B4 Y4 VSS V = (floor(V(addr,VSS)+0.5)==4) ? V(vhi,VSS) : 0
+B5 Y5 VSS V = (floor(V(addr,VSS)+0.5)==5) ? V(vhi,VSS) : 0
+B6 Y6 VSS V = (floor(V(addr,VSS)+0.5)==6) ? V(vhi,VSS) : 0
+B7 Y7 VSS V = (floor(V(addr,VSS)+0.5)==7) ? V(vhi,VSS) : 0
+B8 Y8 VSS V = (floor(V(addr,VSS)+0.5)==8) ? V(vhi,VSS) : 0
+B9 Y9 VSS V = (floor(V(addr,VSS)+0.5)==9) ? V(vhi,VSS) : 0
 .ends CD4028_SUB`,
 
   ADC0804_SUB: `* ADC0804 8-Bit SAR ADC Model
@@ -2410,25 +2578,50 @@ B_y6 y6 vss V = (V(a6) > 2.5) ? V(vdd) : 0.0
 R_pwr vdd vss 10Meg
 .ends CD4050_SUB`,
 
-  CD4052_SUB: `* CD4052 Dual 4:1 Analog Mux Model
+  CD4052_SUB: `* CD4052 Dual 4:1 Bilateral Analog Mux Model
 .subckt CD4052_SUB a b inh comx comy x0 x1 x2 x3 y0 y1 y2 y3 vdd vss
+B_ch ch vss V = (V(b,vss)>2.5)*2 + (V(a,vss)>2.5)
+B_x0 comx x0 I = V(comx,x0) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==0) ? 120 : 1e8)
+B_x1 comx x1 I = V(comx,x1) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==1) ? 120 : 1e8)
+B_x2 comx x2 I = V(comx,x2) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==2) ? 120 : 1e8)
+B_x3 comx x3 I = V(comx,x3) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==3) ? 120 : 1e8)
+B_y0 comy y0 I = V(comy,y0) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==0) ? 120 : 1e8)
+B_y1 comy y1 I = V(comy,y1) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==1) ? 120 : 1e8)
+B_y2 comy y2 I = V(comy,y2) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==2) ? 120 : 1e8)
+B_y3 comy y3 I = V(comy,y3) / ((V(inh,vss)<1.5 && floor(V(ch,vss)+0.5)==3) ? 120 : 1e8)
 R_a a vss 1Meg
 R_b b vss 1Meg
 R_inh inh vss 1Meg
-B_x comx x0 I = (V(inh) < 0.8 && V(a) < 0.8 && V(b) < 0.8) ? (V(comx,x0)/100) : 0.0
-B_y comy y0 I = (V(inh) < 0.8 && V(a) < 0.8 && V(b) < 0.8) ? (V(comy,y0)/100) : 0.0
-R_pwr vdd vss 10Meg
+R_cx comx vss 100Meg
+R_cy comy vss 100Meg
+R_x0 x0 vss 100Meg
+R_x1 x1 vss 100Meg
+R_x2 x2 vss 100Meg
+R_x3 x3 vss 100Meg
+R_y0 y0 vss 100Meg
+R_y1 y1 vss 100Meg
+R_y2 y2 vss 100Meg
+R_y3 y3 vss 100Meg
+R_pwr vdd vss 100k
 .ends CD4052_SUB`,
 
-  CD4053_SUB: `* CD4053 Triple 2:1 Analog Mux Model
+  CD4053_SUB: `* CD4053 Triple 2:1 Bilateral Analog Mux Model
 .subckt CD4053_SUB a b c inh x x0 x1 y y0 y1 vdd vss
+B_x0 x x0 I = V(x,x0) / ((V(inh,vss)<1.5 && V(a,vss)<1.5) ? 120 : 1e8)
+B_x1 x x1 I = V(x,x1) / ((V(inh,vss)<1.5 && V(a,vss)>=1.5) ? 120 : 1e8)
+B_y0 y y0 I = V(y,y0) / ((V(inh,vss)<1.5 && V(b,vss)<1.5) ? 120 : 1e8)
+B_y1 y y1 I = V(y,y1) / ((V(inh,vss)<1.5 && V(b,vss)>=1.5) ? 120 : 1e8)
 R_a a vss 1Meg
 R_b b vss 1Meg
 R_c c vss 1Meg
 R_inh inh vss 1Meg
-B_x x x0 I = (V(inh) < 0.8 && V(a) < 0.8) ? (V(x,x0)/100) : 0.0
-B_y y y0 I = (V(inh) < 0.8 && V(b) < 0.8) ? (V(y,y0)/100) : 0.0
-R_pwr vdd vss 10Meg
+R_x x vss 100Meg
+R_y y vss 100Meg
+R_x0 x0 vss 100Meg
+R_x1 x1 vss 100Meg
+R_y0 y0 vss 100Meg
+R_y1 y1 vss 100Meg
+R_pwr vdd vss 100k
 .ends CD4053_SUB`,
 
   CD4070_SUB: `* CD4070 Quad XOR Model
@@ -3007,17 +3200,18 @@ B_b7 b7 gnd V = (V(oe,gnd) < 0.8 && V(dir,gnd) > 2.0) ? (V(a7,gnd) > 1.5 ? V(vcc
 B_b8 b8 gnd V = (V(oe,gnd) < 0.8 && V(dir,gnd) > 2.0) ? (V(a8,gnd) > 1.5 ? V(vcc) : 0) : 0
 .ends LOGIC_74LVC245_SUB`,
 
-  LOGIC_CD4511_SUB: `* CD4511 BCD to 7-Segment Decoder Model
+  LOGIC_CD4511_SUB: `* CD4511 BCD to 7-Segment Decoder Model (with Lamp Test LT & Blanking BL)
 .subckt LOGIC_CD4511_SUB b c lt bl le d a vss vdd qa qb qc qd qe qf qg
 R_pwr vdd vss 100k
-B_val val 0 V = (V(a)>1.5?1:0) + (V(b)>1.5?2:0) + (V(c)>1.5?4:0) + (V(d)>1.5?8:0)
-B_qa qa vss V = (V(bl)>1.5 && (V(val)<1 || V(val)==2 || V(val)==3 || V(val)==5 || V(val)==6 || V(val)==7 || V(val)==8 || V(val)==9)) ? V(vdd) : 0
-B_qb qb vss V = (V(bl)>1.5 && (V(val)<5 || (V(val)>=7 && V(val)<=9))) ? V(vdd) : 0
-B_qc qc vss V = (V(bl)>1.5 && (V(val)!=2)) ? V(vdd) : 0
-B_qd qd vss V = (V(bl)>1.5 && (V(val)==0 || V(val)==2 || V(val)==3 || V(val)==5 || V(val)==6 || V(val)==8)) ? V(vdd) : 0
-B_qe qe vss V = (V(bl)>1.5 && (V(val)==0 || V(val)==2 || V(val)==6 || V(val)==8)) ? V(vdd) : 0
-B_qf qf vss V = (V(bl)>1.5 && (V(val)==0 || V(val)==4 || V(val)==5 || V(val)==6 || V(val)==8 || V(val)==9)) ? V(vdd) : 0
-B_qg qg vss V = (V(bl)>1.5 && (V(val)>=2 && V(val)<=6 || V(val)==8 || V(val)==9)) ? V(vdd) : 0
+R_le le vss 10Meg
+B_val val 0 V = (V(a,vss)>1.5?1:0) + (V(b,vss)>1.5?2:0) + (V(c,vss)>1.5?4:0) + (V(d,vss)>1.5?8:0)
+B_qa qa vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)<1 || V(val)==2 || V(val)==3 || V(val)==5 || V(val)==6 || V(val)==7 || V(val)==8 || V(val)==9)) ? V(vdd,vss) : 0)
+B_qb qb vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)<5 || (V(val)>=7 && V(val)<=9))) ? V(vdd,vss) : 0)
+B_qc qc vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)!=2)) ? V(vdd,vss) : 0)
+B_qd qd vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)==0 || V(val)==2 || V(val)==3 || V(val)==5 || V(val)==6 || V(val)==8)) ? V(vdd,vss) : 0)
+B_qe qe vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)==0 || V(val)==2 || V(val)==6 || V(val)==8)) ? V(vdd,vss) : 0)
+B_qf qf vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && (V(val)==0 || V(val)==4 || V(val)==5 || V(val)==6 || V(val)==8 || V(val)==9)) ? V(vdd,vss) : 0)
+B_qg qg vss V = (V(lt,vss)<1.5) ? V(vdd,vss) : ((V(bl,vss)>1.5 && ((V(val)>=2 && V(val)<=6) || V(val)==8 || V(val)==9)) ? V(vdd,vss) : 0)
 .ends LOGIC_CD4511_SUB`,
 
   NMOS_2N7000_SUB: `* 2N7000 60V 200mA N-Ch MOSFET (Level-1 core + body diode + Ciss/Crss)
@@ -3395,7 +3589,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
       ] = nodes;
       return {
         line: `X_${comp.id} ${clka} ${clkb} ${r01} ${r02} ${qa} ${qb} ${qc} ${qd} ${vcc} ${gnd} CTR_7490`,
-        subckts: [SUBCKT_DEFINITIONS.CTR_7490]
+        subckts: [SUBCKT_DEFINITIONS.DFF_NEG_INT, SUBCKT_DEFINITIONS.CTR_7490]
       };
     }
     case 'ic_uln2003': {
@@ -3416,7 +3610,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
       ] = nodes;
       return {
         line: `X_${comp.id} ${ser} ${srclk} ${rclk} ${srclr} ${oe} ${q7s} ${vcc} ${gnd} SR_74HC595`,
-        subckts: [SUBCKT_DEFINITIONS.SR_74HC595]
+        subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.SR_74HC595]
       };
     }
 
@@ -3509,7 +3703,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
       const [clk = '0', clkinh = '0', rst = '0', q0 = '0', q1 = '0', q2 = '0', q3 = '0', q4 = '0', co = '0', vdd = '0', vss = '0'] = nodes;
       return {
         line: `X_${comp.id} ${clk} ${clkinh} ${rst} ${q0} ${q1} ${q2} ${q3} ${q4} ${co} ${vdd} ${vss} CD4017`,
-        subckts: [SUBCKT_DEFINITIONS.CD4017]
+        subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.CD4017]
       };
     }
 
@@ -3738,7 +3932,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc573': {
       const [d0='0',d1='0',d2='0',d3='0',d4='0',d5='0',d6='0',d7='0',le='0',oe='0',q0='0',q1='0',q2='0',q3='0',q4='0',q5='0',q6='0',q7='0',vcc='0',gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${le} ${oe} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${vcc} ${gnd} HC573`, subckts: [SUBCKT_DEFINITIONS.HC573] };
+      return { line: `X_${comp.id} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${le} ${oe} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${vcc} ${gnd} HC573`, subckts: [SUBCKT_DEFINITIONS.DLATCH_INT, SUBCKT_DEFINITIONS.HC573] };
     }
     case 'ic_74hc165': {
       const [pl='0',clkp='0',ce='0',ser='0',ap='0',bp='0',cp='0',dp='0',ep='0',fp='0',gp='0',hp='0',qh='0',qhn='0',vcc='0',gnd='0'] = nodes;
@@ -3779,7 +3973,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc374': {
       const [d1='0',d2='0',d3='0',d4='0',d5='0',d6='0',d7='0',d8='0',clk='0',oe='0',q1='0',q2='0',q3='0',q4='0',q5='0',q6='0',q7='0',q8='0',vcc='0',gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${d8} ${clk} ${oe} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${q8} ${vcc} ${gnd} HC374`, subckts: [SUBCKT_DEFINITIONS.HC374] };
+      return { line: `X_${comp.id} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${d8} ${clk} ${oe} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${q8} ${vcc} ${gnd} HC374`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC374] };
     }
     case 'ic_74hc151': {
       const [d0='0',d1='0',d2='0',d3='0',d4='0',d5='0',d6='0',d7='0',s0='0',s1='0',s2='0',en='0',y='0',w='0',vcc='0',gnd='0'] = nodes;
@@ -3952,7 +4146,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_cd4013': {
       const [d1='0', clk1='0', set1='0', rst1='0', q1='0', q1_bar='0', vdd='0', vss='0'] = nodes;
-      return { line: `X_${comp.id} ${d1} ${clk1} ${set1} ${rst1} ${q1} ${q1_bar} ${vdd} ${vss} CD4013_SUB`, subckts: [SUBCKT_DEFINITIONS.CD4013_SUB] };
+      return { line: `X_${comp.id} ${d1} ${clk1} ${set1} ${rst1} ${q1} ${q1_bar} ${vdd} ${vss} CD4013_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.CD4013_SUB] };
     }
     case 'ic_74hc125': {
       const [a='0', oe='0', y='0', vcc='0', gnd='0'] = nodes;
@@ -4100,31 +4294,31 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc73': {
       const [clk='0', clr='0', j='0', k='0', q='0', qbar='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${clk} ${clr} ${j} ${k} ${q} ${qbar} ${vcc} ${gnd} HC73_SUB`, subckts: [SUBCKT_DEFINITIONS.HC73_SUB] };
+      return { line: `X_${comp.id} ${clk} ${clr} ${j} ${k} ${q} ${qbar} ${vcc} ${gnd} HC73_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_NEG_INT, SUBCKT_DEFINITIONS.HC73_SUB] };
     }
     case 'ic_74hc76': {
       const [clk='0', pre='0', clr='0', j='0', k='0', q='0', qbar='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${clk} ${pre} ${clr} ${j} ${k} ${q} ${qbar} ${vcc} ${gnd} HC76_SUB`, subckts: [SUBCKT_DEFINITIONS.HC76_SUB] };
+      return { line: `X_${comp.id} ${clk} ${pre} ${clr} ${j} ${k} ${q} ${qbar} ${vcc} ${gnd} HC76_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_NEG_INT, SUBCKT_DEFINITIONS.HC76_SUB] };
     }
     case 'ic_74hc174': {
       const [mr='0', cp='0', d0='0', d1='0', d2='0', d3='0', d4='0', d5='0', q0='0', q1='0', q2='0', q3='0', q4='0', q5='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${vcc} ${gnd} HC174_SUB`, subckts: [SUBCKT_DEFINITIONS.HC174_SUB] };
+      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${vcc} ${gnd} HC174_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC174_SUB] };
     }
     case 'ic_74hc175': {
       const [mr='0', cp='0', d0='0', d1='0', d2='0', d3='0', q0='0', q0b='0', q1='0', q1b='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${q0} ${q0b} ${q1} ${q1b} ${vcc} ${gnd} HC175_SUB`, subckts: [SUBCKT_DEFINITIONS.HC175_SUB] };
+      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${q0} ${q0b} ${q1} ${q1b} ${vcc} ${gnd} HC175_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC175_SUB] };
     }
     case 'ic_74hc273': {
       const [mr='0', cp='0', d0='0', d1='0', d2='0', d3='0', d4='0', d5='0', d6='0', d7='0', q0='0', q1='0', q2='0', q3='0', q4='0', q5='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${vcc} ${gnd} HC273_SUB`, subckts: [SUBCKT_DEFINITIONS.HC273_SUB] };
+      return { line: `X_${comp.id} ${mr} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${d6} ${d7} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${vcc} ${gnd} HC273_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC273_SUB] };
     }
     case 'ic_74hc373': {
       const [oe='0', le='0', d0='0', d1='0', d2='0', d3='0', d4='0', d5='0', q0='0', q1='0', q2='0', q3='0', q4='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${oe} ${le} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${vcc} ${gnd} HC373_SUB`, subckts: [SUBCKT_DEFINITIONS.HC373_SUB] };
+      return { line: `X_${comp.id} ${oe} ${le} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${vcc} ${gnd} HC373_SUB`, subckts: [SUBCKT_DEFINITIONS.DLATCH_INT, SUBCKT_DEFINITIONS.HC373_SUB] };
     }
     case 'ic_74hc574': {
       const [oe='0', cp='0', d0='0', d1='0', d2='0', d3='0', d4='0', d5='0', q0='0', q1='0', q2='0', q3='0', q4='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${oe} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${vcc} ${gnd} HC574_SUB`, subckts: [SUBCKT_DEFINITIONS.HC574_SUB] };
+      return { line: `X_${comp.id} ${oe} ${cp} ${d0} ${d1} ${d2} ${d3} ${d4} ${d5} ${q0} ${q1} ${q2} ${q3} ${q4} ${vcc} ${gnd} HC574_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC574_SUB] };
     }
     case 'ic_74hc93': {
       const [cp0='0', cp1='0', mr1='0', mr2='0', q0='0', q1='0', q2='0', q3='0', vcc='0', gnd='0'] = nodes;
@@ -4196,7 +4390,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_cd4027': {
       const [j='0', clk='0', k='0', set='0', rst='0', q='0', qbar='0', vdd='0', vss='0'] = nodes;
-      return { line: `X_${comp.id} ${j} ${clk} ${k} ${set} ${rst} ${q} ${qbar} ${vdd} ${vss} CD4027_SUB`, subckts: [SUBCKT_DEFINITIONS.CD4027_SUB] };
+      return { line: `X_${comp.id} ${j} ${clk} ${k} ${set} ${rst} ${q} ${qbar} ${vdd} ${vss} CD4027_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.CD4027_SUB] };
     }
     case 'ic_cd4028': {
       const [a='0', b='0', c='0', d='0', y0='0', y1='0', y2='0', y3='0', y4='0', y5='0', y6='0', y7='0', y8='0', y9='0', vdd='0', vss='0'] = nodes;

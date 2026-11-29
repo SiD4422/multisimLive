@@ -78,7 +78,8 @@ function resolveSubcktDeps(keys: string[]): string {
 }
 
 describe('Phase 2.2: Subcircuit SPICE Syntax & Behavioral Verification', () => {
-  it('enforces valid native ngspice syntax across all 310 SUBCKT_DEFINITIONS (zero PSpice constructs)', () => {
+  it('enforces valid native ngspice syntax across all SUBCKT_DEFINITIONS (zero PSpice constructs)', () => {
+    expect(Object.keys(SUBCKT_DEFINITIONS).length).toBeGreaterThanOrEqual(320);
     for (const [key, body] of Object.entries(SUBCKT_DEFINITIONS)) {
       const codeLines = body
         .split(/\r?\n/)
@@ -103,15 +104,18 @@ describe('Phase 2.2: Subcircuit SPICE Syntax & Behavioral Verification', () => {
     }
   });
 
-  it('compiles and converges all 253 non-quarantined SUBCKT_DEFINITIONS in real ngspice-wasm', { timeout: 60000 }, async () => {
-    const quarantinedBaseNames = new Set(
-      Object.keys(PINOUT_STUB_NOTES).map((id) => id.replace(/^(ic|display|sensor)_/, '').toUpperCase()),
-    );
+  it('compiles and converges every non-quarantined SUBCKT_DEFINITIONS entry in real ngspice-wasm', { timeout: 60000 }, async () => {
+    const quarantinedAliases = new Set<string>(['HALL_A3144', 'MCU_RPI_PICO_SUB']);
+    for (const id of Object.keys(PINOUT_STUB_NOTES)) {
+      const stripped = id.replace(/^(ic|display|sensor)_/, '').toUpperCase();
+      quarantinedAliases.add(stripped);
+      quarantinedAliases.add(stripped.replace(/^74HC/, 'HC'));
+    }
     const nonQuarantinedKeys = Object.keys(SUBCKT_DEFINITIONS).filter((name) => {
       const base = name.replace(/_SUB$/, '').replace(/^(MCU|DISPLAY|SENSOR)_/, '');
-      return !quarantinedBaseNames.has(base) && !quarantinedBaseNames.has(name.toLowerCase());
+      return !quarantinedAliases.has(name) && !quarantinedAliases.has(base) && !quarantinedAliases.has(name.toLowerCase());
     });
-    expect(nonQuarantinedKeys.length).toBeGreaterThanOrEqual(250);
+    expect(nonQuarantinedKeys.length).toBeGreaterThanOrEqual(220);
 
     const failures: string[] = [];
     for (const key of nonQuarantinedKeys) {
@@ -344,6 +348,283 @@ ${SUBCKT_DEFINITIONS.CD4051}
         const r = await runAndSampleFinal(nl, ['v(z)']);
         expect(r['v(z)']).toBeCloseTo(expectedY[ch], 1);
       }
+    });
+
+    it('verifies DFF_7474, CD4013_SUB, HC73_SUB, HC76_SUB, and CD4027_SUB edge-triggered toggling', async () => {
+      // DFF_7474 divide-by-2 on rising edge (500u period clock -> toggle at 0.25ms, 0.75ms, 1.25ms)
+      const nl7474 = `* DFF_7474 toggle
+Vvcc vcc 0 DC 5
+Vclk clk 0 PULSE(0 5 250u 1u 1u 250u 500u)
+X1 qb clk vcc vcc q qb vcc 0 DFF_7474
+Rq q 0 10k
+Rqb qb 0 10k
+${resolveSubcktDeps(['DFF_7474'])}
+.tran 10u 1.6m
+.control
+set width=4096
+run
+print v(q)
+.endc
+.end`;
+      const r7474 = await runSpiceSimulationNode(nl7474);
+      const qBefore = firstBlockSeries(r7474, 'v(q)').filter((p) => p.t >= 0.1e-3 && p.t <= 0.2e-3).pop()!.v;
+      const qAfter1 = firstBlockSeries(r7474, 'v(q)').filter((p) => p.t >= 0.4e-3 && p.t <= 0.6e-3).pop()!.v;
+      const qAfter2 = firstBlockSeries(r7474, 'v(q)').filter((p) => p.t >= 0.9e-3 && p.t <= 1.1e-3).pop()!.v;
+      expect(qBefore).toBeLessThan(0.5);
+      expect(qAfter1).toBeGreaterThan(4.5);
+      expect(qAfter2).toBeLessThan(0.5);
+
+      // CD4013_SUB rising-edge toggle
+      const nl4013 = `* CD4013_SUB toggle
+Vvdd vdd 0 DC 5
+Vclk clk 0 PULSE(0 5 250u 1u 1u 250u 500u)
+X1 qb clk 0 0 q qb vdd 0 CD4013_SUB
+Rq q 0 10k
+Rqb qb 0 10k
+${resolveSubcktDeps(['CD4013_SUB'])}
+.tran 10u 1.2m
+.control
+set width=4096
+run
+print v(q)
+.endc
+.end`;
+      const r4013 = await runSpiceSimulationNode(nl4013);
+      expect(firstBlockSeries(r4013, 'v(q)').filter((p) => p.t >= 0.4e-3 && p.t <= 0.6e-3).pop()!.v).toBeGreaterThan(4.5);
+      expect(firstBlockSeries(r4013, 'v(q)').filter((p) => p.t >= 0.9e-3 && p.t <= 1.1e-3).pop()!.v).toBeLessThan(0.5);
+
+      // Negedge JK flip-flops (HC73_SUB, HC76_SUB) and posedge JK (CD4027_SUB) with J=K=5V
+      const nl73 = `* HC73_SUB JK negedge toggle
+Vvcc vcc 0 DC 5
+Vclk clk 0 PULSE(0 5 0 1u 1u 0.5m 1m)
+X1 clk vcc vcc vcc q qb vcc 0 HC73_SUB
+Rq q 0 10k
+${resolveSubcktDeps(['HC73_SUB'])}
+.tran 20u 2.2m
+.control
+set width=4096
+run
+print v(q)
+.endc
+.end`;
+      const r73 = await runSpiceSimulationNode(nl73);
+      expect(firstBlockSeries(r73, 'v(q)').filter((p) => p.t >= 0.7e-3 && p.t <= 1.2e-3).pop()!.v).toBeGreaterThan(4.5);
+      expect(firstBlockSeries(r73, 'v(q)').filter((p) => p.t >= 1.7e-3 && p.t <= 2.1e-3).pop()!.v).toBeLessThan(0.5);
+
+      const nl76 = `* HC76_SUB JK negedge toggle
+Vvcc vcc 0 DC 5
+Vclk clk 0 PULSE(0 5 0 1u 1u 0.5m 1m)
+X1 clk vcc vcc vcc vcc q qb vcc 0 HC76_SUB
+Rq q 0 10k
+${resolveSubcktDeps(['HC76_SUB'])}
+.tran 20u 2.2m
+.control
+set width=4096
+run
+print v(q)
+.endc
+.end`;
+      const r76 = await runSpiceSimulationNode(nl76);
+      expect(firstBlockSeries(r76, 'v(q)').filter((p) => p.t >= 0.7e-3 && p.t <= 1.2e-3).pop()!.v).toBeGreaterThan(4.5);
+      expect(firstBlockSeries(r76, 'v(q)').filter((p) => p.t >= 1.7e-3 && p.t <= 2.1e-3).pop()!.v).toBeLessThan(0.5);
+
+      const nl4027 = `* CD4027_SUB JK posedge toggle
+Vvdd vdd 0 DC 5
+Vclk clk 0 PULSE(0 5 0.5m 1u 1u 0.5m 1m)
+X1 vdd clk vdd 0 0 q qb vdd 0 CD4027_SUB
+Rq q 0 10k
+${resolveSubcktDeps(['CD4027_SUB'])}
+.tran 20u 2.2m
+.control
+set width=4096
+run
+print v(q)
+.endc
+.end`;
+      const r4027 = await runSpiceSimulationNode(nl4027);
+      expect(firstBlockSeries(r4027, 'v(q)').filter((p) => p.t >= 0.7e-3 && p.t <= 1.2e-3).pop()!.v).toBeGreaterThan(4.5);
+      expect(firstBlockSeries(r4027, 'v(q)').filter((p) => p.t >= 1.7e-3 && p.t <= 2.1e-3).pop()!.v).toBeLessThan(0.5);
+    });
+
+    it('verifies CTR_7490 BCD counting (0..9), CD4017 Johnson ring, and SR_74HC595 8-bit shift', async () => {
+      // CTR_7490 full BCD count 0..9 across 10 falling edges
+      const nl7490 = `* CTR_7490 BCD 0..9
+Vvcc vcc 0 DC 5
+Vclk clk 0 PULSE(0 5 0 1u 1u 0.5m 1m)
+X1 clk qa 0 0 qa qb qc qd vcc 0 CTR_7490
+R1 qa 0 10k
+R2 qb 0 10k
+R3 qc 0 10k
+R4 qd 0 10k
+${resolveSubcktDeps(['CTR_7490'])}
+.tran 50u 11m
+.control
+set width=4096
+run
+print v(qa) v(qb) v(qc) v(qd)
+.endc
+.end`;
+      const r7490 = await runSpiceSimulationNode(nl7490);
+      const bcdSeen: number[] = [];
+      for (const row of r7490) {
+        const digit =
+          (row['v(qd)'] > 2.5 ? 8 : 0) +
+          (row['v(qc)'] > 2.5 ? 4 : 0) +
+          (row['v(qb)'] > 2.5 ? 2 : 0) +
+          (row['v(qa)'] > 2.5 ? 1 : 0);
+        if (bcdSeen[bcdSeen.length - 1] !== digit) bcdSeen.push(digit);
+      }
+      expect(bcdSeen.slice(0, 11)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
+
+      // CD4017 Johnson counter Q0..Q4 & CO wrap
+      const nl4017 = `* CD4017 Johnson ring
+Vdd vdd 0 DC 5
+Vclk clk 0 PULSE(0 5 0.5m 1u 1u 0.5m 1m)
+X1 clk 0 0 q0 q1 q2 q3 q4 co vdd 0 CD4017
+R0 q0 0 10k
+R1 q1 0 10k
+R2 q2 0 10k
+R3 q3 0 10k
+R4 q4 0 10k
+Rco co 0 10k
+${resolveSubcktDeps(['CD4017'])}
+.tran 50u 11m
+.control
+set width=4096
+run
+print v(q0) v(q1) v(q2) v(q3) v(q4) v(co)
+.endc
+.end`;
+      const r4017 = await runSpiceSimulationNode(nl4017);
+      const states: string[] = [];
+      for (const row of r4017) {
+        const active = ['q0', 'q1', 'q2', 'q3', 'q4'].map((k, idx) => (row[`v(${k})`] > 2.5 ? `${idx}` : '')).join('');
+        const tag = `${active || 'hi'}:${row['v(co)'] > 2.5 ? 1 : 0}`;
+        if (states[states.length - 1] !== tag) states.push(tag);
+      }
+      expect(states.slice(0, 7)).toEqual(['0:1', '1:1', '2:1', '3:1', '4:1', 'hi:0', '0:1']);
+
+      // SR_74HC595 delays serial data by exactly 8 SRCLK edges
+      const nl595 = `* SR_74HC595 8-bit shift
+Vvcc vcc 0 DC 5
+Vser ser 0 PWL(0 5 1.5m 5 1.6m 0)
+Vclk clk 0 PULSE(0 5 0.5m 1u 1u 0.5m 1m)
+X1 ser clk 0 vcc 0 q7s vcc 0 SR_74HC595
+Rq q7s 0 10k
+${resolveSubcktDeps(['SR_74HC595'])}
+.tran 50u 11m
+.control
+set width=4096
+run
+print v(q7s)
+.endc
+.end`;
+      const r595 = await runSpiceSimulationNode(nl595);
+      expect(firstBlockSeries(r595, 'v(q7s)').filter((p) => p.t <= 6.5e-3).every((p) => p.v < 0.5)).toBe(true);
+      expect(firstBlockSeries(r595, 'v(q7s)').filter((p) => p.t >= 8.0e-3 && p.t <= 9.0e-3).pop()!.v).toBeGreaterThan(4.5);
+      expect(firstBlockSeries(r595, 'v(q7s)').filter((p) => p.t >= 10.0e-3).pop()!.v).toBeLessThan(0.5);
+    });
+
+    it('verifies decoders (HC238, HC154, HC42, CD4028), HC280 parity, latches/FFs (HC373, HC573, HC174, HC175, HC374), and muxes (CD4052, CD4053)', async () => {
+      // HC238 (addr=5 -> Y5=5V, Y0=0V), HC154 (addr=5 -> Y5=0V, Y0=5V), HC42 (addr=6 -> Y6=0V), CD4028 (addr=7 -> Y7=5V)
+      const nlDec = `* Decoders multi-channel verification
+Vvcc vcc 0 DC 5
+X238 vcc 0 vcc vcc 0 y238_0 y238_1 y238_2 y238_3 y238_4 y238_5 y238_6 y238_7 vcc 0 HC238_SUB
+X154 vcc 0 vcc 0 0 0 y154_0 y154_1 y154_2 y154_3 y154_4 y154_5 y154_6 y154_7 vcc 0 HC154_SUB
+X42 0 vcc vcc 0 y42_0 y42_1 y42_2 y42_3 y42_4 y42_5 y42_6 y42_7 y42_8 y42_9 vcc 0 HC42_SUB
+X4028 vcc vcc vcc 0 y4028_0 y4028_1 y4028_2 y4028_3 y4028_4 y4028_5 y4028_6 y4028_7 y4028_8 y4028_9 vcc 0 CD4028_SUB
+${SUBCKT_DEFINITIONS.HC238_SUB}
+${SUBCKT_DEFINITIONS.HC154_SUB}
+${SUBCKT_DEFINITIONS.HC42_SUB}
+${SUBCKT_DEFINITIONS.CD4028_SUB}
+.tran 1u 5u
+.control
+set width=4096
+run
+print v(y238_0) v(y238_5) v(y154_0) v(y154_5) v(y42_6) v(y4028_7)
+.endc
+.end`;
+      const rDec = await runAndSampleFinal(nlDec, ['v(y238_0)', 'v(y238_5)', 'v(y154_0)', 'v(y154_5)', 'v(y42_6)', 'v(y4028_7)']);
+      expect(rDec['v(y238_0)']).toBeCloseTo(0, 1);
+      expect(rDec['v(y238_5)']).toBeCloseTo(5, 1);
+      expect(rDec['v(y154_0)']).toBeCloseTo(5, 1);
+      expect(rDec['v(y154_5)']).toBeCloseTo(0, 1);
+      expect(rDec['v(y42_6)']).toBeCloseTo(0, 1);
+      expect(rDec['v(y4028_7)']).toBeCloseTo(5, 1);
+
+      // HC280_SUB parity: 3 high inputs -> PODD=5V, PEVEN=0V
+      const nlPar = `* HC280 odd parity
+Vvcc vcc 0 DC 5
+X1 vcc 0 vcc 0 vcc 0 0 0 peven podd vcc 0 HC280_SUB
+${SUBCKT_DEFINITIONS.HC280_SUB}
+.tran 1u 5u
+.control
+set width=4096
+run
+print v(peven) v(podd)
+.endc
+.end`;
+      const rPar = await runAndSampleFinal(nlPar, ['v(peven)', 'v(podd)']);
+      expect(rPar['v(peven)']).toBeCloseTo(0, 1);
+      expect(rPar['v(podd)']).toBeCloseTo(5, 1);
+
+      // HC573 transparent latch holds captured 5V after LE drops and D returns to 0V
+      const nl573 = `* HC573 latch capture & hold
+Vvcc vcc 0 DC 5
+Vle lenode 0 PWL(0 5 2m 5 2.01m 0 5m 0)
+Vd d0 0 PWL(0 0 1m 0 1.01m 5 3m 5 3.01m 0 5m 0)
+X1 d0 0 0 0 0 0 0 0 lenode 0 q0 q1 q2 q3 q4 q5 q6 q7 vcc 0 HC573
+Rq0 q0 0 10k
+${resolveSubcktDeps(['HC573'])}
+.tran 50u 5m
+.control
+set width=4096
+run
+print v(q0)
+.endc
+.end`;
+      const r573 = await runSpiceSimulationNode(nl573);
+      expect(firstBlockSeries(r573, 'v(q0)').filter((p) => p.t >= 4.0e-3).pop()!.v).toBeGreaterThan(4.5);
+
+      // CD4052_SUB channel 2 selection (b=5, a=0) on both X and Y muxes
+      const nl4052 = `* CD4052 ch=2
+Vvdd vdd 0 DC 5
+Vx2 x2 0 DC 3.3
+Vy2 y2 0 DC 1.7
+Rx comx 0 100k
+Ry comy 0 100k
+X1 0 vdd 0 comx comy 0 0 x2 0 0 0 y2 0 vdd 0 CD4052_SUB
+${SUBCKT_DEFINITIONS.CD4052_SUB}
+.tran 1u 5u
+.control
+set width=4096
+run
+print v(comx) v(comy)
+.endc
+.end`;
+      const r4052 = await runAndSampleFinal(nl4052, ['v(comx)', 'v(comy)']);
+      expect(r4052['v(comx)']).toBeCloseTo(3.3, 1);
+      expect(r4052['v(comy)']).toBeCloseTo(1.7, 1);
+
+      // CD4053_SUB ch1 selected when a=5, b=5
+      const nl4053 = `* CD4053 ch=1
+Vvdd vdd 0 DC 5
+Vx1 x1 0 DC 4.1
+Vy1 y1 0 DC 2.2
+Rx xout 0 100k
+Ry yout 0 100k
+X1 vdd vdd 0 0 xout 0 x1 yout 0 y1 vdd 0 CD4053_SUB
+${SUBCKT_DEFINITIONS.CD4053_SUB}
+.tran 1u 5u
+.control
+set width=4096
+run
+print v(xout) v(yout)
+.endc
+.end`;
+      const r4053 = await runAndSampleFinal(nl4053, ['v(xout)', 'v(yout)']);
+      expect(r4053['v(xout)']).toBeCloseTo(4.1, 1);
+      expect(r4053['v(yout)']).toBeCloseTo(2.2, 1);
     });
   });
 

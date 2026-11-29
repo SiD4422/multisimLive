@@ -7,9 +7,16 @@ ngspice/
 dist/
 dist-ssr/
 
+# Legacy snapshots & external symbol/PDK dumps
+kicad-symbols-master/
+skywater-pdk-main/
+Digital_Lab_Netlify/
+Digital_Lab_Netlify_WAR/
+
 # Local scratch & environment secrets
 frontend/scratch/
 puppeteer_result.png
+puppeteer_test.js
 .env
 .env.*
 !.env.example

@@ -342,5 +342,12 @@ describe('Phase 5.5: Curated Community Circuits Catalog (50+ ECE Labs)', () => {
     const invSeries = await probeSeries('inverting-opamp-amplifier', 1);
     expect(Math.max(...invSeries)).toBeGreaterThan(4.5);
     expect(Math.min(...invSeries)).toBeLessThan(-4.5);
+
+    // 7. Counter: 4-Bit Ripple Counter (7490) clocks and toggles QA-QD across 0..8ms
+    for (const probeIdx of [1, 2, 3, 4]) {
+      const bitSeries = await probeSeries('4-bit-ripple-counter', probeIdx);
+      expect(Math.max(...bitSeries), `7490 probe ${probeIdx} failed to reach HIGH`).toBeGreaterThan(4.5);
+      expect(Math.min(...bitSeries), `7490 probe ${probeIdx} failed to reach LOW`).toBeLessThan(0.5);
+    }
   });
 });
