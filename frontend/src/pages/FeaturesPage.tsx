@@ -48,7 +48,7 @@ export default function FeaturesPage() {
         description="Explore NodeSim features: real ngspice WASM engine for analog, power, and digital gate SPICE simulation, Gemini AI tutor, KiCad PCB export, animated current flow, 250+ SPICE models, oscilloscope grapher."
         url="https://www.nodesimapp.com/features"
         canonical="https://www.nodesimapp.com/features"
-        keywords={['circuit simulator features', 'online SPICE simulator', 'ngspice browser', 'AI circuit tutor', 'KiCad netlist export', '311 components library', 'interactive oscilloscope']}
+        keywords={['circuit simulator features', 'online SPICE simulator', 'ngspice browser', 'AI circuit tutor', 'KiCad netlist export', '250+ SPICE components library', 'interactive oscilloscope']}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Features', path: '/features' }

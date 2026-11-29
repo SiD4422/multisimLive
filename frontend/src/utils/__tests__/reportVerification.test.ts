@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   isValidElectricalSignalKey,
@@ -304,6 +306,28 @@ describe('NodeSim Verification Engine: Unit & Regression Tests', () => {
       const c1 = stressItems.find(s => s.designator === 'C1')!;
       expect(c1.ratedLimit).toBe('25 V');
       expect(c1.status).toBe('SAFE');
+    });
+  });
+
+  // =========================================================================
+  // 6. Phase 7 Zero-Paywall & Feature Integrity Invariants
+  // =========================================================================
+  describe('Zero-Paywall PDF Report & Marketing Consistency', () => {
+    const srcRoot = resolve(__dirname, '../..');
+
+    it('keeps IEEE PDF LabReportModal completely free without report quota limits or paywall steps', () => {
+      const modalSrc = readFileSync(resolve(srcRoot, 'components/LabReportModal.tsx'), 'utf8');
+      expect(modalSrc).not.toMatch(/\bpaywall\b/i);
+      expect(modalSrc).not.toContain('nodesim_guest_reports');
+      expect(modalSrc).not.toContain('checkAndIncrementUsage');
+      expect(existsSync(resolve(srcRoot, 'utils/dbUsage.ts'))).toBe(false);
+      expect(existsSync(resolve(srcRoot, 'utils/labReportUsage.ts'))).toBe(false);
+    });
+
+    it('keeps FeaturesPage SEO keywords aligned with current SPICE component inventory', () => {
+      const featuresSrc = readFileSync(resolve(srcRoot, 'pages/FeaturesPage.tsx'), 'utf8');
+      expect(featuresSrc).not.toContain('311 components library');
+      expect(featuresSrc).toContain('250+ SPICE components library');
     });
   });
 });

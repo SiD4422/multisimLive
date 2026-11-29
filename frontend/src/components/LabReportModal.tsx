@@ -15,7 +15,6 @@ import { useSchematicStore } from '../store/useSchematicStore';
 import type { SchematicComponent } from '../store/useSchematicStore';
 import { generateNetlist } from '../utils/netlister/generateNetlist';
 import { useAuth } from '../hooks/useAuth';
-import { checkAndIncrementUsage } from '../utils/dbUsage';
 import { useActiveExperimentStore } from '../data/universityLabPacks';
 
 import {
@@ -41,7 +40,7 @@ interface LabReportModalProps {
   graphDataUrl?: string;     // PNG screenshot of the grapher
 }
 
-type Step = 'form' | 'generating' | 'preview' | 'error' | 'paywall';
+type Step = 'form' | 'generating' | 'preview' | 'error';
 export type ReportDocMode = 'DVR' | 'SIMULATION' | 'THEORETICAL';
 
 export interface BomItem {
@@ -504,21 +503,6 @@ function LabReportModalInner({
     setErrorMsg('');
 
     try {
-      if (user) {
-        const usage = await checkAndIncrementUsage(user.uid);
-        if (!usage.allowed) {
-          setStep('paywall');
-          return;
-        }
-      } else {
-        const guestUsage = parseInt(localStorage.getItem('nodesim_guest_reports') || '0', 10);
-        if (guestUsage >= 3) {
-          setStep('paywall');
-          return;
-        }
-        localStorage.setItem('nodesim_guest_reports', (guestUsage + 1).toString());
-      }
-
       const netlist = generateNetlist(components, wires);
       const bomSummary = bomEntries
         .map(b => `${b.designators} (${b.type}, ${b.value}, Qty: ${b.quantity})`)
