@@ -30,7 +30,7 @@ export function WelcomeTour() {
         <div style={{ padding: '40px 32px 32px', textAlign: 'center' }}>
           
           {step === 1 && (
-            <>
+            <div key="tour-step-1">
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                 <MousePointer2 size={32} />
               </div>
@@ -38,11 +38,11 @@ export function WelcomeTour() {
               <p style={{ color: '#4b5563', fontSize: '1.05rem', lineHeight: 1.6, margin: '0 0 32px' }}>
                 You're looking at a full professional SPICE simulator running entirely in your browser. Let's take a quick look around.
               </p>
-            </>
+            </div>
           )}
 
           {step === 2 && (
-            <>
+            <div key="tour-step-2">
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#e0e7ff', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                 <Settings size={32} />
               </div>
@@ -50,11 +50,11 @@ export function WelcomeTour() {
               <p style={{ color: '#4b5563', fontSize: '1.05rem', lineHeight: 1.6, margin: '0 0 32px' }}>
                 Drag components from the left panel onto the canvas. Click and drag between component pins to create wires. Click any component to change its value.
               </p>
-            </>
+            </div>
           )}
 
           {step === 3 && (
-            <>
+            <div key="tour-step-3">
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#fef08a', color: '#ca8a04', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                 <Play size={32} fill="currentColor" />
               </div>
@@ -62,7 +62,7 @@ export function WelcomeTour() {
               <p style={{ color: '#4b5563', fontSize: '1.05rem', lineHeight: 1.6, margin: '0 0 32px' }}>
                 Click the <strong>Run</strong> button at the top to simulate. Click on any wire to attach a probe and view the voltage in the Grapher.
               </p>
-            </>
+            </div>
           )}
 
           <div style={{ display: 'flex', gap: 12 }}>
@@ -74,9 +74,12 @@ export function WelcomeTour() {
               style={{ flex: 2, padding: '12px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: 8, fontSize: '1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               {step < 3 ? (
-                <>Next <ArrowRight size={18} /></>
+                <span key="tour-next" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span>Next</span>
+                  <ArrowRight size={18} />
+                </span>
               ) : (
-                'Start Simulating'
+                <span key="tour-done">Start Simulating</span>
               )}
             </button>
           </div>

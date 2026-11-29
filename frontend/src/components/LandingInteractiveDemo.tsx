@@ -430,10 +430,22 @@ export default function LandingInteractiveDemo() {
         {tab !== 'schematic' && (
           <div className="sim-analysis">
             <div className="sim-select-row">
-              <div className="sim-select">
-                <span>{PRESETS[preset].analysis}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
-              </div>
+              <label style={{ width: '100%', display: 'flex', position: 'relative' }}>
+                <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Select live circuit preset</span>
+                <select
+                  aria-label="Select live circuit preset"
+                  className="sim-select"
+                  value={preset}
+                  onChange={e => setPreset(e.target.value as PresetId)}
+                  style={{ cursor: 'pointer', appearance: 'auto' }}
+                >
+                  {(Object.keys(PRESETS) as PresetId[]).map(id => (
+                    <option key={id} value={id} style={{ background: '#0A1712', color: '#EAF6EF' }}>
+                      {PRESETS[id].label} — {PRESETS[id].analysis}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="sim-panel-card">

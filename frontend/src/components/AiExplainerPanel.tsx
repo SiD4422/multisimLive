@@ -554,7 +554,17 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
             <div style={{ padding: '8px 16px', borderTop: '1px solid #f1f5f9' }}>
               <button onClick={() => { navigator.clipboard.writeText(explainText); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                 style={{ width: '100%', padding: '8px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, cursor: 'pointer', fontSize: 12, color: '#374151', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                {copied ? <><Check size={14} color="#16a34a" /> Copied!</> : <><Copy size={14} /> Copy explanation</>}
+                {copied ? (
+                  <span key="copied" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Check size={14} color="#16a34a" />
+                    <span>Copied!</span>
+                  </span>
+                ) : (
+                  <span key="copy" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Copy size={14} />
+                    <span>Copy explanation</span>
+                  </span>
+                )}
               </button>
             </div>
           )}

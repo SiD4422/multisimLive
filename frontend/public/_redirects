@@ -1,3 +1,7 @@
+# Legacy Netlify deployment: force 301 permanent redirect to canonical domain
+https://multisimlivee.netlify.app/* https://www.nodesimapp.com/:splat 301!
+http://multisimlivee.netlify.app/* https://www.nodesimapp.com/:splat 301!
+
 # Canonical host: always redirect non-www to www (301 permanent)
 https://nodesimapp.com/* https://www.nodesimapp.com/:splat 301!
 http://nodesimapp.com/* https://www.nodesimapp.com/:splat 301!

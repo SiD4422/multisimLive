@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../contexts/useTheme';
@@ -11,8 +11,8 @@ const dropdownStyle: React.CSSProperties = {
   display: 'inline-block',
   paddingBottom: '12px',  // extends hover zone so mouse doesn't leave before reaching menu
 };
-const getDropdownMenuStyle = (isDark: boolean): React.CSSProperties => ({
-  display: 'none',
+const getDropdownMenuStyle = (isDark: boolean, isOpen: boolean): React.CSSProperties => ({
+  display: isOpen ? 'block' : 'none',
   position: 'absolute',
   top: '100%',
   left: '50%',
@@ -30,6 +30,7 @@ const getDropdownMenuStyle = (isDark: boolean): React.CSSProperties => ({
 export default function Layout() {
   const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const [learnOpen, setLearnOpen] = useState(false);
   const isLearnActive = pathname.startsWith('/tutorials') || pathname.startsWith('/compare');
   const isDark = theme === 'dark';
 
@@ -48,7 +49,13 @@ export default function Layout() {
       <header className={`msl-site-header ${isDark ? 'msl-header-dark' : ''}`}>
         <div className="msl-container msl-nav-row">
           <Link className="msl-brand" to="/" aria-label="NodeSim home" style={{ textDecoration: 'none' }}>
-            <img src={isDark ? "/logo_sim.png" : "/logo_main_transparent.png"} alt="NodeSim Logo" style={{ height: '40px', objectFit: 'contain' }} />
+            <img
+              src={isDark ? "/logo_sim.png" : "/logo_main_transparent.png"}
+              alt="NodeSim Logo"
+              width={isDark ? 120 : 162}
+              height={40}
+              style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
+            />
           </Link>
 
           <nav className="msl-nav-links" aria-label="Primary" style={{ justifyContent: 'center' }}>
@@ -62,29 +69,34 @@ export default function Layout() {
             <div
               style={dropdownStyle}
               className="learn-dropdown-parent"
-              onMouseEnter={e => {
-                const menu = e.currentTarget.querySelector('.learn-dropdown-menu') as HTMLElement;
-                if (menu) menu.style.display = 'block';
-              }}
-              onMouseLeave={e => {
-                const menu = e.currentTarget.querySelector('.learn-dropdown-menu') as HTMLElement;
-                if (menu) menu.style.display = 'none';
+              onMouseEnter={() => setLearnOpen(true)}
+              onMouseLeave={() => setLearnOpen(false)}
+              onBlur={e => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setLearnOpen(false);
+                }
               }}
             >
-              <span
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={learnOpen}
+                onClick={() => setLearnOpen(o => !o)}
                 style={{
                   cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '4px',
+                  padding: '8px 2px',
+                  fontSize: '14.5px',
                   color: isLearnActive ? 'var(--brand-300, #4ade80)' : 'inherit',
-                  fontWeight: isLearnActive ? 700 : undefined,
+                  fontWeight: isLearnActive ? 700 : 500,
                 }}
               >
-                Learn
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                <span>Learn</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 9l6 6 6-6"/>
                 </svg>
-              </span>
-              <div className="learn-dropdown-menu" style={getDropdownMenuStyle(isDark)}>
+              </button>
+              <div className="learn-dropdown-menu" style={getDropdownMenuStyle(isDark, learnOpen)}>
                 {/* Community */}
                 <div className="dd-section-head">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>

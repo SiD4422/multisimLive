@@ -55,6 +55,17 @@ export function SimulatorHeader({
   onExportKiCad,
   onLabReport,
 }: SimulatorHeaderProps) {
+  const canUndo = useSchematicStore(state => state.past.length > 0);
+  const canRedo = useSchematicStore(state => state.future.length > 0);
+  const hasSelection = useSchematicStore(
+    state =>
+      (state.selectedComponentIds && state.selectedComponentIds.length > 0) ||
+      Boolean(state.selectedComponentId || state.selectedWireId || state.selectedProbeId),
+  );
+  const hasCanvasContent = useSchematicStore(
+    state => state.components.length > 0 || state.wires.length > 0 || state.probes.length > 0,
+  );
+
   const handleExportBOM = () => {
     const { components } = useSchematicStore.getState();
     if (!components || components.length === 0) {
@@ -68,7 +79,7 @@ export function SimulatorHeader({
     <header className="header-top relative" style={{ zIndex: 10 }}>
       <div className="flex items-center gap-4 sim-logo-wrap" style={{ flex: '0 0 auto', minWidth: 0 }}>
         <Link to="/" title="NodeSim Home" className="flex items-center">
-          <img src="/logo_sim.png" alt="NodeSim" style={{ height: '36px', objectFit: 'contain' }} />
+          <img src="/logo_sim.png" alt="NodeSim" width={108} height={36} style={{ height: '36px', width: 'auto', objectFit: 'contain' }} />
         </Link>
       </div>
 
@@ -130,11 +141,11 @@ export function SimulatorHeader({
         {/* Divider */}
         <div style={{ width: '1px', height: '20px', background: 'rgba(255,255,255,0.12)', margin: '0 4px', flexShrink: 0 }} />
         {[
-          { icon: <Undo2 size={16}/>, label: 'Undo (Ctrl+Z)', action: () => useSchematicStore.getState().undo(), color: undefined },
-          { icon: <Redo2 size={16}/>, label: 'Redo (Ctrl+Y)', action: () => useSchematicStore.getState().redo(), color: undefined },
+          { icon: <Undo2 size={16}/>, label: canUndo ? 'Undo (Ctrl+Z)' : 'Nothing to undo', action: () => useSchematicStore.getState().undo(), color: undefined, disabled: !canUndo },
+          { icon: <Redo2 size={16}/>, label: canRedo ? 'Redo (Ctrl+Y)' : 'Nothing to redo', action: () => useSchematicStore.getState().redo(), color: undefined, disabled: !canRedo },
           { 
             icon: <Trash size={16}/>, 
-            label: 'Delete selected (Del)', 
+            label: hasSelection ? 'Delete selected (Del)' : 'Select a component or wire to delete',
             action: () => {
               const state = useSchematicStore.getState();
               if (state.selectedComponentIds && state.selectedComponentIds.length > 0) {
@@ -147,11 +158,12 @@ export function SimulatorHeader({
                 state.deleteProbe(state.selectedProbeId);
               }
             }, 
-            color: undefined 
+            color: undefined,
+            disabled: !hasSelection,
           },
           { 
             icon: <Trash2 size={16}/>, 
-            label: 'Clear Canvas', 
+            label: hasCanvasContent ? 'Clear Canvas' : 'Canvas is already empty',
             action: () => {
               if (window.confirm('Clear the canvas? This cannot be undone.')) {
                 useSchematicStore.getState().importState(
@@ -159,22 +171,26 @@ export function SimulatorHeader({
                 );
               }
             }, 
-            color: '#f87171' 
+            color: '#f87171',
+            disabled: !hasCanvasContent,
           },
-          { icon: <BookOpen size={16}/>, label: 'Example Library', action: () => setIsLibraryOpen(true), color: undefined },
-          { icon: <FolderOpen size={16}/>, label: 'Load Circuit (.json)', action: onLoadClick, color: undefined },
-          { icon: <Save size={16}/>, label: 'Save Circuit (.json)', action: onSave, color: undefined },
-          { icon: <Share size={16}/>, label: 'Share Link', action: onShare, color: undefined },
-          { icon: <Code size={16}/>, label: 'Embed Circuit', action: () => setIsEmbedModalOpen(true), color: undefined },
-          { icon: <Camera size={16}/>, label: 'Snapshot (PNG)', action: () => window.dispatchEvent(new CustomEvent('export-schematic')), color: '#4ade96' },
-          { icon: <Upload size={16}/>, label: 'Import SPICE Netlist (.cir)', action: onImportCir, color: '#60a5fa' },
-          { icon: <Download size={16}/>, label: 'Export SPICE Netlist (.cir)', action: onExportNetlist, color: '#60a5fa' },
-          { icon: <Copy size={16}/>, label: 'Copy Netlist to Clipboard', action: onCopyNetlist, color: '#60a5fa' },
-          { icon: <Layers size={16}/>, label: 'Export BOM (.csv)', action: handleExportBOM, color: '#38bdf8' },
-        ].map(({ icon, label, action, color }) => (
+          { icon: <BookOpen size={16}/>, label: 'Example Library', action: () => setIsLibraryOpen(true), color: undefined, disabled: false },
+          { icon: <FolderOpen size={16}/>, label: 'Load Circuit (.json)', action: onLoadClick, color: undefined, disabled: false },
+          { icon: <Save size={16}/>, label: 'Save Circuit (.json)', action: onSave, color: undefined, disabled: false },
+          { icon: <Share size={16}/>, label: 'Share Link', action: onShare, color: undefined, disabled: false },
+          { icon: <Code size={16}/>, label: 'Embed Circuit', action: () => setIsEmbedModalOpen(true), color: undefined, disabled: false },
+          { icon: <Camera size={16}/>, label: 'Snapshot (PNG)', action: () => window.dispatchEvent(new CustomEvent('export-schematic')), color: '#4ade96', disabled: false },
+          { icon: <Upload size={16}/>, label: 'Import SPICE Netlist (.cir)', action: onImportCir, color: '#60a5fa', disabled: false },
+          { icon: <Download size={16}/>, label: 'Export SPICE Netlist (.cir)', action: onExportNetlist, color: '#60a5fa', disabled: false },
+          { icon: <Copy size={16}/>, label: 'Copy Netlist to Clipboard', action: onCopyNetlist, color: '#60a5fa', disabled: false },
+          { icon: <Layers size={16}/>, label: 'Export BOM (.csv)', action: handleExportBOM, color: '#38bdf8', disabled: false },
+        ].map(({ icon, label, action, color, disabled }) => (
           <button
-            key={label}
+            key={label.split(' ')[0] + (color || '') + icon.type?.name}
+            type="button"
             title={label}
+            aria-label={label}
+            disabled={disabled}
             onClick={action}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -182,12 +198,13 @@ export function SimulatorHeader({
               background: 'transparent',
               border: '1px solid transparent',
               borderRadius: '6px',
-              cursor: 'pointer',
+              cursor: disabled ? 'not-allowed' : 'pointer',
+              opacity: disabled ? 0.35 : 1,
               color: color || 'rgba(255,255,255,0.65)',
               transition: 'all 0.12s ease',
               flexShrink: 0,
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; e.currentTarget.style.color = color || '#fff'; }}
+            onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; e.currentTarget.style.color = color || '#fff'; } }}
             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.color = color || 'rgba(255,255,255,0.65)'; }}
           >
             {icon}

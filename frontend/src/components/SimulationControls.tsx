@@ -95,7 +95,13 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
           <Play size={18} fill="white" />
         )}
         <span className="text-base font-semibold">
-          {isSimulating ? 'Simulating...' : isPlaying ? 'Stop' : 'Run'}
+          {isSimulating ? (
+            <span key="simulating">Simulating...</span>
+          ) : isPlaying ? (
+            <span key="stop">Stop</span>
+          ) : (
+            <span key="run">Run</span>
+          )}
         </span>
         {drcIssues.length > 0 && !isPlaying && !isSimulating && (
           <span 

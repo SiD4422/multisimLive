@@ -341,10 +341,17 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
                 letterSpacing: '0.01em',
               }}
             >
-              {status === 'loading'
-                ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> Publishing...</>
-                : <><Globe size={16} /> Publish to Gallery</>
-              }
+              {status === 'loading' ? (
+                <span key="publishing" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                  <span>Publishing...</span>
+                </span>
+              ) : (
+                <span key="publish" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <Globe size={16} />
+                  <span>Publish to Gallery</span>
+                </span>
+              )}
             </button>
           </div>
         )}

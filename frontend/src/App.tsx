@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './pages/Layout';
@@ -12,7 +12,10 @@ import { renderMarketingRoutes } from './routes/marketingRoutes';
 
 // Lazy load heavy simulator component to optimize initial marketing landing page load
 // and keep SSR prerender isolated from Konva / ngspice-wasm
-const Simulator = lazy(() => import('./pages/Simulator'));
+import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
+import { lazyWithRetry } from './utils/lazyWithRetry';
+
+const Simulator = lazyWithRetry(() => import('./pages/Simulator'));
 
 /** Renders the feedback widget only outside the simulator to avoid overlapping the status bar. */
 function ConditionalFeedback() {
@@ -35,6 +38,7 @@ function App() {
             <Route
               path="/simulator"
               element={
+                <ChunkErrorBoundary>
                 <Suspense fallback={
                   <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0f172a', color: '#10b981', fontFamily: 'monospace' }}>
                     <h2>Loading SPICE Engine &amp; Editor...</h2>
@@ -42,11 +46,13 @@ function App() {
                 }>
                   <Simulator />
                 </Suspense>
+                </ChunkErrorBoundary>
               }
             />
             <Route
               path="/c/:shortId"
               element={
+                <ChunkErrorBoundary>
                 <Suspense fallback={
                   <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0f172a', color: '#10b981', fontFamily: 'monospace' }}>
                     <h2>Loading Shared Circuit...</h2>
@@ -54,6 +60,7 @@ function App() {
                 }>
                   <Simulator />
                 </Suspense>
+                </ChunkErrorBoundary>
               }
             />
 

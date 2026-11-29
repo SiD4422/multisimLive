@@ -444,7 +444,12 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
         </div>
         
         <div style={{ position: 'relative', marginBottom: 12 }}>
-          <Search size={16} color="#64748b" style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)' }} />
+          <Search
+            size={16}
+            color="#64748b"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
           <input 
             type="text"
             value={searchQuery}

@@ -18,22 +18,24 @@ import { resolveGlobalShortcut, SHORTCUT_CATEGORIES, SHORTCUT_DEFINITIONS } from
 import { dismissCloudImportPrompt, importPendingLocalCircuitsToCloud, saveCircuitDual, useCloudSync } from '../utils/cloudSync';
 import { formatForkAttributionLabel } from '../utils/forkAttribution';
 import { warmUpSpiceEngine } from '../utils/spiceEngine';
+import { SimulationControls } from '../components/SimulationControls';
+import { ChunkErrorBoundary } from '../components/ChunkErrorBoundary';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 // Lazily loaded panels — not needed at initial paint
-const Grapher = React.lazy(() => import('../components/Grapher'));
-const ComponentInspectorPanel = React.lazy(() => import('../components/ComponentInspectorPanel').then(m => ({ default: m.ComponentInspectorPanel })));
-const SimulationControls = React.lazy(() => import('../components/SimulationControls').then(m => ({ default: m.SimulationControls })));
-const ExampleLibraryModal = React.lazy(() => import('../components/ExampleLibraryModal').then(m => ({ default: m.ExampleLibraryModal })));
-const AiExplainerPanel = React.lazy(() => import('../components/AiExplainerPanel'));
-const OpPointTable = React.lazy(() => import('../components/OpPointTable').then(m => ({ default: m.OpPointTable })));
-const CircuitLibrary = React.lazy(() => import('../components/CircuitLibrary').then(m => ({ default: m.CircuitLibrary })));
-const EmbedModal = React.lazy(() => import('../components/EmbedModal').then(m => ({ default: m.EmbedModal })));
-const ShareModal = React.lazy(() => import('../components/ShareModal').then(m => ({ default: m.ShareModal })));
-const WelcomeTour = React.lazy(() => import('../components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
-const LabReportModal = React.lazy(() => import('../components/LabReportModal').then(m => ({ default: m.LabReportModal })));
-const PublishModal = React.lazy(() => import('../components/PublishModal').then(m => ({ default: m.PublishModal })));
-const CustomModelPanel = React.lazy(() => import('../components/CustomModelPanel').then(m => ({ default: m.CustomModelPanel })));
-const SavedCircuitsModal = React.lazy(() => import('../components/SavedCircuitsModal').then(m => ({ default: m.SavedCircuitsModal })));
+const Grapher = lazyWithRetry(() => import('../components/Grapher'));
+const ComponentInspectorPanel = lazyWithRetry(() => import('../components/ComponentInspectorPanel').then(m => ({ default: m.ComponentInspectorPanel })));
+const ExampleLibraryModal = lazyWithRetry(() => import('../components/ExampleLibraryModal').then(m => ({ default: m.ExampleLibraryModal })));
+const AiExplainerPanel = lazyWithRetry(() => import('../components/AiExplainerPanel'));
+const OpPointTable = lazyWithRetry(() => import('../components/OpPointTable').then(m => ({ default: m.OpPointTable })));
+const CircuitLibrary = lazyWithRetry(() => import('../components/CircuitLibrary').then(m => ({ default: m.CircuitLibrary })));
+const EmbedModal = lazyWithRetry(() => import('../components/EmbedModal').then(m => ({ default: m.EmbedModal })));
+const ShareModal = lazyWithRetry(() => import('../components/ShareModal').then(m => ({ default: m.ShareModal })));
+const WelcomeTour = lazyWithRetry(() => import('../components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
+const LabReportModal = lazyWithRetry(() => import('../components/LabReportModal').then(m => ({ default: m.LabReportModal })));
+const PublishModal = lazyWithRetry(() => import('../components/PublishModal').then(m => ({ default: m.PublishModal })));
+const CustomModelPanel = lazyWithRetry(() => import('../components/CustomModelPanel').then(m => ({ default: m.CustomModelPanel })));
+const SavedCircuitsModal = lazyWithRetry(() => import('../components/SavedCircuitsModal').then(m => ({ default: m.SavedCircuitsModal })));
 import '../index.css';
 
 // Error boundary to prevent Grapher crashes from blanking the whole screen
@@ -68,7 +70,7 @@ class GrapherErrorBoundary extends React.Component<{children: React.ReactNode}, 
 
 function Simulator() {
   const { 
-    components, wires, probes, undo, redo, past, future, scale, setScale, setStagePos,
+    components, wires, probes, undo, redo, past, future, scale, setScale, stagePos, setStagePos,
     setPendingComponent, selectedComponentId, updateComponentRotation,
     runSimulation, stopSimulation, isSimulating, isLiveMode, setLiveMode, isLiveUpdating, isPlaying, simulationProgress, exportState, importState,
     isConfigOpen, setIsConfigOpen,
@@ -659,37 +661,37 @@ function Simulator() {
       />
 
       {/* Example Library Modal */}
-      <React.Suspense fallback={null}><WelcomeTour /></React.Suspense>
+      <ChunkErrorBoundary compact><React.Suspense fallback={null}><WelcomeTour /></React.Suspense></ChunkErrorBoundary>
       {isEmbedModalOpen && (
-        <React.Suspense fallback={null}><EmbedModal 
+        <ChunkErrorBoundary compact onDismiss={() => setIsEmbedModalOpen(false)}><React.Suspense fallback={null}><EmbedModal
           isOpen={isEmbedModalOpen} 
           onClose={() => setIsEmbedModalOpen(false)} 
           circuitData={LZString.compressToEncodedURIComponent(exportState())}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
       {isLibraryOpen && (
-        <React.Suspense fallback={null}><ExampleLibraryModal
+        <ChunkErrorBoundary compact onDismiss={() => setIsLibraryOpen(false)}><React.Suspense fallback={null}><ExampleLibraryModal
           isOpen={isLibraryOpen}
           onClose={() => setIsLibraryOpen(false)}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
       {isAiPanelOpen && (
-        <React.Suspense fallback={null}><AiExplainerPanel
+        <ChunkErrorBoundary compact onDismiss={() => setIsAiPanelOpen(false)}><React.Suspense fallback={null}><AiExplainerPanel
           isOpen={isAiPanelOpen}
           onClose={() => setIsAiPanelOpen(false)}
           onFocusNode={(_node) => { setActiveView('grapher'); }}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
       {isCustomModelOpen && (
-        <React.Suspense fallback={null}><CustomModelPanel
+        <ChunkErrorBoundary compact onDismiss={() => setIsCustomModelOpen(false)}><React.Suspense fallback={null}><CustomModelPanel
           isOpen={isCustomModelOpen}
           onClose={() => setIsCustomModelOpen(false)}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
 
       {/* My Circuit Library (localStorage) */}
       {isMyCktOpen && (
-        <React.Suspense fallback={null}><CircuitLibrary
+        <ChunkErrorBoundary compact onDismiss={() => setIsMyCktOpen(false)}><React.Suspense fallback={null}><CircuitLibrary
           isOpen={isMyCktOpen}
           onClose={() => setIsMyCktOpen(false)}
           onSaveRequest={() => {
@@ -699,7 +701,7 @@ function Simulator() {
               return canvas?.toDataURL('image/jpeg', 0.6) || '';
             } catch { return ''; }
           }}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
 
       {/* Toast Notification */}
@@ -813,24 +815,26 @@ function Simulator() {
               boxShadow: isLiveMode ? '0 0 6px #10b981' : 'none',
             }}
           />
-          {isLiveUpdating ? 'Live Updating…' : isLiveMode ? 'Live Interactive' : 'Manual Mode'}
+          <span key={isLiveUpdating ? 'updating' : isLiveMode ? 'live' : 'manual'}>
+            {isLiveUpdating ? 'Live Updating…' : isLiveMode ? 'Live Interactive' : 'Manual Mode'}
+          </span>
         </button>
 
         <div className="sim-desktop-only" style={{ display: 'flex', alignItems: 'center' }}>
-          <React.Suspense fallback={null}><SimulationControls drcIssues={drcIssues} onRun={handleRunSimulation} /></React.Suspense>
+          <SimulationControls drcIssues={drcIssues} onRun={handleRunSimulation} />
         </div>
 
         {/* View tabs */}
-        <div style={{ display: 'flex', marginLeft: '8px', gap: '2px' }}>
-          <div className={`tab ${activeView === 'schematic' ? 'active' : ''}`} onClick={() => setActiveView('schematic')}>
+        <div role="tablist" aria-label="Workspace view mode" style={{ display: 'flex', marginLeft: '8px', gap: '2px' }}>
+          <button type="button" role="tab" aria-selected={activeView === 'schematic'} className={`tab ${activeView === 'schematic' ? 'active' : ''}`} onClick={() => setActiveView('schematic')}>
             <MousePointer2 size={14} /> Schematic
-          </div>
-          <div className={`tab ${activeView === 'grapher' ? 'active' : ''}`} onClick={() => setActiveView('grapher')}>
+          </button>
+          <button type="button" role="tab" aria-selected={activeView === 'grapher'} className={`tab ${activeView === 'grapher' ? 'active' : ''}`} onClick={() => setActiveView('grapher')}>
             Grapher
-          </div>
-          <div className={`tab sim-split-tab ${activeView === 'split' ? 'active' : ''}`} onClick={() => setActiveView('split')}>
+          </button>
+          <button type="button" role="tab" aria-selected={activeView === 'split'} className={`tab sim-split-tab ${activeView === 'split' ? 'active' : ''}`} onClick={() => setActiveView('split')}>
             Split
-          </div>
+          </button>
         </div>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1023,17 +1027,69 @@ function Simulator() {
                 
               >
                 
-                <div className="floating-toolbar">
-                  <FileCode size={20} style={{ cursor: 'pointer' }} onClick={handleExportNetlist} />
-                  <div style={{ width: '1px', backgroundColor: '#e5e7eb', margin: '0 4px' }} />
-                  <Undo size={20} style={{ cursor: past.length > 0 ? 'pointer' : 'not-allowed', opacity: past.length > 0 ? 1 : 0.3 }} onClick={undo} />
-                  <Redo size={20} style={{ cursor: future.length > 0 ? 'pointer' : 'not-allowed', opacity: future.length > 0 ? 1 : 0.3 }} onClick={redo} />
-                  <div style={{ width: '1px', backgroundColor: '#e5e7eb', margin: '0 4px' }} />
-                  
-                  {/* Zoom Controls */}
-                  <ZoomOut size={20} style={{ cursor: 'pointer' }} onClick={() => setScale(Math.max(0.5, scale - 0.1))} />
-                  <span style={{ fontSize: 14, fontWeight: 600, width: 48, textAlign: 'center', userSelect: 'none', cursor: 'pointer' }} onClick={() => setScale(1)}>{Math.round(scale * 100)}%</span>
-                  <ZoomIn size={20} style={{ cursor: 'pointer' }} onClick={() => setScale(Math.min(2, scale + 0.1))} />
+                <div className="floating-toolbar" role="toolbar" aria-label="Canvas quick controls">
+                  <button
+                    type="button"
+                    aria-label="Export SPICE Netlist"
+                    title="Export SPICE Netlist (.cir)"
+                    onClick={handleExportNetlist}
+                  >
+                    <FileCode size={18} />
+                  </button>
+                  <div className="floating-toolbar-sep" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label="Undo"
+                    title={past.length > 0 ? 'Undo (Ctrl+Z)' : 'Nothing to undo'}
+                    disabled={past.length === 0}
+                    onClick={undo}
+                  >
+                    <Undo size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Redo"
+                    title={future.length > 0 ? 'Redo (Ctrl+Y)' : 'Nothing to redo'}
+                    disabled={future.length === 0}
+                    onClick={redo}
+                  >
+                    <Redo size={18} />
+                  </button>
+                  <div className="floating-toolbar-sep" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label="Zoom out"
+                    title="Zoom out"
+                    disabled={scale <= 0.5}
+                    onClick={() => setScale(Math.max(0.5, Number((scale - 0.1).toFixed(2))))}
+                  >
+                    <ZoomOut size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Reset zoom or toggle overview"
+                    title={scale !== 1 || stagePos.x !== 0 || stagePos.y !== 0 ? 'Reset zoom to 100% and center view' : 'Zoom to 90% overview'}
+                    onClick={() => {
+                      if (scale !== 1 || stagePos.x !== 0 || stagePos.y !== 0) {
+                        setScale(1);
+                        setStagePos({ x: 0, y: 0 });
+                      } else {
+                        setScale(0.9);
+                      }
+                    }}
+                    className="floating-toolbar-zoom"
+                  >
+                    {Math.round(scale * 100)}%
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Zoom in"
+                    title="Zoom in"
+                    disabled={scale >= 2}
+                    onClick={() => setScale(Math.min(2, Number((scale + 0.1).toFixed(2))))}
+                  >
+                    <ZoomIn size={18} />
+                  </button>
                 </div>
 
                 <SchematicEditor />
@@ -1043,7 +1099,7 @@ function Simulator() {
             {(activeView === 'grapher' || activeView === 'split') && (
               <div className={`canvas-wrapper relative ${activeView === 'split' ? 'w-1/2' : 'w-full'}`} id="grapher-wrapper">
                 {analysisMode === 'op' ? (
-                  <React.Suspense fallback={<div style={{padding:16,color:'#64748b'}}>Loading...</div>}><OpPointTable /></React.Suspense>
+                  <ChunkErrorBoundary compact><React.Suspense fallback={<div style={{padding:16,color:'#64748b'}}>Loading...</div>}><OpPointTable /></React.Suspense></ChunkErrorBoundary>
                 ) : (
                   <GrapherErrorBoundary><React.Suspense fallback={<div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',color:'#64748b'}}>Loading Grapher...</div>}>
                     <Grapher />
@@ -1054,7 +1110,7 @@ function Simulator() {
           </div>
 
           {/* Right Configuration Panel */}
-          <React.Suspense fallback={null}><ComponentInspectorPanel /></React.Suspense>
+          <ChunkErrorBoundary compact onDismiss={() => setIsConfigOpen(false)}><React.Suspense fallback={null}><ComponentInspectorPanel /></React.Suspense></ChunkErrorBoundary>
         </div>
       </div>
 
@@ -1208,21 +1264,21 @@ function Simulator() {
         </div>
       )}
       {isLabReportModalOpen && (
-        <React.Suspense fallback={null}><LabReportModal
+        <ChunkErrorBoundary compact onDismiss={() => setIsLabReportModalOpen(false)}><React.Suspense fallback={null}><LabReportModal
           isOpen={isLabReportModalOpen}
           onClose={() => setIsLabReportModalOpen(false)}
           schematicDataUrl={schematicSnapshot}
           graphDataUrl={graphSnapshot}
-        /></React.Suspense>
+        /></React.Suspense></ChunkErrorBoundary>
       )}
       {isShareModalOpen && (
-        <React.Suspense fallback={null}><ShareModal isOpen={isShareModalOpen} onClose={() => setIsShareModalOpen(false)} circuitName={circuitName} /></React.Suspense>
+        <ChunkErrorBoundary compact onDismiss={() => setIsShareModalOpen(false)}><React.Suspense fallback={null}><ShareModal isOpen={isShareModalOpen} onClose={() => setIsShareModalOpen(false)} circuitName={circuitName} /></React.Suspense></ChunkErrorBoundary>
       )}
       {isPublishModalOpen && (
-        <React.Suspense fallback={null}><PublishModal isOpen={isPublishModalOpen} onClose={() => setIsPublishModalOpen(false)} /></React.Suspense>
+        <ChunkErrorBoundary compact onDismiss={() => setIsPublishModalOpen(false)}><React.Suspense fallback={null}><PublishModal isOpen={isPublishModalOpen} onClose={() => setIsPublishModalOpen(false)} /></React.Suspense></ChunkErrorBoundary>
       )}
       {isSavesOpen && (
-        <React.Suspense fallback={null}><SavedCircuitsModal isOpen={isSavesOpen} onClose={() => setIsSavesOpen(false)} circuitName={circuitName} onNameChange={setCircuitName} /></React.Suspense>
+        <ChunkErrorBoundary compact onDismiss={() => setIsSavesOpen(false)}><React.Suspense fallback={null}><SavedCircuitsModal isOpen={isSavesOpen} onClose={() => setIsSavesOpen(false)} circuitName={circuitName} onNameChange={setCircuitName} /></React.Suspense></ChunkErrorBoundary>
       )}
       {/* Viral Embed Badge — shows only in embedded iframe mode */}
       {isEmbed && (

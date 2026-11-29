@@ -1,7 +1,9 @@
-import React, { Suspense, lazy, type ComponentType } from 'react';
+import React, { Suspense, type ComponentType } from 'react';
 import { Route } from 'react-router-dom';
 import Layout from '../pages/Layout';
 import LandingPage from '../pages/LandingPage';
+import { ChunkErrorBoundary } from '../components/ChunkErrorBoundary';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const LOADING = <div style={{ padding: '2rem' }}>Loading...</div>;
 const LOADING_DARK = <div style={{ padding: '2rem', color: '#10b981' }}>Loading...</div>;
@@ -25,7 +27,7 @@ function makeElement(
     const Comp = eager;
     return <Comp />;
   }
-  const LazyComp = lazy(async () => {
+  const LazyComp = lazyWithRetry(async () => {
     const mod = await loader();
     const Comp = mod[exportName] ?? mod.default;
     if (!Comp) {
@@ -33,7 +35,7 @@ function makeElement(
     }
     return { default: Comp };
   });
-  return <Suspense fallback={fallback}><LazyComp /></Suspense>;
+  return <ChunkErrorBoundary><Suspense fallback={fallback}><LazyComp /></Suspense></ChunkErrorBoundary>;
 }
 
 /**

@@ -97,9 +97,7 @@ export default function FeaturesPage() {
           </div>
 
           {/* AI Tutor card */}
-          <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(99,102,241,0.25)', cursor: 'default', transition: 'transform 0.2s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}>
+          <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(99,102,241,0.25)' }}>
             <div style={{ width: 48, height: 48, background: 'rgba(165,180,252,0.2)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
               <Sparkles size={24} color="#a5b4fc" />
             </div>
@@ -111,9 +109,7 @@ export default function FeaturesPage() {
           </div>
 
           {/* KiCad Export card */}
-          <div style={{ background: 'linear-gradient(135deg, #2e1065, #4c1d95)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(124,58,237,0.25)', cursor: 'default', transition: 'transform 0.2s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}>
+          <div style={{ background: 'linear-gradient(135deg, #2e1065, #4c1d95)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(124,58,237,0.25)' }}>
             <div style={{ width: 48, height: 48, background: 'rgba(196,181,253,0.2)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
               <Cpu size={24} color="#c4b5fd" />
             </div>
@@ -125,9 +121,7 @@ export default function FeaturesPage() {
           </div>
 
           {/* Animated Current Flow */}
-          <div style={{ background: 'linear-gradient(135deg, #083344, #0e7490)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(8,51,68,0.3)', cursor: 'default', transition: 'transform 0.2s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}>
+          <div style={{ background: 'linear-gradient(135deg, #083344, #0e7490)', color: '#fff', padding: '32px', borderRadius: 24, boxShadow: '0 10px 30px rgba(8,51,68,0.3)' }}>
             <div style={{ width: 48, height: 48, background: 'rgba(103,232,249,0.2)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
               <Waves size={24} color="#67e8f9" />
             </div>
@@ -139,9 +133,7 @@ export default function FeaturesPage() {
           </div>
 
           {/* Component Library */}
-          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }}>
+          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#fbbf24', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Layers size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>85+ Component Library</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>
@@ -149,58 +141,66 @@ export default function FeaturesPage() {
             </p>
             <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {['Basic', 'Analog', 'Digital', 'Power', 'Sensors', 'ICs'].map(cat => (
-                <span key={cat} style={{ background: 'rgba(255,255,255,0.06)', color: '#e2e8f0', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700 }}>{cat}</span>
+                <span key={cat} style={{ background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)', color: isDark ? '#e2e8f0' : '#334155', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700 }}>{cat}</span>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => navigate('/components')}
+              style={{ marginTop: 14, padding: 0, border: 'none', background: 'none', color: C.primary, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+            >
+              Browse 250+ SPICE Components →
+            </button>
           </div>
 
           {/* Community Gallery */}
-          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }}>
+          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(219, 39, 119, 0.15)', color: '#f472b6', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Users size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>Community Circuit Gallery</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>
               Build something cool? Publish it to the community gallery with one click. Browse circuits shared by other engineers and students, open any of them in the simulator instantly — no download, no account needed.
             </p>
+            <button
+              type="button"
+              onClick={() => navigate('/circuits')}
+              style={{ marginTop: 14, padding: 0, border: 'none', background: 'none', color: C.primary, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+            >
+              Explore Shared Circuits →
+            </button>
           </div>
 
           {/* Smart Wire Routing — wide card */}
-          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, gridColumn: 'auto / span 2', display: 'flex', gap: 28, alignItems: 'center', transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }}>
-            <div style={{ flex: 1 }}>
+          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, gridColumn: 'auto / span 2', display: 'flex', gap: 28, alignItems: 'center', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: 240 }}>
               <div style={{ width: 48, height: 48, backgroundColor: C.primaryLight, color: C.primary, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><MousePointer2 size={24} /></div>
               <h3 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: 12 }}>Smart Wire Routing</h3>
               <p style={{ color: C.textSecondary, lineHeight: 1.7, fontSize: '1.05rem' }}>Wires snap to grid, auto-route cleanly around components, and visually encode voltage via color heatmaps. The animated current flow overlay makes SPICE data tangible for visual learners.</p>
             </div>
-            <div style={{ flex: 1, background: 'linear-gradient(135deg, #071e12, #0d321d)', borderRadius: 16, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(74,222,128,0.25)' }}>
-              <span style={{ fontSize: 36 }}>⚡</span>
-              <span style={{ color: '#4ade80', fontWeight: 700, fontSize: 13 }}>Live Voltage + Current Animation</span>
-              <span style={{ color: '#6b7280', fontSize: 11 }}>After simulation, toggle "Flow" mode</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/simulator')}
+              style={{ flex: 1, minWidth: 220, background: 'linear-gradient(135deg, #071e12, #0d321d)', borderRadius: 16, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(74,222,128,0.3)', cursor: 'pointer', padding: 16 }}
+            >
+              <span style={{ fontSize: 36 }} aria-hidden="true">⚡</span>
+              <span style={{ color: '#4ade80', fontWeight: 700, fontSize: 13 }}>Try Live Voltage + Current Animation →</span>
+              <span style={{ color: '#94a3b8', fontSize: 11 }}>Opens Simulator (run &amp; toggle Flow mode)</span>
+            </button>
           </div>
 
           {/* Share + SPICE */}
-          <div style={{ backgroundColor: C.bgCard, color: '#fff', padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, transition: 'transform 0.2s', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.2)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}>
+          <div style={{ backgroundColor: '#0f172a', color: '#fff', padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 10px 15px -3px rgba(0,0,0,0.2)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(255,255,255,0.08)', color: '#fff', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Share2 size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: 10 }}>Share Anywhere</h3>
             <p style={{ color: '#9ca3af', lineHeight: 1.7 }}>Generate a compressed shareable link and share your exact circuit to WhatsApp, Twitter, or LinkedIn — anyone who opens it sees your circuit loaded instantly, no account needed.</p>
           </div>
 
-          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, transition: 'transform 0.2s', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }}>
+          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(2, 132, 199, 0.15)', color: '#38bdf8', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><FileCode size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>Full SPICE Netlist Control</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>Import/export <code style={{ background: 'rgba(255,255,255,0.08)', color: '#4ade80', padding: '1px 5px', borderRadius: 4, fontSize: '0.85em' }}>.cir</code> netlists, load custom SPICE <code style={{ background: 'rgba(255,255,255,0.08)', color: '#4ade80', padding: '1px 5px', borderRadius: 4, fontSize: '0.85em' }}>.lib</code> model files for any manufacturer component, and view the raw SPICE netlist update live as you draw.</p>
           </div>
 
-          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, transition: 'transform 0.2s', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', cursor: 'default' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.05)'; }}>
+          <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(147, 51, 234, 0.15)', color: '#c084fc', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><LineChart size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>Live Oscilloscope Grapher</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>Oscilloscope-style waveform viewer with measurement cursors. Plot multiple channels, zoom in on glitches, export as PNG or CSV — all in the browser with zero plugins.</p>

@@ -1565,35 +1565,57 @@ export default function SchematicEditor() {
         )}
 
         {/* Floating Flow Button */}
-        <div style={{ position: 'absolute', bottom: 16, right: 16, zIndex: 100 }}>
-          <button
-            onClick={() => setIsFlowMode(f => !f)}
-            disabled={!simulationBuffer || simulationBuffer.length === 0}
-            title={isFlowMode ? 'Stop current flow animation' : 'Show animated current flow (Falstad-style)'}
-            style={{
-              background: isFlowMode ? '#dcfce7' : '#ffffff',
-              color: isFlowMode ? '#16a34a' : '#6b7280',
-              border: `1px solid ${isFlowMode ? '#16a34a' : '#d1d5db'}`,
-              borderRadius: 6,
-              padding: '6px 10px',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: simulationBuffer && simulationBuffer.length > 0 ? 'pointer' : 'not-allowed',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="5" cy="12" r="2.5"/>
-              <circle cx="12" cy="12" r="2.5" opacity="0.6"/>
-              <circle cx="19" cy="12" r="2.5" opacity="0.3"/>
-              <path d="M7.5 12 H9.5 M14.5 12 H16.5" stroke="currentColor" strokeWidth="1.5"/>
-            </svg>
-            ⚡ Flow
-          </button>
-        </div>
+        {(() => {
+          const hasSimData = Boolean(simulationBuffer && simulationBuffer.length > 0);
+          return (
+            <div className="floating-flow-btn">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!hasSimData) {
+                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                      detail: { message: 'Run the simulation first to animate current flow.', type: 'warning' },
+                    }));
+                    return;
+                  }
+                  setIsFlowMode(f => !f);
+                }}
+                aria-pressed={isFlowMode}
+                aria-disabled={!hasSimData}
+                title={
+                  !hasSimData
+                    ? 'Run simulation first to show animated current flow'
+                    : isFlowMode
+                      ? 'Stop current flow animation'
+                      : 'Show animated current flow (Falstad-style)'
+                }
+                style={{
+                  background: isFlowMode ? '#dcfce7' : '#ffffff',
+                  color: isFlowMode ? '#16a34a' : hasSimData ? '#334155' : '#64748b',
+                  border: `1px solid ${isFlowMode ? '#16a34a' : '#d1d5db'}`,
+                  borderRadius: 8,
+                  padding: '6px 11px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  opacity: hasSimData ? 1 : 0.78,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2.5"/>
+                  <circle cx="12" cy="12" r="2.5" opacity="0.6"/>
+                  <circle cx="19" cy="12" r="2.5" opacity="0.3"/>
+                  <path d="M7.5 12 H9.5 M14.5 12 H16.5" stroke="currentColor" strokeWidth="1.5"/>
+                </svg>
+                <span>⚡ Flow</span>
+              </button>
+            </div>
+          );
+        })()}
 
         {isFlowMode && (
           <CurrentFlowOverlay

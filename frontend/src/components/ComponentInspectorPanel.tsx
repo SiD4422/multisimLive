@@ -244,11 +244,28 @@ export const ComponentInspectorPanel: React.FC = () => {
       {activeTab === 'properties' && (
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
           {!activeComponent ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '200px', gap: 12, color: '#9ca3af', textAlign: 'center' }}>
-              <Settings size={48} style={{ color: '#d1d5db' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '220px', gap: 12, color: '#9ca3af', textAlign: 'center', padding: '16px 8px' }}>
+              <Settings size={44} style={{ color: '#d1d5db' }} aria-hidden="true" />
               <p style={{ fontSize: '13px', fontWeight: 500, color: '#6b7280', margin: 0 }}>
                 Select a component on the canvas to view its detailed properties.
               </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('simulation')}
+                style={{
+                  marginTop: 4,
+                  padding: '7px 12px',
+                  borderRadius: 7,
+                  border: '1px solid #d1d5db',
+                  background: '#ffffff',
+                  color: '#16a34a',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Open Simulation Settings →
+              </button>
             </div>
           ) : (
             <ComponentPropertiesEditor

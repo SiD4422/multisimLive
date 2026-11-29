@@ -3,6 +3,30 @@
   publish = "dist"
 
 [[redirects]]
+  from = "https://multisimlivee.netlify.app/*"
+  to = "https://www.nodesimapp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://multisimlivee.netlify.app/*"
+  to = "https://www.nodesimapp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nodesimapp.com/*"
+  to = "https://www.nodesimapp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://nodesimapp.com/*"
+  to = "https://www.nodesimapp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

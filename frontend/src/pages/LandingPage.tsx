@@ -1,4 +1,5 @@
 ﻿import './LandingPage.css';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useTheme } from '../contexts/useTheme';
@@ -59,6 +60,7 @@ const COMPARISON_ROWS = [
 
 export default function LandingPage() {
   const { theme, toggleTheme } = useTheme();
+  const [learnOpen, setLearnOpen] = useState(false);
 
   return (
     <>
@@ -86,7 +88,13 @@ export default function LandingPage() {
       <header className="msl-site-header">
         <div className="msl-container msl-nav-row">
           <Link className="msl-brand" to="/" aria-label="NodeSim home" style={{ textDecoration: 'none' }}>
-            <img src={theme === 'light' ? '/logo_main_transparent.png' : '/logo_sim.png'} alt="NodeSim Logo" style={{ height: '40px', objectFit: 'contain' }} />
+            <img
+              src={theme === 'light' ? '/logo_main_transparent.png' : '/logo_sim.png'}
+              alt="NodeSim Logo"
+              width={theme === 'light' ? 162 : 120}
+              height={40}
+              style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
+            />
           </Link>
 
           <nav className="msl-nav-links" aria-label="Primary" style={{ justifyContent: 'center' }}>
@@ -97,9 +105,27 @@ export default function LandingPage() {
             <Link to="/circuits">Circuits</Link>
             <Link to="/resources">Resources</Link>
             {/* Learn dropdown */}
-            <div style={{ position: 'relative', display: 'inline-block', paddingBottom: '12px' }} onMouseEnter={e => { const m = e.currentTarget.querySelector('.lp-learn-menu') as HTMLElement; if (m) m.style.display = 'block'; }} onMouseLeave={e => { const m = e.currentTarget.querySelector('.lp-learn-menu') as HTMLElement; if (m) m.style.display = 'none'; }}>
-              <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>Learn <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg></span>
-              <div className="lp-learn-menu" style={{ display: 'none', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', background: '#0d2818', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '8px 0', minWidth: '220px', zIndex: 1000, boxShadow: '0 8px 32px rgba(0,0,0,0.45)', marginTop: '0' }}>
+            <div
+              style={{ position: 'relative', display: 'inline-block', paddingBottom: '12px' }}
+              onMouseEnter={() => setLearnOpen(true)}
+              onMouseLeave={() => setLearnOpen(false)}
+              onBlur={e => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setLearnOpen(false);
+                }
+              }}
+            >
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={learnOpen}
+                onClick={() => setLearnOpen(o => !o)}
+                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: '8px 2px', color: 'inherit', fontWeight: 500, fontSize: '14.5px' }}
+              >
+                <span>Learn</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+              <div className="lp-learn-menu" style={{ display: learnOpen ? 'block' : 'none', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', background: '#0d2818', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '8px 0', minWidth: '220px', zIndex: 1000, boxShadow: '0 8px 32px rgba(0,0,0,0.45)', marginTop: '0' }}>
                 <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Community</div>
                 <a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">YouTube Channel</a>
                 <div style={{ margin: '6px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }} />
@@ -489,13 +515,13 @@ export default function LandingPage() {
                     background: 'var(--surface)',
                     border: '1px solid var(--line)',
                     borderRadius: 12,
-                    padding: '16px 20px',
+                    overflow: 'hidden',
                   }}
                 >
-                  <summary style={{ fontWeight: 700, fontSize: 15.5, color: 'var(--ink)', cursor: 'pointer', listStylePosition: 'inside' }}>
+                  <summary style={{ fontWeight: 700, fontSize: 15.5, color: 'var(--ink)', cursor: 'pointer', listStylePosition: 'inside', padding: '16px 20px', display: 'block', userSelect: 'none' }}>
                     {faq.question}
                   </summary>
-                  <p style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink-soft)' }}>
+                  <p style={{ margin: 0, padding: '0 20px 16px', fontSize: 14.5, lineHeight: 1.65, color: 'var(--ink-soft)' }}>
                     {faq.answer}
                   </p>
                 </details>

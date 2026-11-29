@@ -1,0 +1,119 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  CHUNK_RELOAD_COOLDOWN_MS,
+  CHUNK_RELOAD_STORAGE_KEY,
+  isChunkLoadError,
+  triggerChunkReload,
+} from '../lazyWithRetry';
+
+const FRONTEND_ROOT = resolve(__dirname, '../../..');
+const REPO_ROOT = resolve(FRONTEND_ROOT, '..');
+
+describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  describe('Netlify legacy multisimlivee.netlify.app 301 canonicalization', () => {
+    it('forces 301 redirect from multisimlivee.netlify.app in root netlify.toml before SPA fallback', () => {
+      const toml = readFileSync(resolve(REPO_ROOT, 'netlify.toml'), 'utf8');
+      const idxLegacy = toml.indexOf('https://multisimlivee.netlify.app/*');
+      const idxHttpLegacy = toml.indexOf('http://multisimlivee.netlify.app/*');
+      const idxFallback = toml.indexOf('from = "/*"');
+
+      expect(idxLegacy).toBeGreaterThan(-1);
+      expect(idxHttpLegacy).toBeGreaterThan(-1);
+      expect(idxFallback).toBeGreaterThan(idxLegacy);
+      expect(toml).toContain('to = "https://www.nodesimapp.com/:splat"');
+      expect(toml).toContain('force = true');
+    });
+
+    it('forces 301 redirect in frontend/netlify.toml and frontend/public/_redirects before /* fallback', () => {
+      const feToml = readFileSync(resolve(FRONTEND_ROOT, 'netlify.toml'), 'utf8');
+      const redirects = readFileSync(resolve(FRONTEND_ROOT, 'public/_redirects'), 'utf8');
+
+      expect(feToml).toContain('https://multisimlivee.netlify.app/*');
+      expect(feToml).toContain('force = true');
+      expect(feToml.indexOf('multisimlivee.netlify.app')).toBeLessThan(feToml.indexOf('from = "/*"'));
+
+      expect(redirects).toContain('https://multisimlivee.netlify.app/* https://www.nodesimapp.com/:splat 301!');
+      expect(redirects).toContain('http://multisimlivee.netlify.app/* https://www.nodesimapp.com/:splat 301!');
+      expect(redirects.indexOf('multisimlivee.netlify.app')).toBeLessThan(redirects.indexOf('/*    /index.html'));
+    });
+  });
+
+  describe('Dynamic chunk error detection & bounded reload recovery', () => {
+    it('recognizes Chrome, Safari, and Firefox stale chunk import errors without misclassifying app bugs', () => {
+      expect(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://www.nodesimapp.com/assets/AiExplainerPanel-CAmHqtWr.js'))).toBe(true);
+      expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);
+      expect(isChunkLoadError(new Error('error loading dynamically imported module'))).toBe(true);
+      expect(isChunkLoadError(new Error('ChunkLoadError: Loading chunk 12 failed.'))).toBe(true);
+      expect(isChunkLoadError(new TypeError('Cannot read properties of undefined'))).toBe(false);
+    });
+
+    it('reloads once on chunk skew and prevents reload loops within the cooldown window', () => {
+      const store = new Map<string, string>();
+      const reloadSpy = vi.fn();
+
+      vi.stubGlobal('window', {
+        sessionStorage: {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => {
+            store.set(k, v);
+          },
+        },
+        location: { reload: reloadSpy },
+      });
+
+      const t0 = 1_700_000_000_000;
+      expect(triggerChunkReload(t0)).toBe(true);
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+      expect(store.get(CHUNK_RELOAD_STORAGE_KEY)).toBe(String(t0));
+
+      // Within cooldown -> must not reload again
+      expect(triggerChunkReload(t0 + CHUNK_RELOAD_COOLDOWN_MS - 500)).toBe(false);
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+
+      // After cooldown expires -> recovers safely on next deploy
+      expect(triggerChunkReload(t0 + CHUNK_RELOAD_COOLDOWN_MS + 500)).toBe(true);
+      expect(reloadSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('Auto-translate removeChild safety & dead-click / CWV invariants', () => {
+    it('removes conditional fragments from WelcomeTour and uses keyed step/button wrappers', () => {
+      const tourSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/WelcomeTour.tsx'), 'utf8');
+      expect(tourSrc).not.toContain('<>');
+      expect(tourSrc).toContain('key="tour-step-1"');
+      expect(tourSrc).toContain('key="tour-step-2"');
+      expect(tourSrc).toContain('key="tour-step-3"');
+      expect(tourSrc).toContain('key="tour-next"');
+      expect(tourSrc).toContain('key="tour-done"');
+    });
+
+    it('keeps index.css free of render-blocking remote Google Fonts @import and preserves Simulator button semantics', () => {
+      const cssSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/index.css'), 'utf8');
+      expect(cssSrc).not.toMatch(/@import\s+url\(/);
+
+      const lpCssSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/LandingPage.css'), 'utf8');
+      expect(lpCssSrc).toContain("'Space Grotesk Fallback'");
+      expect(lpCssSrc).not.toContain('animation:sim-settle');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      expect(simSrc).toContain("import { SimulationControls } from '../components/SimulationControls'");
+      expect(simSrc).not.toContain('const SimulationControls = React.lazy');
+      expect(simSrc).toContain('<button type="button" role="tab"');
+      expect(simSrc).toContain('className="floating-toolbar-zoom"');
+
+      const paletteSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/ComponentPalette.tsx'), 'utf8');
+      expect(paletteSrc).toContain("pointerEvents: 'none'");
+
+      const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/LandingInteractiveDemo.tsx'), 'utf8');
+      expect(demoSrc).toContain('<select');
+      expect(demoSrc).toContain('aria-label="Select live circuit preset"');
+    });
+  });
+});
