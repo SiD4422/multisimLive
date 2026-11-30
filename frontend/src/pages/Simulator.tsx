@@ -9,6 +9,7 @@ import { useSchematicStore } from '../store/useSchematicStore';
 import { generateNetlist, getComponentPins } from '../utils/netlister';
 import { useCircuitBoot } from '../hooks/useCircuitBoot';
 import { RestoreBanner } from '../components/RestoreBanner';
+import { DemoBanner } from '../components/DemoBanner';
 import { ComponentPalette } from '../components/ComponentPalette';
 import { SimulatorHeader } from '../components/SimulatorHeader';
 import { AccountMenu } from '../components/AccountMenu';
@@ -84,8 +85,13 @@ function Simulator() {
   const [isEmbedModalOpen, setIsEmbedModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const isEmbed = new URLSearchParams(window.location.search).get('embed') === 'true';
+  const bootSource = useCircuitBoot();
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth > 768);
-  const [activeView, setActiveView] = useState<'schematic' | 'grapher' | 'split'>('schematic');
+  const [activeView, setActiveView] = useState<'schematic' | 'grapher' | 'split'>(() =>
+    typeof window !== 'undefined' && !isEmbed && bootSource === 'demo' && window.innerWidth >= 1024
+      ? 'split'
+      : 'schematic',
+  );
   const [toast, setToast] = useState<{message: string, type: 'success' | 'warning'} | null>(null);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
@@ -213,7 +219,6 @@ function Simulator() {
     };
   }, [handleRunSimulation, showToast]);
 
-  const bootSource = useCircuitBoot();
   // Load circuit from share URL hash: /simulator#circuit=<lz-encoded>
   useEffect(() => {
     const hash = window.location.hash;
@@ -582,6 +587,7 @@ function Simulator() {
       />
       <div className="app-container">
         <RestoreBanner show={bootSource === 'restored'} />
+        <DemoBanner show={bootSource === 'demo' && !isEmbed} onCleared={() => setActiveView('schematic')} />
         {!isEmbed && cloudSync.uid && cloudSync.pendingLocalImport.length > 0 && !isSavesOpen && (
           <div
             role="status"

@@ -1,18 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Play, MousePointer2, Settings, ArrowRight } from 'lucide-react';
-
-function shouldShowTourOnMount(): boolean {
-  if (typeof window === 'undefined') return false;
-  const seen = localStorage.getItem('nodesim_tour_seen');
-  const params = new URLSearchParams(window.location.search);
-  const isEmbed = params.get('embed') === 'true';
-  const noTour = params.get('notour') === '1';
-  return !seen && !isEmbed && !noTour;
-}
+import { OPEN_WELCOME_TOUR_EVENT, shouldShowTourOnMount } from '../utils/welcomeTour';
 
 export function WelcomeTour() {
-  const [isOpen, setIsOpen] = useState<boolean>(shouldShowTourOnMount);
+  const [isOpen, setIsOpen] = useState<boolean>(() => shouldShowTourOnMount());
   const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    const handleOpen = () => {
+      setStep(1);
+      setIsOpen(true);
+    };
+    window.addEventListener(OPEN_WELCOME_TOUR_EVENT, handleOpen);
+    return () => window.removeEventListener(OPEN_WELCOME_TOUR_EVENT, handleOpen);
+  }, []);
 
   const closeTour = () => {
     localStorage.setItem('nodesim_tour_seen', 'true');

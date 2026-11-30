@@ -86,6 +86,9 @@ export default defineConfig(({ isSsrBuild }) => ({
                 if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler)\//.test(normalized)) {
                   return 'react-vendor';
                 }
+                if (/\/node_modules\/(?:konva|react-konva|react-konva-utils)\//.test(normalized)) {
+                  return 'konva-vendor';
+                }
                 if (normalized.includes('/node_modules/lucide-react/')) {
                   return 'lucide';
                 }

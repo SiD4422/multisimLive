@@ -11,11 +11,11 @@ interface BootPlan {
   shortId: string | null;
 }
 
-const demoCircuit = {
+export const demoCircuit = {
   components: [
-    { id: 'V1', type: 'ACSource', position: { x: 260, y: 220 }, value: '1V 1kHz', rotation: 90 },
+    { id: 'V1', type: 'ACSource', position: { x: 260, y: 220 }, value: '5Vpk 1kHz', rotation: 90 },
     { id: 'R1', type: 'Resistor', position: { x: 340, y: 220 }, value: '1k', rotation: 0 },
-    { id: 'C1', type: 'Capacitor', position: { x: 500, y: 220 }, value: '1u', rotation: 90 },
+    { id: 'C1', type: 'Capacitor', position: { x: 500, y: 220 }, value: '220n', rotation: 90 },
     { id: 'G1', type: 'Ground', position: { x: 260, y: 350 }, value: '', rotation: 0 },
     { id: 'G2', type: 'Ground', position: { x: 500, y: 350 }, value: '', rotation: 0 }
   ],
@@ -26,12 +26,13 @@ const demoCircuit = {
     { id: 'w4', points: [{ x: 500, y: 310 }, { x: 500, y: 350 }] }
   ],
   probes: [
-    { id: 'PRB1', position: { x: 500, y: 220 }, type: 'Voltage', label: 'V(out)' }
+    { id: 'Vin', position: { x: 300, y: 220 }, type: 'Voltage', label: 'V(in)' },
+    { id: 'Vout', position: { x: 500, y: 220 }, type: 'Voltage', label: 'V(out)' }
   ],
   stagePos: { x: 0, y: 0 },
   scale: 1,
-  analysisMode: 'ac',
-  acSettings: { fStart: '10', fStop: '100k', points: '100' }
+  analysisMode: 'transient' as const,
+  transientSettings: { endTime: '3m', step: '20u' }
 };
 
 function resolveBootPlan(): BootPlan {
@@ -125,10 +126,19 @@ export function useCircuitBoot() {
     }
 
     if (plan.source === 'demo') {
+      let cancelled = false;
       const timer = setTimeout(() => {
-        useSchematicStore.getState().importState(JSON.stringify(demoCircuit));
+        if (cancelled) return;
+        const store = useSchematicStore.getState();
+        store.importState(JSON.stringify(demoCircuit));
+        if (typeof globalThis.Worker !== 'undefined') {
+          void store.runSimulation(true);
+        }
       }, 80);
-      return () => clearTimeout(timer);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
     }
   }, [plan]);
 
