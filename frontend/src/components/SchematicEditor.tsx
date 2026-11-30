@@ -1414,6 +1414,7 @@ export default function SchematicEditor() {
                   const nearProbe = currentProbes.some(
                     (pr) => Math.abs(pr.position.x - midPt.x) < 42 && Math.abs(pr.position.y - midPt.y) < 36,
                   );
+                  if (nearProbe) return null;
                   const vStr = Math.abs(voltage) >= 1000 ? `${(voltage/1000).toPrecision(3)}kV` 
                     : Math.abs(voltage) < 0.1 ? `${(voltage*1000).toPrecision(3)}mV`
                     : `${voltage.toPrecision(3)}V`;
@@ -1422,7 +1423,7 @@ export default function SchematicEditor() {
                   const boxW = vStr.length * 6 + 10;
                   
                   return (
-                    <Group key={`vlbl-${wire.id}`} x={midPt.x} y={nearProbe ? midPt.y + 14 : midPt.y - 12} listening={false}>
+                    <Group key={`vlbl-${wire.id}`} x={midPt.x} y={midPt.y - 12} listening={false}>
                       <Rect
                         x={-boxW/2} y={-8}
                         width={boxW} height={16}

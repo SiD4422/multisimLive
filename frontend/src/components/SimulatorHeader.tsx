@@ -202,9 +202,13 @@ export function SimulatorHeader({
     const rect = moreBtnRef.current?.getBoundingClientRect();
     if (!rect) return;
     const menuWidth = 248;
+    const viewportW = Math.min(
+      window.innerWidth,
+      document.documentElement.clientWidth || window.innerWidth,
+    );
     setMoreAnchor({
       top: rect.bottom + 6,
-      left: Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth)),
+      left: Math.max(8, Math.min(viewportW - menuWidth - 8, rect.right - menuWidth)),
     });
   };
 
@@ -385,6 +389,7 @@ export function SimulatorHeader({
             top: moreAnchor.top,
             left: moreAnchor.left,
             width: 248,
+            maxWidth: 'calc(100vw - 16px)',
             maxHeight: '72vh',
             overflowY: 'auto',
             background: '#0f172a',

@@ -149,14 +149,18 @@ TEXT 96 40 Left 2 !.tran 3m
     expect(vpp).toBeLessThan(9.5);
   });
 
-  it('wires responsive header overflow menu and splits components catalog cleanly', () => {
+  it('wires responsive header overflow menu, clamps portal width, and deduplicates wire badges under probes', () => {
     const headerSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulatorHeader.tsx'), 'utf8');
     const cssSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/index.css'), 'utf8');
+    const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
     expect(headerSrc).toContain('sim-header-wide-only');
     expect(headerSrc).toContain('sim-header-more-wrap');
+    expect(headerSrc).toContain('document.documentElement.clientWidth');
+    expect(headerSrc).toContain('calc(100vw - 16px)');
     expect(headerSrc).toContain('.asc');
     expect(cssSrc).toContain('.sim-header-more-wrap');
     expect(cssSrc).toContain('.sim-header-wide-only');
+    expect(editorSrc).toContain('if (nearProbe) return null;');
 
     expect(standardICLibrary.length).toBeGreaterThanOrEqual(280);
     expect(Object.keys(PINOUT_STUB_NOTES).length).toBeGreaterThanOrEqual(80);
