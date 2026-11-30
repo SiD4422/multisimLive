@@ -22,6 +22,7 @@ describe('Sprint 2 quality, worker MIME, mobile layout, and inline quick-edit gu
 
     expect(headerSrc).toContain('className="sim-header-title-wrap"');
     expect(headerSrc).toContain('className="sim-header-actions"');
+    expect(headerSrc).toContain("overflowX: 'auto'");
     expect(cssSrc).toContain('.header-top .sim-header-title-wrap');
     expect(cssSrc).toContain('.header-top .sim-header-actions');
     expect(cssSrc).toContain('.header-bottom .sim-toolbar-right');
