@@ -29,8 +29,8 @@ export const demoCircuit = {
     { id: 'Vin', position: { x: 300, y: 220 }, type: 'Voltage', label: 'V(in)' },
     { id: 'Vout', position: { x: 500, y: 220 }, type: 'Voltage', label: 'V(out)' }
   ],
-  stagePos: { x: 0, y: 0 },
-  scale: 1,
+  stagePos: { x: -80, y: 15 },
+  scale: 0.8,
   analysisMode: 'transient' as const,
   transientSettings: { endTime: '3m', step: '20u' }
 };

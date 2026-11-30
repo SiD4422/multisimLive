@@ -140,19 +140,22 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
       </button>
 
       {/* Time counter - always visible when simulation data exists, but ONLY for transient analysis */}
-      {hasData && analysisMode === 'transient' && (
-        <div className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] whitespace-nowrap ml-2 shadow-inner">
-          <span className="text-[rgba(255,255,255,0.5)] mr-1.5 font-semibold">t =</span>
-          <span className="font-medium">
-            {playbackTime >= 1e-3
-              ? `${(playbackTime * 1000).toFixed(3)} ms`
-              : `${(playbackTime * 1e6).toFixed(1)} µs`}
-          </span>
-          <span className="text-[rgba(255,255,255,0.4)] ml-1.5 font-medium">
-            / {maxTime >= 1e-3 ? `${(maxTime * 1000).toFixed(0)} ms` : `${(maxTime * 1e6).toFixed(0)} µs`}
-          </span>
-        </div>
-      )}
+      {hasData && analysisMode === 'transient' && (() => {
+        const displayTime = Number.isFinite(playbackTime) ? playbackTime : maxTime;
+        return (
+          <div className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] whitespace-nowrap ml-2 shadow-inner">
+            <span className="text-[rgba(255,255,255,0.5)] mr-1.5 font-semibold">t =</span>
+            <span className="font-medium">
+              {displayTime >= 1e-3
+                ? `${(displayTime * 1000).toFixed(3)} ms`
+                : `${(displayTime * 1e6).toFixed(1)} µs`}
+            </span>
+            <span className="text-[rgba(255,255,255,0.4)] ml-1.5 font-medium">
+              / {maxTime >= 1e-3 ? `${(maxTime * 1000).toFixed(0)} ms` : `${(maxTime * 1e6).toFixed(0)} µs`}
+            </span>
+          </div>
+        );
+      })()}
     </div>
   );
 }

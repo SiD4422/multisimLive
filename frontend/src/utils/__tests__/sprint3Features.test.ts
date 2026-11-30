@@ -6,7 +6,7 @@ import { runSpiceSimulationNode } from '../../../scripts/nodeSpiceRunner.mjs';
 import { standardICLibrary, PINOUT_STUB_NOTES } from '../../data/components';
 import { importLtspiceAsc, looksLikeLtspiceAsc } from '../ltspiceAscImporter';
 import { generateNetlist, getSpiceNodeForPoint } from '../netlister';
-import { formatProbeBadge, summarizeSignalSeries } from '../probeMetrics';
+import { formatProbeBadge, formatVoltageReadout, summarizeSignalSeries } from '../probeMetrics';
 import type { SimulationData } from '../spiceTypes';
 import { buildWireNodeMap, buildWireVoltageResult } from '../wireVoltageMap';
 
@@ -87,6 +87,13 @@ describe('Sprint 3 features: spinit VFS, live probe/wire readouts, LTspice .asc 
     expect(Math.abs(heat.wireVoltageMap.get('w_in') ?? 0)).toBeGreaterThan(4.5);
     expect(heat.wireVoltageMap.get('w_gnd')).toBe(0);
     expect(heat.wireColorMap.get('w_gnd')).toBe('#16a34a');
+
+    // Silent auto-sim sets playbackTime = Infinity; wire heatmaps and probe readouts must treat Infinity as idle summary
+    const heatInfinity = buildWireVoltageResult(wireMap, sineRows, Infinity);
+    expect(Math.abs(heatInfinity.wireVoltageMap.get('w_in') ?? 0)).toBeGreaterThan(4.5);
+    expect(formatVoltageReadout(-1e-12)).toBe('0.00V');
+    const simControlsSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulationControls.tsx'), 'utf8');
+    expect(simControlsSrc).toContain('Number.isFinite(playbackTime)');
 
     const curProbeSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/symbols/CurrentProbe.tsx'), 'utf8');
     expect(curProbeSrc).not.toContain('console.log');

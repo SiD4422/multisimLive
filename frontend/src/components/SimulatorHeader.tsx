@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   BookOpen, FolderOpen, Save, Share, Code,
@@ -90,7 +91,7 @@ export function SimulatorHeader({
     state => state.components.length > 0 || state.wires.length > 0 || state.probes.length > 0,
   );
 
-  const [moreAnchor, setMoreAnchor] = useState<{ top: number; right: number } | null>(null);
+  const [moreAnchor, setMoreAnchor] = useState<{ top: number; left: number } | null>(null);
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -200,9 +201,10 @@ export function SimulatorHeader({
     }
     const rect = moreBtnRef.current?.getBoundingClientRect();
     if (!rect) return;
+    const menuWidth = 248;
     setMoreAnchor({
       top: rect.bottom + 6,
-      right: Math.max(8, window.innerWidth - rect.right),
+      left: Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth)),
     });
   };
 
@@ -373,7 +375,7 @@ export function SimulatorHeader({
         </button>
       </div>
 
-      {moreAnchor && (
+      {moreAnchor && typeof document !== 'undefined' && createPortal(
         <div
           ref={moreMenuRef}
           role="menu"
@@ -381,7 +383,7 @@ export function SimulatorHeader({
           style={{
             position: 'fixed',
             top: moreAnchor.top,
-            right: moreAnchor.right,
+            left: moreAnchor.left,
             width: 248,
             maxHeight: '72vh',
             overflowY: 'auto',
@@ -390,7 +392,7 @@ export function SimulatorHeader({
             borderRadius: 10,
             boxShadow: '0 16px 36px rgba(0, 0, 0, 0.45)',
             padding: '6px',
-            zIndex: 1100,
+            zIndex: 9999,
           }}
         >
           {([
@@ -427,7 +429,8 @@ export function SimulatorHeader({
               <span style={{ flex: 1 }}>{item.menuLabel || item.label}</span>
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );

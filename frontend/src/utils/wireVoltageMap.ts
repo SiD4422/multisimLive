@@ -69,8 +69,8 @@ export function buildWireVoltageResult(
 
   if (!row) return { wireColorMap, wireVoltageMap, maxV: 0 };
 
-  // Compute dynamic max |V| and fallback peak |V| per node when t=0 starts at zero
-  const useSummaryFallback = playbackTime <= 0;
+  // Compute dynamic max |V| and fallback peak |V| per node when not scrubbing (playbackTime <= 0 or Infinity)
+  const useSummaryFallback = !Number.isFinite(playbackTime) || playbackTime <= 0;
   let maxV = 0;
   const peakSignedByNode = new Map<string, number>();
 

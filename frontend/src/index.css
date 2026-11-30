@@ -1139,6 +1139,13 @@ body {
     flex: 0 0 auto !important;
     justify-content: flex-start !important;
     margin-left: auto;
+    gap: 2px !important;
+  }
+  .header-top .sim-header-actions button {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 0 4px !important;
   }
 
   /* Toolbar: clean single-row horizontal scrolling on mobile */

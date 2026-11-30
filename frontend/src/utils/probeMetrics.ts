@@ -75,7 +75,7 @@ export function summarizeSignalSeries(
 
 export function formatVoltageReadout(val: number, suffix = ''): string {
   const abs = Math.abs(val);
-  if (abs === 0) return `0.00V${suffix}`;
+  if (abs < 1e-6) return `0.00V${suffix}`;
   if (abs >= 1000) return `${(val / 1000).toFixed(2)}kV${suffix}`;
   if (abs >= 10) return `${val.toFixed(1)}V${suffix}`;
   if (abs >= 1) return `${val.toFixed(2)}V${suffix}`;
@@ -85,7 +85,7 @@ export function formatVoltageReadout(val: number, suffix = ''): string {
 
 export function formatCurrentReadout(val: number, suffix = ''): string {
   const abs = Math.abs(val);
-  if (abs === 0) return `0.00A${suffix}`;
+  if (abs < 1e-9) return `0.00A${suffix}`;
   if (abs >= 1) return `${val.toFixed(2)}A${suffix}`;
   if (abs >= 1e-3) return `${(val * 1000).toFixed(2)}mA${suffix}`;
   if (abs >= 1e-6) return `${(val * 1e6).toFixed(1)}uA${suffix}`;

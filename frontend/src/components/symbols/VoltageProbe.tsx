@@ -22,7 +22,7 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
   
   if (simulationBuffer && simulationBuffer.length > 0) {
     const isAc = simulationBuffer.__plotType === 'ac';
-    const isScrubbing = isPlaying || playbackTime > 0;
+    const isScrubbing = isPlaying || (Number.isFinite(playbackTime) && playbackTime > 0);
     const summary = summarizeSignalSeries(
       simulationBuffer,
       [`v(${spiceNode})`, `V(${spiceNode})`, `v(${spiceNode.toLowerCase()})`],
