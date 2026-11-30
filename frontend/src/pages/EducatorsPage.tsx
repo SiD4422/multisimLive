@@ -101,7 +101,7 @@ const WORKSHEETS: WorksheetItem[] = [
     pages: 'Complete A4 Lab Worksheet * 12 Sections',
   },
   {
-    id: 'opamp-configurations',
+    id: 'op-amp-configurations',
     name: 'Op-Amp Configurations',
     subtitle: 'Inverting, Non-inverting, Summing, Difference Amplifier',
     course: 'Second Year / Linear Integrated Circuits (LIC)',
@@ -119,7 +119,7 @@ const WORKSHEETS: WorksheetItem[] = [
     pages: 'Complete A4 Lab Worksheet * 12 Sections',
   },
   {
-    id: 'rectifier-filter',
+    id: 'rectifier-and-filter',
     name: 'Rectifier & Filter Design',
     subtitle: 'HWR, FWR, Bridge with and without Filter Capacitor',
     course: 'First Year / Basic Electrical & Electronics Lab',

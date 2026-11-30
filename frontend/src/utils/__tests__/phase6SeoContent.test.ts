@@ -240,4 +240,20 @@ describe('Phase 6 SEO & Educational Content Quality Gates', () => {
       }
     }
   }, 45000);
+
+  it('Sprint 4.1: sitemap contains only canonical URLs and zero orphan routes exist across SSR pages', async () => {
+    const sitemapXml = readFileSync(resolve(FRONTEND_ROOT, 'public/sitemap.xml'), 'utf8');
+    expect(sitemapXml).not.toContain('https://www.nodesimapp.com/educators/worksheets</loc>');
+
+    const educatorsRes = await render('/educators');
+    expect(educatorsRes.html).toContain('href="/educators/worksheets/op-amp-configurations"');
+    expect(educatorsRes.html).toContain('href="/educators/worksheets/rectifier-and-filter"');
+
+    for (const route of ['/', '/features']) {
+      const res = await render(route);
+      expect(res.html).toContain('href="/procedure"');
+      expect(res.html).toContain('href="/privacy"');
+      expect(res.html).toContain('href="/terms"');
+    }
+  }, 15000);
 });

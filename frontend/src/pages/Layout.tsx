@@ -290,6 +290,9 @@ export default function Layout() {
             <li><Link to="/components">Components</Link></li>
             <li><Link to="/compare">Comparisons</Link></li>
             <li><Link to="/resources">Resources</Link></li>
+            <li><Link to="/procedure">How to Use</Link></li>
+            <li><Link to="/privacy">Privacy</Link></li>
+            <li><Link to="/terms">Terms</Link></li>
             <li><a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer">YouTube</a></li>
           </ul>
