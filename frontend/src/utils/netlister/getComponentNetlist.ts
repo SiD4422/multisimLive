@@ -1,4 +1,5 @@
 ﻿import type { SchematicComponent } from '../../store/useSchematicStore';
+import { parseSpiceToFloat } from './parseSpiceToFloat';
 
 export interface ComponentNetlistResult {
   line: string;
@@ -532,8 +533,8 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     case 'photo_resistor': {
       const [p1 = '0', p2 = '0'] = nodes;
       return {
-        line: `X_${comp.id} ${p1} ${p2} PHOTO_RESISTOR`,
-        subckts: [SUBCKT_DEFINITIONS.PHOTO_RESISTOR]
+        line: `R_${comp.id.replace(/[^a-zA-Z0-9]/g, '')} ${p1} ${p2} ${(() => { const v = parseSpiceToFloat(String(comp.props?.resistance ?? comp.value ?? '10k')); return v > 0 ? v : 10000; })()}`,
+        subckts: []
       };
     }
     case 'ic_lm311': {
@@ -665,7 +666,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc165': {
       const [pl='0',clkp='0',ce='0',ser='0',ap='0',bp='0',cp='0',dp='0',ep='0',fp='0',gp='0',hp='0',qh='0',qhn='0',vcc='0',gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${pl} ${clkp} ${ce} ${ser} ${ap} ${bp} ${cp} ${dp} ${ep} ${fp} ${gp} ${hp} ${qh} ${qhn} ${vcc} ${gnd} HC165`, subckts: [SUBCKT_DEFINITIONS.HC165] };
+      return { line: `X_${comp.id} ${pl} ${clkp} ${ce} ${ser} ${ap} ${bp} ${cp} ${dp} ${ep} ${fp} ${gp} ${hp} ${qh} ${qhn} ${vcc} ${gnd} HC165`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC165] };
     }
     case 'ic_pcf8574': {
       const [sda='0',scl='0',a0='0',a1='0',a2='0',intn='0',p0='0',p1='0',p2='0',p3='0',p4='0',p5='0',p6='0',p7='0',vcc='0',gnd='0'] = nodes;
@@ -799,7 +800,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_cd4040': {
       const [clk='0', rst='0', vdd='0', vss='0', q1='0', q2='0', q3='0', q4='0', q5='0', q6='0', q7='0', q8='0'] = nodes;
-      return { line: `X_${comp.id} ${clk} ${rst} ${vdd} ${vss} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${q8} CD4040_SUB`, subckts: [SUBCKT_DEFINITIONS.CD4040_SUB] };
+      return { line: `X_${comp.id} ${clk} ${rst} ${vdd} ${vss} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${q8} CD4040_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_NEG_INT, SUBCKT_DEFINITIONS.CD4040_SUB] };
     }
     case 'ic_opa2134': {
       const [in1n='0', in1p='0', out1='0', in2p='0', in2n='0', out2='0', vcc='0', vee='0'] = nodes;
@@ -827,7 +828,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc164': {
       const [dsa='0', dsb='0', cp='0', clr='0', q0='0', q1='0', q2='0', q3='0', q4='0', q5='0', q6='0', q7='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${dsa} ${dsb} ${cp} ${clr} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${vcc} ${gnd} HC164_SUB`, subckts: [SUBCKT_DEFINITIONS.HC164_SUB] };
+      return { line: `X_${comp.id} ${dsa} ${dsb} ${cp} ${clr} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${vcc} ${gnd} HC164_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC164_SUB] };
     }
     case 'ic_lm3914': {
       const [sig='0', rlo='0', rhi='0', mode='0', l1='0', l2='0', l3='0', l4='0', l5='0', l6='0', l7='0', l8='0', l9='0', l10='0', vcc='0', gnd='0'] = nodes;
@@ -1051,7 +1052,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc93': {
       const [cp0='0', cp1='0', mr1='0', mr2='0', q0='0', q1='0', q2='0', q3='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${cp0} ${cp1} ${mr1} ${mr2} ${q0} ${q1} ${q2} ${q3} ${vcc} ${gnd} HC93_SUB`, subckts: [SUBCKT_DEFINITIONS.HC93_SUB] };
+      return { line: `X_${comp.id} ${cp0} ${cp1} ${mr1} ${mr2} ${q0} ${q1} ${q2} ${q3} ${vcc} ${gnd} HC93_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_NEG_INT, SUBCKT_DEFINITIONS.HC93_SUB] };
     }
     case 'ic_74hc160': {
       const [cp='0', mr='0', pe='0', cep='0', cet='0', d0='0', q0='0', q1='0', q2='0', q3='0', tc='0', vcc='0', gnd='0'] = nodes;
@@ -1059,11 +1060,11 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_74hc161': {
       const [cp='0', mr='0', pe='0', cep='0', cet='0', d0='0', q0='0', q1='0', q2='0', q3='0', tc='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${cp} ${mr} ${pe} ${cep} ${cet} ${d0} ${q0} ${q1} ${q2} ${q3} ${tc} ${vcc} ${gnd} HC161_SUB`, subckts: [SUBCKT_DEFINITIONS.HC161_SUB] };
+      return { line: `X_${comp.id} ${cp} ${mr} ${pe} ${cep} ${cet} ${d0} ${q0} ${q1} ${q2} ${q3} ${tc} ${vcc} ${gnd} HC161_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC161_SUB] };
     }
     case 'ic_74hc163': {
       const [cp='0', sr='0', pe='0', cep='0', cet='0', d0='0', q0='0', q1='0', q2='0', q3='0', tc='0', vcc='0', gnd='0'] = nodes;
-      return { line: `X_${comp.id} ${cp} ${sr} ${pe} ${cep} ${cet} ${d0} ${q0} ${q1} ${q2} ${q3} ${tc} ${vcc} ${gnd} HC163_SUB`, subckts: [SUBCKT_DEFINITIONS.HC163_SUB] };
+      return { line: `X_${comp.id} ${cp} ${sr} ${pe} ${cep} ${cet} ${d0} ${q0} ${q1} ${q2} ${q3} ${tc} ${vcc} ${gnd} HC163_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC163_SUB] };
     }
     case 'ic_74hc166': {
       const [cp='0', ce='0', pe='0', mr='0', ds='0', d0='0', q7='0', vcc='0', gnd='0'] = nodes;

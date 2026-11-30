@@ -1130,5 +1130,112 @@ ${SUBCKT_DEFINITIONS.HC132_SUB}
       expect((await runAndSampleFinal(nl132Low, ['v(y)']))['v(y)']).toBeCloseTo(0, 1);
       expect((await runAndSampleFinal(nl132Low.replace('Vb b 0 DC 4.5', 'Vb b 0 DC 0.5'), ['v(y)']))['v(y)']).toBeCloseTo(5, 1);
     });
+
+    it('verifies Sprint 4.2 upgrades: SCR/TRIAC latching, SG3525/UC3842 PWM duty, headroom-gated Vrefs, and 6 sequential ICs', { timeout: 30000 }, async () => {
+      // 1. SCR regenerative latching after gate pulse ends
+      const nlScr = `* SCR latch
+${SUBCKT_DEFINITIONS.SCR}
+Vsup sup 0 DC 12
+Rload sup a 100
+X1 a 0 g SCR
+Vg g 0 PULSE(0 5 1m 10u 10u 200u 10m)
+.tran 50u 4m
+.print tran v(a)
+.end`;
+      const scrPts = firstBlockSeries(await runSpiceSimulationNode(nlScr), 'v(a)');
+      expect(scrPts.find((p) => p.t >= 0.5e-3)!.v).toBeGreaterThan(10.5);
+      expect(scrPts.find((p) => p.t >= 1.1e-3)!.v).toBeLessThan(1.3);
+      expect(scrPts.find((p) => p.t >= 3.0e-3)!.v).toBeLessThan(1.3);
+
+      // 2. TRIAC latching past gate pulse & zero-crossing commutation
+      const nlTriac = `* TRIAC latch & commute
+${SUBCKT_DEFINITIONS.TRIAC}
+Vac sup 0 SIN(0 12 200)
+Rload sup mt2 100
+X1 0 mt2 g TRIAC
+Vg g 0 PULSE(0 5 0.5m 10u 10u 200u 20m)
+.tran 25u 4.5m
+.print tran v(mt2)
+.end`;
+      const triacPts = firstBlockSeries(await runSpiceSimulationNode(nlTriac), 'v(mt2)');
+      expect(Math.abs(triacPts.find((p) => p.t >= 1.4e-3)!.v)).toBeLessThan(0.1);
+      expect(triacPts.find((p) => p.t >= 3.7e-3)!.v).toBeLessThan(-10.0);
+
+      // 3. SG3525 & UC3842 proportional PWM duty modulation + UVLO
+      const measureDuty = async (nl: string, sig: string, thresh: number) => {
+        const pts = firstBlockSeries(await runSpiceSimulationNode(nl), sig);
+        return pts.filter((p) => p.v > thresh).length / Math.max(1, pts.length);
+      };
+      const sgMake = (vcc: number, inv: number) => `* SG3525 ${inv}V
+${SUBCKT_DEFINITIONS.SG3525}
+Vcc vcc 0 DC ${vcc}
+Vn ninv 0 DC 2.5
+Vi inv 0 DC ${inv}
+Vs ss 0 DC 5
+X1 inv ninv 0 osc 0 ss outa outb vcc 0 vref SG3525
+Ra outa 0 10k
+Rb outb 0 10k
+.tran 0.5u 80u
+.print tran v(outa)
+.end`;
+      const sgLowErr = await measureDuty(sgMake(12, 1.8), 'v(outa)', 5);
+      const sgMidErr = await measureDuty(sgMake(12, 2.5), 'v(outa)', 5);
+      const sgOffErr = await measureDuty(sgMake(12, 3.0), 'v(outa)', 5);
+      expect(sgLowErr).toBeGreaterThan(sgMidErr + 0.15);
+      expect(sgMidErr).toBeGreaterThan(0.1);
+      expect(sgOffErr).toBe(0);
+
+      const ucMake = (vcc: number, fb: number) => `* UC3842 ${vcc}V ${fb}V
+${SUBCKT_DEFINITIONS.UC3842}
+Vcc vcc 0 DC ${vcc}
+Vfb fb 0 DC ${fb}
+X1 comp fb 0 rt 0 outp vcc vref UC3842
+Rout outp 0 10k
+.tran 0.5u 60u
+.print tran v(outp)
+.end`;
+      expect(await measureDuty(ucMake(15, 1.8), 'v(outp)', 5)).toBeGreaterThan(0.8);
+      const ucMid = await measureDuty(ucMake(15, 2.5), 'v(outp)', 5);
+      expect(ucMid).toBeGreaterThan(0.35);
+      expect(ucMid).toBeLessThan(0.7);
+      expect(await measureDuty(ucMake(15, 3.2), 'v(outp)', 5)).toBe(0);
+      expect(await measureDuty(ucMake(5, 1.5), 'v(outp)', 1)).toBe(0);
+
+      // 4. Precision references gate outputs when unpowered (VIN=0V)
+      for (const [subKey, nominVin, expOut, lineTmpl] of [
+        ['AD584_SUB', 12, 10.0, (v: number) => `Vin vin 0 DC ${v}\nX1 vin 0 vout bg 0 AD584_SUB`],
+        ['REF192_SUB', 5, 2.5, (v: number) => `Vin vin 0 DC ${v}\nX1 vin 0 vout tmp 0 REF192_SUB`],
+        ['MAX6126_SUB', 5, 2.048, (v: number) => `Vin vin 0 DC ${v}\nX1 vin 0 vout nr 0 MAX6126_SUB`],
+      ] as Array<[string, number, number, (v: number) => string]>) {
+        const nlOn = `* ${subKey} on\n${SUBCKT_DEFINITIONS[subKey]}\n${lineTmpl(nominVin)}\n.tran 1u 5u\n.print tran v(vout)\n.end`;
+        const nlOff = `* ${subKey} off\n${SUBCKT_DEFINITIONS[subKey]}\n${lineTmpl(0)}\n.tran 1u 5u\n.print tran v(vout)\n.end`;
+        expect((await runAndSampleFinal(nlOn, ['v(vout)']))['v(vout)']).toBeCloseTo(expOut, 2);
+        expect((await runAndSampleFinal(nlOff, ['v(vout)']))['v(vout)']).toBeCloseTo(0, 2);
+      }
+
+      // 5. Newly upgraded counters & shift registers: HC93, CD4040, HC164, HC165, HC161, HC163
+      const depsNeg = resolveSubcktDeps(['HC93_SUB', 'CD4040_SUB']);
+      const depsPos = resolveSubcktDeps(['HC164_SUB', 'HC165', 'HC161_SUB', 'HC163_SUB']);
+
+      const r93 = await runSpiceSimulationNode(`* hc93\n${depsNeg}\nVcc vcc 0 5\nVclk clk 0 PULSE(0 5 100u 2u 2u 48u 100u)\nVmr mr 0 PULSE(5 0 20u 1u 1u 10m 20m)\nX1 clk q0 mr mr q0 q1 q2 q3 vcc 0 HC93_SUB\n.tran 5u 650u\n.print tran v(q0) v(q1) v(q2)\n.end`);
+      const s93_5 = firstBlockSeries(r93, 'v(q2)').find((p) => p.t >= 560e-6)!.v;
+      expect(s93_5).toBeGreaterThan(3.5);
+
+      const r4040 = await runSpiceSimulationNode(`* cd4040\n${depsNeg}\nVdd vdd 0 5\nVclk clk 0 PULSE(0 5 100u 2u 2u 48u 100u)\nVrst rst 0 PULSE(5 0 20u 1u 1u 10m 20m)\nX1 clk rst vdd 0 q1 q2 q3 q4 q5 q6 q7 q8 CD4040_SUB\n.tran 5u 650u\n.print tran v(q1) v(q2) v(q3)\n.end`);
+      expect(firstBlockSeries(r4040, 'v(q3)').find((p) => p.t >= 560e-6)!.v).toBeGreaterThan(3.5);
+
+      const r164 = await runSpiceSimulationNode(`* hc164\n${depsPos}\nVcc vcc 0 5\nVclr clr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVds ds 0 PULSE(5 0 120u 2u 2u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 ds ds cp clr q0 q1 q2 q3 q4 q5 q6 q7 vcc 0 HC164_SUB\n.tran 5u 400u\n.print tran v(q0) v(q1) v(q2)\n.end`);
+      expect(firstBlockSeries(r164, 'v(q2)').find((p) => p.t >= 270e-6)!.v).toBeGreaterThan(3.5);
+
+      const r165 = await runSpiceSimulationNode(`* hc165\n${depsPos}\nVcc vcc 0 5\nVpl pl 0 PULSE(0 5 30u 2u 2u 10m 20m)\nVf f 0 5\nVclk clk 0 PULSE(0 5 60u 2u 2u 48u 100u)\nX1 pl clk 0 0 0 0 0 0 0 f 0 0 qh qhn vcc 0 HC165\n.tran 5u 350u\n.print tran v(qh) v(qhn)\n.end`);
+      expect(firstBlockSeries(r165, 'v(qh)').find((p) => p.t >= 180e-6)!.v).toBeGreaterThan(3.5);
+
+      const r161 = await runSpiceSimulationNode(`* hc161\n${depsPos}\nVcc vcc 0 5\nVmr mr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp mr vcc vcc vcc 0 q0 q1 q2 q3 tc vcc 0 HC161_SUB\n.tran 5u 600u\n.print tran v(q0) v(q1) v(q2)\n.end`);
+      expect(firstBlockSeries(r161, 'v(q2)').find((p) => p.t >= 470e-6)!.v).toBeGreaterThan(3.5);
+
+      const r163 = await runSpiceSimulationNode(`* hc163\n${depsPos}\nVcc vcc 0 5\nVsr sr 0 PULSE(0 5 120u 2u 2u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp sr vcc vcc vcc 0 q0 q1 q2 q3 tc vcc 0 HC163_SUB\n.tran 5u 600u\n.print tran v(q0) v(q1) v(q2)\n.end`);
+      expect(firstBlockSeries(r163, 'v(q0)').find((p) => p.t >= 70e-6)!.v).toBeLessThan(0.5);
+      expect(firstBlockSeries(r163, 'v(q2)').find((p) => p.t >= 570e-6)!.v).toBeGreaterThan(3.5);
+    });
   });
 });

@@ -586,13 +586,14 @@ R_scl SCL GND 100Meg
 .ends ATMEGA328`,
 
   TRIAC: `.subckt TRIAC MT1 MT2 G
-* Simplified TRIAC: back-to-back SCR model with behavioural gate control
-* Forward path (MT2+ â†’ MT1): conducts when gate triggered and MT2 > MT1
-B_fwd MT2_int MT1 I = (V(G,MT1) > 0.7 && V(MT2,MT1) > 0) ? V(MT2,MT1)/0.02 : 0
-R_fwd MT2 MT2_int 0.02
-* Reverse path (MT1+ â†’ MT2): conducts when gate triggered and MT1 > MT2
-B_rev MT1_int MT2 I = (V(G,MT1) > 0.7 && V(MT1,MT2) > 0) ? V(MT1,MT2)/0.02 : 0
-R_rev MT1 MT1_int 0.02
+* Bidirectional latching TRIAC: triggers on + or - gate pulse and holds until zero-crossing
+R_sense MT2 mt2_s 0.05
+B_lat lat_drv MT1 V = ((abs(V(G,MT1)) > 0.7 && abs(V(MT2,MT1)) > 0.8) || (V(latch,MT1) > 0.5 && abs(V(MT2,mt2_s)) > 0.0005)) ? 1 : 0
+R_lat lat_drv latch 50
+C_lat latch MT1 20p
+B_cond cond MT1 V = 0.5*(1 + tanh(12*(V(latch,MT1) - 0.5)))
+R_cond cond MT1 1Meg
+B_main mt2_s MT1 I = V(mt2_s,MT1) * (V(cond,MT1)/0.05 + 1e-8)
 R_gate G MT1 10k
 .ends TRIAC`,
 
@@ -668,18 +669,16 @@ Rvdd VDD GND 100Meg
 .ends DS18B20`,
 
   SG3525: `.subckt SG3525 INV NINV SYNC OSC SD SS OUTA OUTB VCC GND VREF
-* SG3525 PWM Controller â€” simplified behavioural model
-* Internal 5.1V reference
-B_Eref VREF GND V = 5.1
+* SG3525 Push-Pull PWM Controller: UVLO + 5.1V VREF + proportional sawtooth PWM + SYNC/SD/SS
+B_Eref VREF GND V = (V(VCC,GND) > 7.5) ? 5.1 : max(0, V(VCC,GND)*0.6)
 Rref VREF GND 100
-* Error amp: NINV is typically tied to VREF/2 setpoint
-Berr err_n GND V = min(max((V(NINV) - V(INV)), (-5)), (5))
+Berr err_n GND V = min(max((2.0 + 3.0*(V(NINV,GND) - V(INV,GND))), (0.5)), (4.5))
 Rerr err_n GND 10k
-* Oscillator â€” fixed 50kHz with SYNC input
-Bosc osc_n GND V = (V(SYNC) > 1) ? 0 : ( sin(2*3.14159*50000*time) > 0 ? 1 : 0 )
-* Output A / B â€” push-pull, 180Â° phase
-Bouta OUTA GND V = (V(SD) > 1 || V(SS) < 0.5) ? 0 : (V(osc_n) > 0.5 && V(err_n,GND) > 0) ? V(VCC,GND)*0.9 : 0
-Boutb OUTB GND V = (V(SD) > 1 || V(SS) < 0.5) ? 0 : (V(osc_n) < 0.5 && V(err_n,GND) > 0) ? V(VCC,GND)*0.9 : 0
+B_ramp OSC GND V = (V(SYNC,GND) > 1.5) ? 0.8 : (1.0 + 2.5 * acos(cos(2*3.14159265*50000*time)) / 3.14159265)
+B_phase ph_n GND V = (sin(2*3.14159265*25000*time) >= 0) ? 1 : 0
+B_pwm pwm_n GND V = (V(err_n,GND) > V(OSC,GND)) ? 1 : 0
+Bouta OUTA GND V = (V(VCC,GND) < 7.5 || V(SD,GND) > 1.2 || V(SS,GND) < 0.5) ? 0 : ((V(ph_n,GND) > 0.5 && V(pwm_n,GND) > 0.5) ? V(VCC,GND)*0.9 : 0)
+Boutb OUTB GND V = (V(VCC,GND) < 7.5 || V(SD,GND) > 1.2 || V(SS,GND) < 0.5) ? 0 : ((V(ph_n,GND) <= 0.5 && V(pwm_n,GND) > 0.5) ? V(VCC,GND)*0.9 : 0)
 Rvcc VCC GND 100Meg
 .ends SG3525`,
 
@@ -833,11 +832,52 @@ R_q7 Q7 GND 100Meg
 .ends HC573`,
 
   HC165: `.subckt HC165 PL CLK CE SER A B C D E F G H QH QHN VCC GND
-* 74HC165 PISO shift register -- simplified: loads D7=H on PL low, shifts on CLK
-* Behavioural: QH outputs parallel input H when loaded (simplified single-stage)
-Bqh QH GND V = (V(PL)<1.5) ? V(H) : (V(CE)<1.5 && V(CLK)>1.5) ? V(SER) : V(H)
-Bqhn QHN GND V = 5 - V(QH,GND)
-Rvcc VCC GND 100Meg
+* 74HC165 8-bit PISO shift register (active-low async parallel load PL, rising-edge shift when CE=0)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_clk clk_eff GND V = (V(PL,GND) > 0.5*V(vhi,GND) && V(CE,GND) < 0.5*V(vhi,GND)) ? V(CLK,GND) : 0
+R_clk clk_eff GND 1Meg
+B_p0 p_0 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(A,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c0 c_0 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(A,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p0 p_0 GND 1Meg
+R_c0 c_0 GND 1Meg
+X_0 SER clk_eff p_0 c_0 s0 qb_0 vhi GND DFF_7474
+B_p1 p_1 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(B,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c1 c_1 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(B,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p1 p_1 GND 1Meg
+R_c1 c_1 GND 1Meg
+X_1 s0 clk_eff p_1 c_1 s1 qb_1 vhi GND DFF_7474
+B_p2 p_2 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(C,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c2 c_2 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(C,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p2 p_2 GND 1Meg
+R_c2 c_2 GND 1Meg
+X_2 s1 clk_eff p_2 c_2 s2 qb_2 vhi GND DFF_7474
+B_p3 p_3 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(D,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c3 c_3 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(D,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p3 p_3 GND 1Meg
+R_c3 c_3 GND 1Meg
+X_3 s2 clk_eff p_3 c_3 s3 qb_3 vhi GND DFF_7474
+B_p4 p_4 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(E,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c4 c_4 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(E,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p4 p_4 GND 1Meg
+R_c4 c_4 GND 1Meg
+X_4 s3 clk_eff p_4 c_4 s4 qb_4 vhi GND DFF_7474
+B_p5 p_5 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(F,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c5 c_5 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(F,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p5 p_5 GND 1Meg
+R_c5 c_5 GND 1Meg
+X_5 s4 clk_eff p_5 c_5 s5 qb_5 vhi GND DFF_7474
+B_p6 p_6 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(G,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c6 c_6 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(G,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p6 p_6 GND 1Meg
+R_c6 c_6 GND 1Meg
+X_6 s5 clk_eff p_6 c_6 s6 qb_6 vhi GND DFF_7474
+B_p7 p_7 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(H,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_c7 c_7 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(H,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p7 p_7 GND 1Meg
+R_c7 c_7 GND 1Meg
+X_7 s6 clk_eff p_7 c_7 QH qb_7 vhi GND DFF_7474
+B_qhn QHN GND V = max(0, V(vhi,GND) - V(QH,GND))
 .ends HC165`,
 
   PCF8574: `.subckt PCF8574 SDA SCL A0 A1 A2 INT P0 P1 P2 P3 P4 P5 P6 P7 VCC GND
@@ -869,24 +909,28 @@ Rout Y GND 10Meg
 .ends HC86`,
 
   UC3842: `.subckt UC3842 COMP FB ISNS RT GND OUTP VCC VREF
-* UC3842 current-mode PWM controller
-B_Eref VREF GND V = 5.0
+* UC3842 Current-Mode PWM Controller: 10V UVLO, 5.0V VREF, 50kHz ramp PWM modulated by FB & ISNS limit
+B_Eref VREF GND V = (V(VCC,GND) >= 10) ? 5.0 : max(0, V(VCC,GND)*0.45)
 Rref VREF GND 100
-Berr err_n GND V = min(max((V(VREF)*0.5 - V(FB)), (-5)), (5))
+Berr err_n GND V = min(max((2.25 + 2.0*(2.5 - V(FB,GND))), (0.5)), (4.0))
 Rerr err_n GND 10k
-Bosc osc_n GND V = (sin(2*3.14159*50000*time)>0 ? 1 : 0)
-Bout OUTP GND V = (V(VCC,GND)<10) ? 0 : (V(ISNS)>1) ? 0 : (V(osc_n)>0.5 && V(err_n,GND)>0) ? V(VCC,GND)*0.9 : 0
+B_comp COMP GND V = V(err_n,GND)
+Bosc ramp_n GND V = 1.0 + 2.5 * acos(cos(2*3.14159265*50000*time)) / 3.14159265
+R_rt RT GND 10k
+Bout OUTP GND V = (V(VCC,GND) < 10 || V(ISNS,GND) > 1.0) ? 0 : ((V(err_n,GND) > V(ramp_n,GND)) ? V(VCC,GND)*0.9 : 0)
 Rvcc VCC GND 100Meg
 .ends UC3842`,
 
   SCR: `.subckt SCR A K G
-* SCR (Thyristor): conducts A->K when gate triggered, latches until current drops
-* Simplified: two BJT latch model
-Q_pnp A g_int K SCR_PNP
-Q_npn g_int G K SCR_NPN
-R_gate G K 10k
-.model SCR_PNP PNP (Is=1e-14 Bf=50)
-.model SCR_NPN NPN (Is=1e-14 Bf=50)
+* SCR (Thyristor): regenerative PNP/NPN latch, conducts A->K when triggered & stays latched above holding current
+Q_pnp g_b g_int A SCR_PNP
+Q_npn g_int g_b K SCR_NPN
+R_ak g_b K 2.2k
+R_be A g_int 2.2k
+R_gate G g_b 100
+R_gk G K 10k
+.model SCR_PNP PNP (Is=1e-14 Bf=40)
+.model SCR_NPN NPN (Is=1e-14 Bf=60)
 .ends SCR`,
 
   JFET_N: `.subckt JFET_N G D S
@@ -1128,16 +1172,19 @@ B1 Y GND V = ((V(A,GND)>2 && V(B,GND)>2 && V(C,GND)>2 && V(D,GND)>2 && V(E,GND)>
 .ends HC30_SUB`,
 
   CD4040_SUB: `.subckt CD4040_SUB CLK RST VDD VSS Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8
-* CD4040 12-stage ripple counter stub
-R1 VDD VSS 100k
-B1 Q1 VSS V = 0
-B2 Q2 VSS V = 0
-B3 Q3 VSS V = 0
-B4 Q4 VSS V = 0
-B5 Q5 VSS V = 0
-B6 Q6 VSS V = 0
-B7 Q7 VSS V = 0
-B8 Q8 VSS V = 0
+* CD4040 12-stage CMOS ripple counter (Q1-Q8 falling-edge divide-by-2..256, async active-high RST)
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_clrb clrb VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_clrb clrb VSS 1Meg
+X_1 q1b CLK vhi clrb Q1 q1b vhi VSS DFF_NEG_INT
+X_2 q2b Q1  vhi clrb Q2 q2b vhi VSS DFF_NEG_INT
+X_3 q3b Q2  vhi clrb Q3 q3b vhi VSS DFF_NEG_INT
+X_4 q4b Q3  vhi clrb Q4 q4b vhi VSS DFF_NEG_INT
+X_5 q5b Q4  vhi clrb Q5 q5b vhi VSS DFF_NEG_INT
+X_6 q6b Q5  vhi clrb Q6 q6b vhi VSS DFF_NEG_INT
+X_7 q7b Q6  vhi clrb Q7 q7b vhi VSS DFF_NEG_INT
+X_8 q8b Q7  vhi clrb Q8 q8b vhi VSS DFF_NEG_INT
 .ends CD4040_SUB`,
 
   OPA2134_SUB: `.subckt OPA2134_SUB IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE
@@ -1187,16 +1234,19 @@ B_DOUT DOUT GND V = ((V(CS,GND)<0.8) ? (V(DIN,GND)) : (0))
 .ends MCP3008_SUB`,
 
   HC164_SUB: `.subckt HC164_SUB DSA DSB CP CLR Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 VCC GND
-* 74HC164 8-bit shift register stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(CLR,GND)<0.8) ? (0) : (V(DSA,GND)*V(DSB,GND)/V(VCC,GND)))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B4 Q4 GND V = 0
-B5 Q5 GND V = 0
-B6 Q6 GND V = 0
-B7 Q7 GND V = 0
+* 74HC164 8-bit serial-in parallel-out shift register (gated DSA & DSB, rising-edge CP, async active-low CLR)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_din din GND V = (V(DSA,GND) > 0.5*V(vhi,GND) && V(DSB,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
+R_din din GND 1Meg
+X_0 din CP vhi CLR Q0 q0b vhi GND DFF_7474
+X_1 Q0  CP vhi CLR Q1 q1b vhi GND DFF_7474
+X_2 Q1  CP vhi CLR Q2 q2b vhi GND DFF_7474
+X_3 Q2  CP vhi CLR Q3 q3b vhi GND DFF_7474
+X_4 Q3  CP vhi CLR Q4 q4b vhi GND DFF_7474
+X_5 Q4  CP vhi CLR Q5 q5b vhi GND DFF_7474
+X_6 Q5  CP vhi CLR Q6 q6b vhi GND DFF_7474
+X_7 Q6  CP vhi CLR Q7 q7b vhi GND DFF_7474
 .ends HC164_SUB`,
 
   LM3914_SUB: `.subckt LM3914_SUB SIG RLO RHI MODE L1 L2 L3 L4 L5 L6 L7 L8 L9 L10 VCC GND
@@ -1695,12 +1745,15 @@ R_q4 Q4 GND 100Meg
 .ends HC574_SUB`,
 
   HC93_SUB: `.subckt HC93_SUB CP0 CP1 MR1 MR2 Q0 Q1 Q2 Q3 VCC GND
-* 74HC93 4-bit binary counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR1,GND)>2.0 && V(MR2,GND)>2.0) ? (0) : (0))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
+* 74HC93 4-bit ripple binary counter (CP0->Q0, CP1->Q1->Q2->Q3, active-high MR1 & MR2)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_clrb clrb GND V = (V(MR1,GND) > 0.5*V(vhi,GND) && V(MR2,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_clrb clrb GND 1Meg
+X_q0 q0b CP0 vhi clrb Q0 q0b vhi GND DFF_NEG_INT
+X_q1 q1b CP1 vhi clrb Q1 q1b vhi GND DFF_NEG_INT
+X_q2 q2b Q1  vhi clrb Q2 q2b vhi GND DFF_NEG_INT
+X_q3 q3b Q2  vhi clrb Q3 q3b vhi GND DFF_NEG_INT
 .ends HC93_SUB`,
 
   HC160_SUB: `.subckt HC160_SUB CP MR PE CEP CET D0 Q0 Q1 Q2 Q3 TC VCC GND
@@ -1714,23 +1767,51 @@ B_TC TC GND V = 0
 .ends HC160_SUB`,
 
   HC161_SUB: `.subckt HC161_SUB CP MR PE CEP CET D0 Q0 Q1 Q2 Q3 TC VCC GND
-* 74HC161 sync binary counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (0))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B_TC TC GND V = 0
+* 74HC161 4-bit synchronous binary counter (async active-low MR, sync load PE, enable CEP & CET)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_en en GND V = (V(CEP,GND) > 0.5*V(vhi,GND) && V(CET,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_en en GND 1Meg
+B_pe pe_n GND V = (V(PE,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+R_pe pe_n GND 1Meg
+B_d0 d0n GND V = (V(pe_n,GND) > 0.5) ? V(D0,GND) : ((V(en,GND) > 0.5) ? ((V(Q0,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)) : V(Q0,GND))
+B_d1 d1n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q1,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q1,GND))
+B_d2 d2n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q2,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q2,GND))
+B_d3 d3n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q3,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q2,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q3,GND))
+R_d0 d0n GND 1Meg
+R_d1 d1n GND 1Meg
+R_d2 d2n GND 1Meg
+R_d3 d3n GND 1Meg
+X_0 d0n CP vhi MR Q0 q0b vhi GND DFF_7474
+X_1 d1n CP vhi MR Q1 q1b vhi GND DFF_7474
+X_2 d2n CP vhi MR Q2 q2b vhi GND DFF_7474
+X_3 d3n CP vhi MR Q3 q3b vhi GND DFF_7474
+B_tc TC GND V = (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q2,GND) > 0.5*V(vhi,GND) && V(Q3,GND) > 0.5*V(vhi,GND) && V(CET,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
 .ends HC161_SUB`,
 
   HC163_SUB: `.subckt HC163_SUB CP SR PE CEP CET D0 Q0 Q1 Q2 Q3 TC VCC GND
-* 74HC163 sync binary counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = 0
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B_TC TC GND V = 0
+* 74HC163 4-bit synchronous binary counter (sync active-low SR, sync load PE, enable CEP & CET)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_en en GND V = (V(CEP,GND) > 0.5*V(vhi,GND) && V(CET,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_en en GND 1Meg
+B_sr sr_n GND V = (V(SR,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+R_sr sr_n GND 1Meg
+B_pe pe_n GND V = (V(PE,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+R_pe pe_n GND 1Meg
+B_d0 d0n GND V = (V(sr_n,GND) > 0.5) ? 0 : ((V(pe_n,GND) > 0.5) ? V(D0,GND) : ((V(en,GND) > 0.5) ? ((V(Q0,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)) : V(Q0,GND)))
+B_d1 d1n GND V = (V(sr_n,GND) > 0.5) ? 0 : ((V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q1,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q1,GND)))
+B_d2 d2n GND V = (V(sr_n,GND) > 0.5) ? 0 : ((V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q2,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q2,GND)))
+B_d3 d3n GND V = (V(sr_n,GND) > 0.5) ? 0 : ((V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? (((V(Q3,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q2,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0) : V(Q3,GND)))
+R_d0 d0n GND 1Meg
+R_d1 d1n GND 1Meg
+R_d2 d2n GND 1Meg
+R_d3 d3n GND 1Meg
+X_0 d0n CP vhi vhi Q0 q0b vhi GND DFF_7474
+X_1 d1n CP vhi vhi Q1 q1b vhi GND DFF_7474
+X_2 d2n CP vhi vhi Q2 q2b vhi GND DFF_7474
+X_3 d3n CP vhi vhi Q3 q3b vhi GND DFF_7474
+B_tc TC GND V = (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q2,GND) > 0.5*V(vhi,GND) && V(Q3,GND) > 0.5*V(vhi,GND) && V(CET,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
 .ends HC163_SUB`,
 
   HC166_SUB: `.subckt HC166_SUB CP CE PE MR DS D0 Q7 VCC GND
@@ -2235,16 +2316,16 @@ R_adj adj cathode 100k
 .subckt AD584_SUB vin strobe vout bg gnd
 R_in vin gnd 1Meg
 R_st strobe gnd 1Meg
-B_out vout gnd V = 10.0
-B_bg bg gnd V = 1.215
+B_out vout gnd V = (V(vin,gnd) < 2.5) ? 0 : min(max(V(vin,gnd) - 1.5, 0), 10.0)
+B_bg bg gnd V = min(max(V(vin,gnd) - 1.2, 0), 1.215)
 .ends AD584_SUB`,
 
   REF192_SUB: `* REF192 Precision 2.5V Voltage Reference Model
 .subckt REF192_SUB vin sleep vout temp gnd
 R_in vin gnd 1Meg
 R_sl sleep gnd 1Meg
-B_out vout gnd V = 2.5
-B_tmp temp gnd V = 0.6
+B_out vout gnd V = min(max(V(vin,gnd) - 0.3, 0), 2.5)
+B_tmp temp gnd V = (V(vin,gnd) < 1.5) ? 0 : 0.6
 .ends REF192_SUB`,
 
   MAX6126_SUB: `* MAX6126 Ultra-High Precision 2.048V Reference Model
@@ -2252,7 +2333,7 @@ B_tmp temp gnd V = 0.6
 R_in in gnd 1Meg
 R_tr trim gnd 1Meg
 R_nr nr gnd 1Meg
-B_out out gnd V = 2.048
+B_out out gnd V = min(max(V(in,gnd) - 0.2, 0), 2.048)
 .ends MAX6126_SUB`,
 
   AD736_SUB: `* AD736 True RMS-to-DC Converter Model
