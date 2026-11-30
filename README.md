@@ -15,14 +15,13 @@
 
 ## Features
 
-- **Real SPICE engine (ngspice WASM)** — Transient analysis, AC frequency sweeps (Bode plots), DC sweeps, DC operating points, `.step` parametric sweeps, `.noise` spectral noise, and `.step temp` thermal sweeps executed locally in your browser
-- **250+ SPICE & behavioral models** — Analog, power, digital logic gate, and IC components (RLC passives, diodes, BJTs, MOSFETs, precision op-amps, 555 timers, 74HC/CD4000 logic gates, optocouplers, and regulators), with non-modeled MCU/display/sensor pinouts explicitly quarantined as pinout stubs
-- **Interactive waveform grapher & live mode** — Multi-channel oscilloscope plots with cursors, FFT spectrum view, 300ms debounced slider re-simulation with ghost-trace overlays, 60 FPS animated current-flow visualization, and CSV export
-- **Cloud saves & community remixing** — Optional Firebase Auth (Google/GitHub), private owner-scoped cloud circuit sync (`users/{uid}/circuits`), 8-character `/c/<id>` short share URLs with OpenGraph previews, and 54+ SPICE-verified curated community labs with fork attribution
-- **AI circuit debugger** — Diagnose wiring issues, verify equations, and inspect netlist behavior with Gemini AI (`AiExplainerPanel`)
-- **Academic & PCB exports** — Export IEEE-formatted PDF lab reports (`LabReportModal`), KiCad netlists (`.net` via `exportKiCad`), SPICE netlists (`.cir`), and PNG schematics
-- **Zero-install learning tools** — 24+ ready-to-run starter schematics, 21 interactive `1,000+` word circuit tutorials, 7 long-form simulator comparisons, printable lab worksheets, and engineering calculators
-- **100% Free & Open Source** — Forever free under MIT with zero paywalls, no account gate, and no feature locks
+- **Real SPICE engine (ngspice WASM)** — Transient analysis, AC frequency sweeps (Bode plots), DC sweeps, DC operating points, `.step` parametric sweeps, `.noise` spectral noise, and `.step temp` thermal sweeps executed locally in your browser with zero server queues
+- **261+ verified SPICE & behavioral models** — Analog, power, digital logic gates, flip-flops/counters, thyristors (`SCR`, `TRIAC`), PWM controllers (`SG3525`, `UC3842`), and precision references (with **83 non-SPICE MCU/I2C/SPI peripherals** clearly quarantined as pinout-only schematic stubs)
+- **Interactive Canvas waveform grapher & live mode** — Lightweight Canvas-based `uPlot` waveforms with cursors, FFT spectrum view, 1-click inline component value popovers & sliders with ghost-trace overlays, 60 FPS animated current-flow visualization, and PNG/CSV export
+- **LTspice `.asc`, raw `.cir` & custom `.lib` import** — Open LTspice `.asc` schematics, import SPICE `.cir`/`.sp`/`.net` netlists, paste vendor `.subckt` models, or export to KiCad `.net`
+- **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
+- **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **420 automated tests** (`ngspice-wasm` real solver checks)
 
 ---
 
@@ -32,26 +31,28 @@
 Browser
 │
 ├── React 19 + Konva (Canvas)
-│     ├── SchematicEditor.tsx   — drag-and-drop canvas, wire routing
-│     ├── MultisimSymbol.tsx    — renders component shapes on Konva canvas
-│     └── Grapher.tsx           — waveform viewer, cursors, FFT, CSV export
+│     ├── SchematicEditor.tsx      — drag-and-drop canvas, wire routing & InlineQuickEditor
+│     ├── symbols/                 — modular symbol renderers + lazy extendedIcSymbols.ts
+│     └── grapher/ + uPlot         — Canvas waveform viewer, cursors, FFT, CSV export
 │
 ├── Zustand Store (useSchematicStore.ts)
 │     ├── Components, wires, probes state
 │     ├── runSimulation() — orchestrates the SPICE pipeline
 │     └── Auto-saved to localStorage via Zustand persist
 │
-├── SPICE Pipeline
-│     ├── netlister/generateNetlist.ts  — converts schematic graph → SPICE netlist string
-│     ├── spiceEngine.ts                — spawns ngspice-WASM Web Worker
-│     └── spiceWorker.ts                — runs inside Worker, calls ngspice WASM
+├── SPICE Pipeline & Importers
+│     ├── netlister/               — getComponentNetlist.ts, subcktDefinitions.ts, generateNetlist.ts
+│     ├── ltspiceAscImporter.ts    — LTspice .asc schematic → NodeSim converter
+│     ├── spiceImporter.ts         — raw SPICE .cir/.sp/.net schematic builder
+│     ├── spiceEngine.ts           — spawns ngspice-WASM Web Worker
+│     └── spiceWorker.ts           — mounts VFS /spinit + executes ngspice WASM
 │
 └── AI Debugger & Exports
-      ├── aiContext.ts          — extracts circuit topology + simulation stats
-      ├── geminiClient.ts       — calls Gemini API (direct BYOK or hosted proxy)
-      ├── AiExplainerPanel.tsx  — 3-mode UI: Diagnose / Chat / Explain
-      ├── LabReportModal.tsx    — IEEE-style PDF lab report export
-      └── exportKiCad.ts        — KiCad netlist export
+      ├── aiContext.ts             — extracts circuit topology + simulation stats
+      ├── geminiClient.ts          — calls Gemini API (direct BYOK or hosted proxy)
+      ├── AiExplainerPanel.tsx     — 3-mode UI: Diagnose / Chat / Explain
+      ├── LabReportModal.tsx       — IEEE-style PDF lab report export
+      └── exportKiCad.ts           — KiCad netlist export
 ```
 
 ---
@@ -66,9 +67,9 @@ Browser
 
 ```bash
 git clone https://github.com/SiD4422/multisimLive.git
-cd multisimLive/multisimfree/frontend
+cd multisimLive/frontend
 
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
@@ -103,65 +104,55 @@ npm run preview    # preview the production build
 
 ## How to Add a New Component
 
-Adding a component (e.g., a new IC or sensor) requires changes in 3 places:
+Adding a component requires changes in 4 focused modules:
 
-### 1. Define its pins — `src/utils/netlister/getComponentPins.ts`
+### 1. Define its metadata & pins — `src/data/standardIcCatalog.ts`
+Add pins, coordinates, default props, and category (or add a pinout-only entry in `src/data/pinoutStubs.ts` if firmware/protocol simulation is out of scope).
 
-```typescript
-else if (comp.type === 'MyNewComponent') {
-  return [
-    { id: '1', gridNode: toGridNode({ x: comp.position.x - 40, y: comp.position.y }), p: { ... } },
-    { id: '2', gridNode: toGridNode({ x: comp.position.x + 40, y: comp.position.y }), p: { ... } },
-  ];
-}
-```
+### 2. Define SPICE netlist & `.subckt` — `src/utils/netlister/getComponentNetlist.ts` & `subcktDefinitions.ts`
+Emit the native `ngspice` instance line + required `.subckt` dependencies.
 
-### 2. Generate its SPICE netlist — `src/utils/netlister/generateNetlist.ts`
+### 3. Add its visual schematic geometry — `src/components/symbols/geometry/extendedIcSymbols.ts` (or `MultisimSymbol.tsx` for core primitives)
 
-```typescript
-else if (comp.type === 'MyNewComponent') {
-  netlist += `R_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} ${comp.value || '1k'}\n`;
-}
-```
+### 4. Verify in real `ngspice-wasm` — `src/utils/__tests__/subcktBehavioralMatrix.test.ts`
+Add convergence & behavioral assertions proving real transient/DC/AC output in `npm test`.
 
-### 3. Render its symbol — `src/components/symbols/MultisimSymbol.tsx`
+---
 
-Add visual representation using Konva shapes, then add it to the palette in `Simulator.tsx`.
+## Known Scope & Boundaries
+
+- **What simulates faithfully**: Analog passives, diodes, Zeners, BJTs, JFETs, MOSFETs, IGBTs, SCR/TRIAC thyristors, op-amps, comparators, timers, LDOs, PWM controllers, voltage references, and core combinational + clocked 74HC/CD40xx digital ICs.
+- **What is Pinout-Only (Quarantined)**: Microcontrollers (`ATmega328P`, `ESP32`, `RP2040`, `STM32`), OLED displays, and I2C/SPI sensor modules (`MPU-6050`, `BMP280`, `ADS1115`) carry clear pinout-only badges — NodeSim does not emulate C++/Arduino firmware.
 
 ---
 
 ## Project Structure
 
 ```
-multisimfree/
+multisimLive/
 ├── frontend/
 │   ├── api/
-│   │   └── gemini.ts           # Vercel Edge Function — AI proxy (needs GEMINI_API_KEY)
+│   │   └── gemini.ts              # Vercel Edge Function — AI proxy (needs GEMINI_API_KEY)
 │   ├── public/
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── AiExplainerPanel.tsx
-│   │   │   ├── Grapher.tsx
-│   │   │   └── SchematicEditor.tsx
-│   │   ├── lib/                # AI client, type definitions
-│   │   ├── pages/
-│   │   │   ├── Simulator.tsx
-│   │   │   ├── LandingPage.tsx
-│   │   │   ├── circuits/       # Circuit templates & landing pages
-│   │   │   ├── tools/          # Interactive electronics calculators
-│   │   │   ├── tutorials/      # Step-by-step circuit tutorials
-│   │   │   └── compare/        # Simulator comparison pages
-│   │   ├── routes/
-│   │   │   └── marketingRoutes.tsx
-│   │   ├── entry-server.tsx    # React 19 SSR prerender entry
-│   │   ├── store/
-│   │   │   └── useSchematicStore.ts
+│   │   │   ├── Grapher.tsx        # uPlot Canvas waveform viewer + FFT/Cursors
+│   │   │   ├── InlineQuickEditor.tsx
+│   │   │   ├── SchematicEditor.tsx
+│   │   │   └── symbols/           # MultisimSymbol + lazy extendedIcSymbols
+│   │   ├── data/                  # standardIcCatalog.ts, pinoutStubs.ts, curated circuits
+│   │   ├── pages/                 # Simulator, LandingPage, circuits, tools, tutorials, compare
+│   │   ├── routes/                # marketingRoutes.tsx
+│   │   ├── store/                 # useSchematicStore.ts
 │   │   └── utils/
-│   │       ├── netlister/      # SPICE netlist generation (modular)
+│   │       ├── netlister/         # getComponentNetlist.ts, subcktDefinitions.ts, generateNetlist.ts
+│   │       ├── ltspiceAscImporter.ts
+│   │       ├── spiceImporter.ts
 │   │       ├── spiceEngine.ts
 │   │       └── spiceWorker.ts
 │   ├── scripts/
-│   │   └── prerender.mjs       # Build-time SSR HTML generator
+│   │   └── prerender.mjs          # Build-time 89-route SSR HTML generator
 │   ├── .env.example
 │   └── vercel.json
 └── LICENSE

@@ -19,13 +19,13 @@ npm run dev
 
 | What you want to change | File |
 |---|---|
-| Add a new component to the palette | `src/components/ComponentPalette.tsx` and `src/data/components.ts` |
+| Add a new component / IC metadata | `src/data/standardIcCatalog.ts` (or `src/data/pinoutStubs.ts` if pinout-only) |
 | Add pin geometry for a new component | `src/utils/netlister/getComponentPins.ts` |
-| Add SPICE netlist generation for a component | `src/utils/netlister/generateNetlist.ts` |
-| Add/fix the visual schematic symbol | `src/components/symbols/MultisimSymbol.tsx` |
-| Fix a simulation bug | `src/utils/netlister/generateNetlist.ts` or `src/utils/spiceWorker.ts` |
-| Fix a waveform display bug | `src/components/Grapher.tsx` |
-| Fix a UI layout bug | `src/pages/Simulator.tsx` or the relevant component in `src/components/` |
+| Add SPICE netlist generation / `.subckt` | `src/utils/netlister/getComponentNetlist.ts` & `src/utils/netlister/subcktDefinitions.ts` |
+| Add/fix the visual schematic symbol | `src/components/symbols/geometry/extendedIcSymbols.ts` (or `MultisimSymbol.tsx`) |
+| Fix a simulation or `.asc`/`.cir` bug | `src/utils/spiceWorker.ts`, `src/utils/ltspiceAscImporter.ts`, or `src/utils/netlister/` |
+| Fix a waveform display bug | `src/components/Grapher.tsx` (uses `uPlot` canvas) |
+| Fix a UI layout or quick-edit bug | `src/pages/Simulator.tsx` or `src/components/InlineQuickEditor.tsx` |
 | Fix a store/state bug | `src/store/useSchematicStore.ts` |
 | Fix an AI diagnosis bug | `api/gemini.ts` or `src/components/AiExplainerPanel.tsx` |
 
@@ -63,11 +63,11 @@ npm run dev
 
 ## Adding a New Component (Checklist)
 
-- [ ] Add pin definitions in `src/utils/netlister/getComponentPins.ts`
-- [ ] Add SPICE netlist generation in `src/utils/netlister/generateNetlist.ts`
-- [ ] Add the visual symbol in `src/components/symbols/MultisimSymbol.tsx`
-- [ ] Add metadata / palette entry in `src/data/components.ts` and `src/components/ComponentPalette.tsx`
-- [ ] Add a vitest test verifying the generated netlist contains the correct SPICE component lines
+- [ ] Add metadata & pinout in `src/data/standardIcCatalog.ts` (and quarantine in `src/data/pinoutStubs.ts` if not SPICE-modeled)
+- [ ] Add pin coordinates in `src/utils/netlister/getComponentPins.ts`
+- [ ] Add SPICE instance mapping & `.subckt` in `src/utils/netlister/getComponentNetlist.ts` & `subcktDefinitions.ts`
+- [ ] Add visual shape in `src/components/symbols/geometry/extendedIcSymbols.ts` (or `MultisimSymbol.tsx`)
+- [ ] Add real `ngspice-wasm` convergence & behavioral checks in `src/utils/__tests__/subcktBehavioralMatrix.test.ts`
 - [ ] Test: place on canvas, wire, simulate, check output
 
 ---
