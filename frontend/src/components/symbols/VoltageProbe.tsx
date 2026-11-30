@@ -3,6 +3,7 @@ import type Konva from 'konva';
 import { Group, Rect, Text, Path } from 'react-konva';
 import { useSchematicStore } from '../../store/useSchematicStore';
 import { getSpiceNodeForPoint } from '../../utils/netlister';
+import { formatProbeBadge, summarizeSignalSeries } from '../../utils/probeMetrics';
 
 interface VoltageProbeProps {
   id: string;
@@ -10,7 +11,7 @@ interface VoltageProbeProps {
 }
 
 export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
-  const { simulationBuffer, playbackTime, components, wires, selectedProbeId, setSelectedProbe } = useSchematicStore();
+  const { simulationBuffer, playbackTime, isPlaying, components, wires, selectedProbeId, setSelectedProbe } = useSchematicStore();
   
   // Calculate Spice Node at this position
   const spiceNode = React.useMemo(() => {
@@ -21,28 +22,19 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
   
   if (simulationBuffer && simulationBuffer.length > 0) {
     const isAc = simulationBuffer.__plotType === 'ac';
-    
-    if (isAc) {
-      valueDisplay = "V: (AC)";
-    } else {
-      // Find the current point based on playbackTime
-      const activeData = simulationBuffer.filter((row) => row.time <= playbackTime);
-      const lastPoint = activeData.length > 0 ? activeData[activeData.length - 1] : simulationBuffer[0];
-      
-      const key1 = `v(${spiceNode})`;
-      const key2 = `V(${spiceNode})`;
-      if (lastPoint[key1] !== undefined) {
-        const val = lastPoint[key1];
-        valueDisplay = `V: ${val.toFixed(3)} V`;
-      } else if (lastPoint[key2] !== undefined) {
-        const val = lastPoint[key2];
-        valueDisplay = `V: ${val.toFixed(3)} V`;
-      } else if (spiceNode === '0') {
-        valueDisplay = "V: 0.000 V";
-      }
+    const isScrubbing = isPlaying || playbackTime > 0;
+    const summary = summarizeSignalSeries(
+      simulationBuffer,
+      [`v(${spiceNode})`, `V(${spiceNode})`, `v(${spiceNode.toLowerCase()})`],
+      playbackTime,
+    );
+    if (summary) {
+      valueDisplay = formatProbeBadge(summary, 'voltage', isAc, isScrubbing);
+    } else if (spiceNode === '0') {
+      valueDisplay = '0.00V';
     }
   } else if (spiceNode === '0') {
-    valueDisplay = "V: 0.000 V"; // Ground is always 0
+    valueDisplay = '0.00V'; // Ground is always 0
   }
 
   return (
@@ -64,9 +56,9 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
       {/* Selection Box */}
       {selectedProbeId === id && (
         <Rect
-          x={-38}
+          x={-42}
           y={-48}
-          width={76}
+          width={84}
           height={50}
           stroke="#3b82f6"
           strokeWidth={2}
@@ -82,9 +74,9 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
       />
       {/* Value Box */}
       <Rect
-        x={-35}
+        x={-39}
         y={-45}
-        width={70}
+        width={78}
         height={22}
         fill="#ecfdf5"
         stroke="#10b981"
@@ -95,9 +87,9 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
         shadowOffsetY={2}
       />
       <Text
-        x={-35}
+        x={-39}
         y={-40}
-        width={70}
+        width={78}
         text={valueDisplay}
         fontSize={11}
         fontFamily="monospace"
@@ -107,9 +99,9 @@ export const VoltageProbe: React.FC<VoltageProbeProps> = ({ id, position }) => {
       />
       {/* ID Label */}
       <Text
-        x={-35}
+        x={-39}
         y={-60}
-        width={70}
+        width={78}
         text={id}
         fontSize={10}
         fill="#6b7280"

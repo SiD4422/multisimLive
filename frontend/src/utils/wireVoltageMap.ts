@@ -69,12 +69,33 @@ export function buildWireVoltageResult(
 
   if (!row) return { wireColorMap, wireVoltageMap, maxV: 0 };
 
-  // Dynamic normalization: max |V| across all nodes in THIS timestep
+  // Compute dynamic max |V| and fallback peak |V| per node when t=0 starts at zero
+  const useSummaryFallback = playbackTime <= 0;
   let maxV = 0;
-  for (const key of Object.keys(row)) {
-    if (key.startsWith('v(') || key.startsWith('V(')) {
-      const v = Math.abs(row[key] ?? 0);
-      if (v > maxV) maxV = v;
+  const peakSignedByNode = new Map<string, number>();
+
+  if (useSummaryFallback) {
+    for (let i = 0; i < simulationBuffer.length; i++) {
+      const r = simulationBuffer[i];
+      for (const k of Object.keys(r)) {
+        if (k.startsWith('v(') || k.startsWith('V(')) {
+          const val = r[k] ?? 0;
+          const abs = Math.abs(val);
+          if (abs > maxV) maxV = abs;
+          const lower = k.toLowerCase();
+          const prev = peakSignedByNode.get(lower);
+          if (prev === undefined || abs > Math.abs(prev)) {
+            peakSignedByNode.set(lower, val);
+          }
+        }
+      }
+    }
+  } else {
+    for (const key of Object.keys(row)) {
+      if (key.startsWith('v(') || key.startsWith('V(')) {
+        const v = Math.abs(row[key] ?? 0);
+        if (v > maxV) maxV = v;
+      }
     }
   }
   if (maxV === 0) maxV = 1; // only guard against all-zero (no simulation / pure ground)
@@ -84,7 +105,13 @@ export function buildWireVoltageResult(
     if (spiceNode !== '0') {
       const key1 = `v(${spiceNode})`;
       const key2 = `V(${spiceNode})`;
-      voltage = row[key1] ?? row[key2] ?? 0;
+      const instant = row[key1] ?? row[key2];
+      if (useSummaryFallback && (instant === undefined || Math.abs(instant) < 0.01)) {
+        const peak = peakSignedByNode.get(key1.toLowerCase());
+        voltage = peak !== undefined && Math.abs(peak) >= 0.01 ? peak : (instant ?? 0);
+      } else {
+        voltage = instant ?? 0;
+      }
     }
     wireVoltageMap.set(wireId, voltage);
     wireColorMap.set(wireId, voltageToColor(voltage, maxV));

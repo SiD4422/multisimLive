@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import LZString from 'lz-string';
 import { MousePointer2, Settings, ZoomIn, ZoomOut, Undo, Redo, PanelLeftClose, PanelLeftOpen, FileCode, X, FolderOpen, CheckCircle2, AlertTriangle, BookOpen, Globe, Play, Square, RotateCw, Activity, Loader2, GitFork } from 'lucide-react';
 import { importSpiceNetlist, looksLikeSpiceNetlist } from '../utils/spiceImporter';
+import { importLtspiceAsc, looksLikeLtspiceAsc } from '../utils/ltspiceAscImporter';
 import SchematicEditor from '../components/SchematicEditor';
 import { useSchematicStore } from '../store/useSchematicStore';
 import { generateNetlist, getComponentPins } from '../utils/netlister';
@@ -441,11 +442,12 @@ function Simulator() {
     reader.onload = (event) => {
       const text = event.target?.result as string;
       if (!text) return;
-      if (!looksLikeSpiceNetlist(text)) {
-        showToast('This file does not look like a valid SPICE netlist (.cir). Try a JSON circuit file instead.', 'warning');
+      const isAsc = looksLikeLtspiceAsc(text) || /\.asc$/i.test(file.name);
+      if (!isAsc && !looksLikeSpiceNetlist(text)) {
+        showToast('Unsupported file. Drop a SPICE netlist (.cir) or LTspice schematic (.asc).', 'warning');
         return;
       }
-      const result = importSpiceNetlist(text);
+      const result = isAsc ? importLtspiceAsc(text) : importSpiceNetlist(text);
       const upperCmd = (result.analysisCommand || '').toUpperCase();
       const analysisMode = upperCmd.startsWith('.AC')
         ? 'ac'
@@ -464,12 +466,13 @@ function Simulator() {
         analysisMode,
       });
       importState(stateJson);
+      const sourceLabel = isAsc ? 'LTspice (.asc)' : 'SPICE netlist';
       const topologySummary = result.netLabelCount > 0
         ? `${result.wireCount} wires and ${result.netLabelCount} net labels`
         : `${result.wireCount} wires`;
       const msg = result.warnings.length > 0
-        ? `Imported ${result.componentCount} components (${topologySummary}). Note: ${result.warnings[0]}`
-        : `Imported ${result.componentCount} components with ${topologySummary} from SPICE netlist.`;
+        ? `Imported ${result.componentCount} components (${topologySummary}) from ${sourceLabel}. Note: ${result.warnings[0]}`
+        : `Imported ${result.componentCount} components with ${topologySummary} from ${sourceLabel}.`;
       showToast(msg, result.warnings.length > 0 ? 'warning' : 'success');
     };
     reader.readAsText(file);
@@ -657,10 +660,10 @@ function Simulator() {
         ref={fileInputRef}
         onChange={handleFileChange}
       />
-      {/* Hidden File Input for Importing SPICE .cir Netlists */}
+      {/* Hidden File Input for Importing SPICE .cir / LTspice .asc */}
       <input
         type="file"
-        accept=".cir,.sp,.net,.spice,.spi"
+        accept=".cir,.sp,.net,.spice,.spi,.asc"
         style={{ display: 'none' }}
         ref={cirFileInputRef}
         onChange={handleCirFileChange}

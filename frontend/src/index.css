@@ -1020,6 +1020,19 @@ body {
   }
 }
 
+.sim-header-more-wrap {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .sim-header-wide-only {
+    display: none !important;
+  }
+  .sim-header-more-wrap {
+    display: inline-flex !important;
+  }
+}
+
 /* ── Mobile Responsive Overrides (≤ 768px) ────────────────────── */
 .mobile-drawer-close,
 .mobile-bottom-bar {

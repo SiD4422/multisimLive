@@ -66,11 +66,21 @@ async function createNgspiceInstance(reportProgress?: ProgressReporter): Promise
       noExitRuntime: false,
     });
     const instance = mod as unknown as NgspiceModule;
-    try {
-      instance.FS.mkdir('/proc');
-    } catch {
-      // /proc may already exist in the Emscripten VFS
+    for (const dir of [
+      '/proc',
+      '/usr',
+      '/usr/local',
+      '/usr/local/share',
+      '/usr/local/share/ngspice',
+      '/usr/local/share/ngspice/scripts',
+    ]) {
+      try {
+        instance.FS.mkdir(dir);
+      } catch {
+        // Directory may already exist in Emscripten VFS
+      }
     }
+    instance.FS.writeFile('/usr/local/share/ngspice/scripts/spinit', '* NodeSim VFS spinit\n');
     instance.FS.writeFile('/proc/meminfo', 'MemTotal:       16384000 kB\nMemFree:         8192000 kB\nMemAvailable:    8192000 kB\n');
     return instance;
   } catch (err) {

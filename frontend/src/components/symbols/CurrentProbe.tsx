@@ -2,6 +2,7 @@ import type Konva from 'konva';
 import { Group, Text, Path, Rect } from 'react-konva';
 import type { Point } from '../../store/useSchematicStore';
 import { useSchematicStore } from '../../store/useSchematicStore';
+import { formatProbeBadge, summarizeSignalSeries } from '../../utils/probeMetrics';
 
 interface CurrentProbeProps {
   id: string;
@@ -9,7 +10,7 @@ interface CurrentProbeProps {
 }
 
 export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
-  const { simulationBuffer, playbackTime, selectedProbeId, setSelectedProbe, updateProbePosition } = useSchematicStore();
+  const { simulationBuffer, playbackTime, isPlaying, selectedProbeId, setSelectedProbe, updateProbePosition } = useSchematicStore();
   
   // ngspice outputs branch current for a voltage source "V_PROBE_PR2" as "v_probe_pr2#branch"
   const idLower = id.toLowerCase();
@@ -21,30 +22,14 @@ export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
   
   if (simulationBuffer && simulationBuffer.length > 0) {
     const isAc = simulationBuffer.__plotType === 'ac';
-    if (isAc) {
-      currentDisplay = "A: (AC)";
-    } else {
-      const activeData = simulationBuffer.filter((row) => row.time <= playbackTime);
-      const lastPoint = activeData.length > 0 ? activeData[activeData.length - 1] : simulationBuffer[0];
-      
-      // Try all key variants
-      const val = lastPoint[currentKey1] ?? lastPoint[currentKey2] ?? lastPoint[currentKey3];
-      if (val !== undefined) {
-        // Show absolute value of current with correct unit
-        const absVal = Math.abs(val);
-        if (absVal === 0) {
-          currentDisplay = `A: 0.000 A`;
-        } else if (absVal >= 1 || absVal === 0) {
-          currentDisplay = `A: ${val.toFixed(4)} A`;
-        } else if (absVal >= 0.001) {
-          currentDisplay = `A: ${(val * 1000).toFixed(3)} mA`;
-        } else {
-          currentDisplay = `A: ${val.toExponential(3)} A`;
-        }
-      } else {
-        // Debug: log all available keys so we can see what ngspice actually returned
-        console.log('[CurrentProbe] Available keys:', Object.keys(lastPoint), 'Looking for:', currentKey1);
-      }
+    const isScrubbing = isPlaying || playbackTime > 0;
+    const summary = summarizeSignalSeries(
+      simulationBuffer,
+      [currentKey1, currentKey2, currentKey3],
+      playbackTime,
+    );
+    if (summary) {
+      currentDisplay = formatProbeBadge(summary, 'current', isAc, isScrubbing);
     }
   }
 
@@ -71,9 +56,9 @@ export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
       {/* Selection Box */}
       {isSelected && (
         <Rect
-          x={-38}
+          x={-42}
           y={-58}
-          width={76}
+          width={84}
           height={60}
           stroke="#3b82f6"
           strokeWidth={2}
@@ -91,9 +76,9 @@ export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
       
       {/* Value Box (Matches VoltageProbe but offset for the circle) */}
       <Rect
-        x={-35}
+        x={-39}
         y={-45}
-        width={70}
+        width={78}
         height={22}
         fill="#ecfdf5"
         stroke="#10b981"
@@ -105,9 +90,9 @@ export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
       />
       
       <Text
-        x={-35}
+        x={-39}
         y={-40}
-        width={70}
+        width={78}
         text={currentDisplay}
         fontSize={11}
         fontFamily="monospace"
