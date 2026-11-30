@@ -58,6 +58,7 @@ describe('Sprint 2 quality, worker MIME, mobile layout, and inline quick-edit gu
 
     expect(editorSrc).toContain('import { InlineQuickEditor }');
     expect(editorSrc).toContain('setEditingComponentId(comp.id)');
+    expect(editorSrc).toContain('e.cancelBubble = true');
     expect(editorSrc).toContain("id: 'edit'");
     expect(quickSrc).toContain('QUICK_PRESETS');
     expect(quickSrc).toContain('isMultiTokenType');

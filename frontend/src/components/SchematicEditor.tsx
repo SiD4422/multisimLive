@@ -1003,13 +1003,11 @@ export default function SchematicEditor() {
     } else {
       setSelectedComponent(compId);
       setSelectedComponentIds([]);
-      setIsConfigOpen(true);
     }
-  }, [toggleSelectedComponentId, setSelectedComponent, setSelectedComponentIds, setIsConfigOpen]);
+  }, [toggleSelectedComponentId, setSelectedComponent, setSelectedComponentIds]);
 
   const handleCompDragStart = useCallback((comp: SchematicComponent) => {
     setSelectedComponent(comp.id);
-    setIsConfigOpen(true);
 
     const pins = getComponentPins(comp);
     const attachedWires: { wireId: string; pointIndex: number; startX: number; startY: number }[] = [];
@@ -1038,7 +1036,7 @@ export default function SchematicEditor() {
       startY: comp.position.y,
       attachedWires,
     };
-  }, [setSelectedComponent, setIsConfigOpen]);
+  }, [setSelectedComponent]);
 
   const handleCompDragMove = useCallback((comp: SchematicComponent, e: Konva.KonvaEventObject<DragEvent>) => {
     applyEdgeAutoPan(e);
@@ -1138,7 +1136,17 @@ export default function SchematicEditor() {
             useSchematicStore.getState().updateComponentProp(comp.id, 'closed', newClosed);
           }
         }}
-        onDblClick={() => {
+        onDblClick={(e) => {
+          e.cancelBubble = true;
+          setSelectedComponent(comp.id);
+          if (comp.type === 'Ground' || comp.type === 'TextAnnotation') {
+            setIsConfigOpen(true);
+          } else {
+            setEditingComponentId(comp.id);
+          }
+        }}
+        onDblTap={(e) => {
+          e.cancelBubble = true;
           setSelectedComponent(comp.id);
           if (comp.type === 'Ground' || comp.type === 'TextAnnotation') {
             setIsConfigOpen(true);
@@ -1747,11 +1755,11 @@ export default function SchematicEditor() {
             compId = selectedComponentId;
           }
           
-          if (!compId || pendingComponent || wirePoints || touchWireStart) return null;
-          
+          if (!compId || pendingComponent || wirePoints || touchWireStart || editingComponentId === compId) return null;
+
           const comp = components.find(c => c.id === compId);
           if (!comp) return null;
-          
+
           const rawX = comp.position.x * scale + stagePos.x;
           const rawY = comp.position.y * scale + stagePos.y - (40 * scale) - 20;
           const screenX = dimensions.width > 0 ? Math.min(Math.max(rawX, 68), dimensions.width - 68) : rawX;
@@ -1775,6 +1783,37 @@ export default function SchematicEditor() {
                 pointerEvents: 'auto'
               }}
             >
+              {comp.type !== 'Ground' && comp.type !== 'TextAnnotation' && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Quick edit value"
+                    title="Quick edit value"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingComponentId(comp.id);
+                    }}
+                    style={{
+                      background: 'rgba(22, 163, 74, 0.22)',
+                      border: '1px solid rgba(74, 222, 128, 0.4)',
+                      color: '#86efac',
+                      cursor: 'pointer',
+                      padding: '4px 8px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      borderRadius: '5px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      fontFamily: 'monospace',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {comp.value || comp.id} ✎
+                  </button>
+                  <div style={{ width: '1px', background: '#374151', margin: '4px 2px' }}></div>
+                </>
+              )}
               <button
                 type="button"
                 aria-label="Inspect or edit component properties"
