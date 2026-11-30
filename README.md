@@ -16,12 +16,12 @@
 ## Features
 
 - **Real SPICE engine (ngspice WASM)** — Transient analysis, AC frequency sweeps (Bode plots), DC sweeps, DC operating points, `.step` parametric sweeps, `.noise` spectral noise, and `.step temp` thermal sweeps executed locally in your browser with zero server queues
-- **261+ verified SPICE & behavioral models** — Analog, power, digital logic gates, flip-flops/counters, thyristors (`SCR`, `TRIAC`), PWM controllers (`SG3525`, `UC3842`), and precision references (with **83 non-SPICE MCU/I2C/SPI peripherals** clearly quarantined as pinout-only schematic stubs)
+- **269+ verified SPICE & behavioral models** — Analog, power, digital logic gates, flip-flops/counters, thyristors (`SCR`, `TRIAC`), PWM controllers (`SG3525`, `UC3842`), and precision references (with **75 non-SPICE MCU/I2C/SPI peripherals** clearly quarantined as pinout-only schematic stubs)
 - **Interactive Canvas waveform grapher & live mode** — Lightweight Canvas-based `uPlot` waveforms with cursors, FFT spectrum view, 1-click inline component value popovers & sliders with ghost-trace overlays, 60 FPS animated current-flow visualization, and PNG/CSV export
 - **LTspice `.asc`, raw `.cir` & custom `.lib` import** — Open LTspice `.asc` schematics, import SPICE `.cir`/`.sp`/`.net` netlists, paste vendor `.subckt` models, or export to KiCad `.net`
 - **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
 - **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
-- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **420 automated tests** (`ngspice-wasm` real solver checks)
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **421 automated tests** (`ngspice-wasm` real solver checks)
 
 ---
 

@@ -9,8 +9,6 @@ const PROTOCOL_MODULE_STUB_NOTE =
   'Pinout layout & static/passive stub only. Digital I2C/SPI protocol state machines are not simulated in SPICE.';
 const SENSOR_STUB_NOTE =
   'Pinout layout & static electrical stub only. Physical sensing (temperature, gas, motion, distance, IMU) is not modeled dynamically in SPICE.';
-const SEQUENTIAL_STUB_NOTE =
-  'Pinout layout & static/reset stub only. Multi-stage ripple/synchronous counter or PISO shifting is not implemented in SPICE.';
 const POWER_GENERATOR_STUB_NOTE =
   'Pinout layout & fixed-frequency/fixed-rail stub only. External timing passives or closed-loop inductor switching are not modeled in SPICE.';
 
@@ -105,16 +103,6 @@ export const PINOUT_STUB_NOTES: Record<string, string> = {
   ic_cd4047: POWER_GENERATOR_STUB_NOTE,
   ic_ne566: POWER_GENERATOR_STUB_NOTE,
   ic_lm567: POWER_GENERATOR_STUB_NOTE,
-
-  // Unimplemented Multi-Bit Counter & Shift Register Stubs
-  ic_74hc590: SEQUENTIAL_STUB_NOTE,
-  ic_cd4060: SEQUENTIAL_STUB_NOTE,
-  ic_74hc166: SEQUENTIAL_STUB_NOTE,
-  ic_74hc160: SEQUENTIAL_STUB_NOTE,
-  ic_74hc191: SEQUENTIAL_STUB_NOTE,
-  ic_74hc192: SEQUENTIAL_STUB_NOTE,
-  ic_74hc193: SEQUENTIAL_STUB_NOTE,
-  ic_74hc299: SEQUENTIAL_STUB_NOTE,
 };
 
 export function isPinoutStubComponent(typeId: string): boolean {

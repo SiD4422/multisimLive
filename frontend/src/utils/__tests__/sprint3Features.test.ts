@@ -163,6 +163,6 @@ TEXT 96 40 Left 2 !.tran 3m
     expect(editorSrc).toContain('if (nearProbe) return null;');
 
     expect(standardICLibrary.length).toBeGreaterThanOrEqual(280);
-    expect(Object.keys(PINOUT_STUB_NOTES).length).toBeGreaterThanOrEqual(80);
+    expect(Object.keys(PINOUT_STUB_NOTES).length).toBe(75);
   });
 });

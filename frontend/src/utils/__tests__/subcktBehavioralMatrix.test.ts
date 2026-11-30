@@ -1237,5 +1237,72 @@ Rout outp 0 10k
       expect(firstBlockSeries(r163, 'v(q0)').find((p) => p.t >= 70e-6)!.v).toBeLessThan(0.5);
       expect(firstBlockSeries(r163, 'v(q2)').find((p) => p.t >= 570e-6)!.v).toBeGreaterThan(3.5);
     });
+
+    it('simulates all 8 promoted sequential counters & shift registers in ngspice', async () => {
+      const decodeNibble = (rows: Array<Record<string, number>>, atSec: number, keys: string[]): number => {
+        const row = rows.find((r) => r.time >= atSec);
+        if (!row) return -1;
+        return keys.reduce((acc, k, idx) => acc + ((row[k] ?? 0) > 2.5 ? 1 << idx : 0), 0);
+      };
+
+      const d4060 = resolveSubcktDeps(['CD4060']);
+      const r4060 = await runSpiceSimulationNode(
+        `* cd4060\n${d4060}\nVdd vdd 0 5\nVrst rst 0 PULSE(5 0 20u 1u 1u 10m 20m)\nVclk osc1 0 PULSE(0 5 50u 1u 1u 19u 40u)\nX1 osc1 osc2 rst q4 q5 q6 q7 q8 q9 q10 q14 vdd 0 CD4060\n.tran 4u 1200u\n.print tran v(osc1) v(q4)\n.end`
+      );
+      const q4Series = firstBlockSeries(r4060, 'v(q4)');
+      const q4Edges = q4Series.filter((p, i) => i > 0 && p.v > 2.5 && q4Series[i - 1].v <= 2.5).map((p) => p.t);
+      expect(q4Edges.length).toBeGreaterThanOrEqual(2);
+      expect(q4Edges[1] - q4Edges[0]).toBeGreaterThan(600e-6);
+      expect(q4Edges[1] - q4Edges[0]).toBeLessThan(680e-6);
+
+      const d590 = resolveSubcktDeps(['HC590_SUB']);
+      const r590 = await runSpiceSimulationNode(
+        `* hc590\n${d590}\nVcc vcc 0 5\nVmr mr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVcclk cclk 0 PULSE(0 5 50u 2u 2u 48u 100u)\nVrclk rclk 0 PULSE(0 5 570u 2u 2u 40u 10m)\nX1 qa qb qc qd qe qf qg qh rco cclk rclk 0 mr vcc 0 HC590_SUB\n.tran 5u 650u\n.print tran v(qa) v(qb) v(qc)\n.end`
+      );
+      expect(decodeNibble(r590, 500e-6, ['v(qa)', 'v(qb)', 'v(qc)'])).toBe(0);
+      expect(decodeNibble(r590, 600e-6, ['v(qa)', 'v(qb)', 'v(qc)'])).toBe(6);
+
+      const d160 = resolveSubcktDeps(['HC160_SUB']);
+      const r160 = await runSpiceSimulationNode(
+        `* hc160\n${d160}\nVcc vcc 0 5\nVmr mr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp mr vcc vcc vcc 0 q0 q1 q2 q3 tc vcc 0 HC160_SUB\n.tran 5u 1020u\n.print tran v(q0) v(q3) v(tc)\n.end`
+      );
+      expect(firstBlockSeries(r160, 'v(q0)').find((p) => p.t >= 870e-6)!.v).toBeGreaterThan(3.5);
+      expect(firstBlockSeries(r160, 'v(q3)').find((p) => p.t >= 870e-6)!.v).toBeGreaterThan(3.5);
+      expect(firstBlockSeries(r160, 'v(tc)').find((p) => p.t >= 870e-6)!.v).toBeGreaterThan(3.5);
+      expect(firstBlockSeries(r160, 'v(q0)').find((p) => p.t >= 970e-6)!.v).toBeLessThan(0.5);
+      expect(firstBlockSeries(r160, 'v(q3)').find((p) => p.t >= 970e-6)!.v).toBeLessThan(0.5);
+
+      const d166 = resolveSubcktDeps(['HC166_SUB']);
+      const r166 = await runSpiceSimulationNode(
+        `* hc166\n${d166}\nVcc vcc 0 5\nVmr mr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVpe pe 0 PULSE(0 5 120u 2u 2u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp 0 pe mr 0 vcc q7 vcc 0 HC166_SUB\n.tran 5u 920u\n.print tran v(q7)\n.end`
+      );
+      expect(firstBlockSeries(r166, 'v(q7)').find((p) => p.t >= 770e-6)!.v).toBeGreaterThan(3.5);
+      expect(firstBlockSeries(r166, 'v(q7)').find((p) => p.t >= 860e-6)!.v).toBeLessThan(0.5);
+
+      const d191 = resolveSubcktDeps(['HC191_SUB']);
+      const r191 = await runSpiceSimulationNode(
+        `* hc191\n${d191}\nVcc vcc 0 5\nVpl pl 0 PULSE(0 5 20u 1u 1u 10m 20m)\nVud ud 0 PULSE(0 5 220u 2u 2u 10m 20m)\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp ud 0 pl vcc q0 q1 q2 q3 tc vcc 0 HC191_SUB\n.tran 5u 350u\n.print tran v(q0) v(q1)\n.end`
+      );
+      expect([30, 70, 170, 270].map((u) => decodeNibble(r191, u * 1e-6, ['v(q0)', 'v(q1)']))).toEqual([1, 2, 3, 2]);
+
+      const d192 = resolveSubcktDeps(['HC192_SUB']);
+      const r192 = await runSpiceSimulationNode(
+        `* hc192\n${d192}\nVcc vcc 0 5\nVmr mr 0 PULSE(5 0 20u 1u 1u 10m 20m)\nVcpu cpu 0 PWL(0 5 50u 5 52u 0 90u 0 92u 5 150u 5 152u 0 190u 0 192u 5 500u 5)\nVcpd cpd 0 PWL(0 5 250u 5 252u 0 290u 0 292u 5 500u 5)\nVpl pl 0 5\nX1 cpu cpd mr pl 0 q0 q1 q2 q3 tcu tcd vcc 0 HC192_SUB\n.tran 5u 340u\n.print tran v(q0) v(q1)\n.end`
+      );
+      expect([30, 120, 220, 320].map((u) => decodeNibble(r192, u * 1e-6, ['v(q0)', 'v(q1)']))).toEqual([0, 1, 2, 1]);
+
+      const d193 = resolveSubcktDeps(['HC193_SUB']);
+      const r193 = await runSpiceSimulationNode(
+        `* hc193\n${d193}\nVcc vcc 0 5\nVmr mr 0 PULSE(5 0 20u 1u 1u 10m 20m)\nVcpu cpu 0 PWL(0 5 50u 5 52u 0 90u 0 92u 5 150u 5 152u 0 190u 0 192u 5 500u 5)\nVcpd cpd 0 PWL(0 5 250u 5 252u 0 290u 0 292u 5 500u 5)\nVpl pl 0 5\nX1 cpu cpd mr pl 0 0 0 0 q0 q1 q2 q3 tcu tcd vcc 0 HC193_SUB\n.tran 5u 340u\n.print tran v(q0) v(q1)\n.end`
+      );
+      expect([30, 120, 220, 320].map((u) => decodeNibble(r193, u * 1e-6, ['v(q0)', 'v(q1)']))).toEqual([0, 1, 2, 1]);
+
+      const d299 = resolveSubcktDeps(['HC299_SUB']);
+      const r299 = await runSpiceSimulationNode(
+        `* hc299\n${d299}\nVcc vcc 0 5\nVmr mr 0 PULSE(0 5 10u 1u 1u 10m 20m)\nVq0_drv q0_src 0 PULSE(5 0 110u 2u 2u 10m 20m)\nRq0 q0_src q0 100\nVcp cp 0 PULSE(0 5 50u 2u 2u 48u 100u)\nX1 cp mr vcc 0 0 0 q0 q7 vcc 0 HC299_SUB\n.tran 5u 900u\n.print tran v(q7)\n.end`
+      );
+      expect(firstBlockSeries(r299, 'v(q7)').find((p) => p.t >= 770e-6)!.v).toBeGreaterThan(3.5);
+      expect(firstBlockSeries(r299, 'v(q7)').find((p) => p.t >= 860e-6)!.v).toBeLessThan(0.5);
+    }, 30000);
   });
 });

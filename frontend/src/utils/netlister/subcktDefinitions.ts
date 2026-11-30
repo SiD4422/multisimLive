@@ -1,4 +1,62 @@
 // Auto-extracted SPICE subcircuit library for netlisting.
+/** Shared dual-clock up/down synchronous counter generator for 74HC192 (BCD 0..9) and 74HC193 (binary 0..15). */
+function buildDualClockCounter(isBcd: boolean): string {
+  const name = isBcd ? 'HC192_SUB' : 'HC193_SUB';
+  const ports = isBcd
+    ? 'CPU CPD MR PL D0 Q0 Q1 Q2 Q3 TCU TCD VCC GND'
+    : 'CPU CPD MR PL P0 P1 P2 P3 Q0 Q1 Q2 Q3 TCU TCD VCC GND';
+  const maxVal = isBcd ? 9 : 15;
+  const senseBits = [0, 1, 2, 3]
+    .map((i) => `B_b${i} b${i} GND V = (V(Q${i},GND) > 0.5*V(vhi,GND)) ? 1 : 0\nR_b${i} b${i} GND 1Meg`)
+    .join('\n');
+  const stageCells = [0, 1, 2, 3]
+    .map((i) => {
+      const loadHigh = isBcd ? (i === 0 ? ' && V(D0,GND) > 0.5*V(vhi,GND)' : ' && 0 > 1') : ` && V(P${i},GND) > 0.5*V(vhi,GND)`;
+      const loadLow = isBcd ? (i === 0 ? ' && V(D0,GND) <= 0.5*V(vhi,GND)' : '') : ` && V(P${i},GND) <= 0.5*V(vhi,GND)`;
+      return [
+        `B_p${i} p_${i} GND V = (V(MR,GND) < 0.5*V(vhi,GND) && V(PL,GND) < 0.5*V(vhi,GND)${loadHigh}) ? 0 : V(vhi,GND)`,
+        `B_c${i} c_${i} GND V = (V(MR,GND) > 0.5*V(vhi,GND) || (V(PL,GND) < 0.5*V(vhi,GND)${loadLow})) ? 0 : V(vhi,GND)`,
+        `R_p${i} p_${i} GND 1Meg`,
+        `R_c${i} c_${i} GND 1Meg`,
+        `X_${i} n${i} clk_c p_${i} c_${i} Q${i} q${i}b vhi GND DFF_7474`,
+      ].join('\n');
+    })
+    .join('\n');
+
+  return `.subckt ${name} ${ports}
+* 74HC${isBcd ? '192 BCD (0..9)' : '193 binary (0..15)'} dual-clock sync up/down counter (rising CPU counts UP, rising CPD counts DOWN, async MR/PL)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_dir dir_drv GND V = (V(CPU,GND) < 0.5*V(vhi,GND)) ? 1 : ((V(CPD,GND) < 0.5*V(vhi,GND)) ? 0 : V(dir,GND))
+R_dir dir_drv dir 50
+C_dir dir GND 50p
+B_up up GND V = (V(dir,GND) > 0.5) ? 1 : 0
+R_up up GND 1Meg
+B_clk clk_c GND V = (V(CPU,GND) > 0.5*V(vhi,GND) && V(CPD,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
+R_clk clk_c GND 1Meg
+${senseBits}
+B_cur cur GND V = V(b0,GND) + 2*V(b1,GND) + 4*V(b2,GND) + 8*V(b3,GND)
+R_cur cur GND 1Meg
+B_nxt nxt GND V = (V(up,GND) > 0.5) ? ((V(cur,GND) > ${maxVal - 0.5}) ? 0 : (V(cur,GND) + 1)) : ((V(cur,GND) < 0.5) ? ${maxVal} : (V(cur,GND) - 1))
+R_nxt nxt GND 1Meg
+B_n3 n3 GND V = (V(nxt,GND) > 7.5) ? V(vhi,GND) : 0
+B_r3 r3 GND V = (V(nxt,GND) > 7.5) ? (V(nxt,GND) - 8) : V(nxt,GND)
+B_n2 n2 GND V = (V(r3,GND) > 3.5) ? V(vhi,GND) : 0
+B_r2 r2 GND V = (V(r3,GND) > 3.5) ? (V(r3,GND) - 4) : V(r3,GND)
+B_n1 n1 GND V = (V(r2,GND) > 1.5) ? V(vhi,GND) : 0
+B_n0 n0 GND V = ((V(nxt,GND) - 2*V(n1,GND)/V(vhi,GND) - 4*V(n2,GND)/V(vhi,GND) - 8*V(n3,GND)/V(vhi,GND)) > 0.5) ? V(vhi,GND) : 0
+R_r3 r3 GND 1Meg
+R_r2 r2 GND 1Meg
+R_n0 n0 GND 1Meg
+R_n1 n1 GND 1Meg
+R_n2 n2 GND 1Meg
+R_n3 n3 GND 1Meg
+${stageCells}
+B_tcu TCU GND V = (V(cur,GND) > ${maxVal - 0.5} && V(CPU,GND) < 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_tcd TCD GND V = (V(cur,GND) < 0.5 && V(CPD,GND) < 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+.ends ${name}`;
+}
+
 export const SUBCKT_DEFINITIONS: Record<string, string> = {
   NAND2: `.subckt NAND2 A B Y GND
 B_E1 Y GND V = (V(A) > 1.5 && V(B) > 1.5) ? 0 : 5
@@ -748,20 +806,18 @@ Rcs CS GND 10Meg
 .ends MAX7219`,
 
   CD4060: `.subckt CD4060 OSC1 OSC2 RST Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q14 VDD VSS
-* CD4060 oscillator + 14-stage counter
-* Oscillator drives internal chain; outputs are /2^n of osc freq
-* Simplified: outputs toggle based on time (100kHz osc)
-Bosc osc_int VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000*time)>0 ? V(VDD,VSS)*0.9 : 0)
-* Each Q output is successive divide-by-2 of the oscillator
-Bq4 Q4 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/16*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq5 Q5 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/32*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq6 Q6 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/64*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq7 Q7 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/128*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq8 Q8 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/256*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq9 Q9 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/512*time)>0 ? V(VDD,VSS)*0.9 : 0)
-Bq10 Q10 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/1024*time)>0? V(VDD,VSS)*0.9 : 0)
-Bq14 Q14 VSS V = (V(RST,VSS)>1) ? 0 : (sin(2*3.14159*100000/16384*time)>0?V(VDD,VSS)*0.9 : 0)
-Rvdd VDD VSS 100Meg
+* CD4060 14-stage ripple counter + oscillator inverter (Q4=/16 .. Q14=/16384, active-high async RST)
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_osc2 OSC2 VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)*(0.5 + 0.5*tanh(20*(0.5*V(vhi,VSS) - V(OSC1,VSS))))
+R_osc1 OSC1 VSS 100Meg
+B_clrb clrb VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_clrb clrb VSS 1Meg
+${[
+  ['q1', 'OSC1'], ['q2', 'q1'], ['q3', 'q2'], ['Q4', 'q3'], ['Q5', 'Q4'],
+  ['Q6', 'Q5'], ['Q7', 'Q6'], ['Q8', 'Q7'], ['Q9', 'Q8'], ['Q10', 'Q9'],
+  ['q11', 'Q10'], ['q12', 'q11'], ['q13', 'q12'], ['Q14', 'q13'],
+].map(([q, clk], idx) => `X_${idx + 1} qb${idx + 1} ${clk} vhi clrb ${q} qb${idx + 1} vhi VSS DFF_NEG_INT`).join('\n')}
 .ends CD4060`,
 
   MCP3208: `.subckt MCP3208 CH0 CH1 CH2 CH3 CH4 CH5 CH6 CH7 CS DIN DOUT CLK VREF VDD AGND DGND
@@ -1108,18 +1164,18 @@ S_dis DISCH GND dis_gate GND SMODTLC
 .ends TLC555_SUB`,
 
   HC590_SUB: `.subckt HC590_SUB QA QB QC QD QE QF QG QH RCO CCLK RCLK OE MR VCC GND
-* 74HC590 stub: 8-bit counter with output register
-R1 VCC GND 10k
-* Outputs stub low
-B1 QA GND V = 0
-B2 QB GND V = 0
-B3 QC GND V = 0
-B4 QD GND V = 0
-B5 QE GND V = 0
-B6 QF GND V = 0
-B7 QG GND V = 0
-B8 QH GND V = 0
-B9 RCO GND V = 0
+* 74HC590 8-bit binary counter (rising CCLK, async low MR) + RCLK output register + active-low OE/RCO
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_cclkb cclkb GND V = (V(CCLK,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_cclkb cclkb GND 1Meg
+${Array.from({ length: 8 }, (_, i) => `X_c${i} c${i}b ${i === 0 ? 'cclkb' : `c${i - 1}`} vhi MR c${i} c${i}b vhi GND DFF_NEG_INT`).join('\n')}
+${Array.from({ length: 8 }, (_, i) => `X_r${i} c${i} RCLK vhi vhi r${i} r${i}b vhi GND DFF_7474`).join('\n')}
+${Array.from({ length: 8 }, (_, i) => {
+  const p = `Q${String.fromCharCode(65 + i)}`;
+  return `B_oe${i} ${p} GND I = (V(OE,GND) < 0.5*V(vhi,GND)) ? V(${p},r${i})/10 : V(${p},GND)/1e8\nR_${p} ${p} GND 100Meg`;
+}).join('\n')}
+B_rco RCO GND V = (${Array.from({ length: 8 }, (_, i) => `V(c${i},GND)>0.5*V(vhi,GND)`).join(' && ')}) ? 0 : V(vhi,GND)
 .ends HC590_SUB`,
 
   ADS1115_SUB: `.subckt ADS1115_SUB VDD GND SCL SDA ADDR ALRT AIN0 AIN1
@@ -1345,16 +1401,7 @@ B_ALT ALT GND V = ((( (V(A0,GND)>2?1:0) + (V(A1,GND)>2?2:0) + (V(A2,GND)>2?4:0) 
 R_PWR VCC GND 100k
 .ends HC85_SUB`,
 
-  HC193_SUB: `.subckt HC193_SUB CPU CPD MR PL P0 P1 P2 P3 Q0 Q1 Q2 Q3 TCU TCD VCC GND
-* 74HC193 4-bit synchronous up/down counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)>2) ? (0) : (((V(PL,GND)<0.8) ? (V(P0,GND)) : (0))))
-B1 Q1 GND V = ((V(MR,GND)>2) ? (0) : (((V(PL,GND)<0.8) ? (V(P1,GND)) : (0))))
-B2 Q2 GND V = ((V(MR,GND)>2) ? (0) : (((V(PL,GND)<0.8) ? (V(P2,GND)) : (0))))
-B3 Q3 GND V = ((V(MR,GND)>2) ? (0) : (((V(PL,GND)<0.8) ? (V(P3,GND)) : (0))))
-B_TCU TCU GND V = V(VCC,GND)
-B_TCD TCD GND V = V(VCC,GND)
-.ends HC193_SUB`,
+  HC193_SUB: buildDualClockCounter(false),
 
   MAX6675_SUB: `.subckt MAX6675_SUB GND T_NEG T_POS VCC SCK CS SO
 * MAX6675 thermocouple ADC stub with SPI serial output
@@ -1757,13 +1804,21 @@ X_q3 q3b Q2  vhi clrb Q3 q3b vhi GND DFF_NEG_INT
 .ends HC93_SUB`,
 
   HC160_SUB: `.subckt HC160_SUB CP MR PE CEP CET D0 Q0 Q1 Q2 Q3 TC VCC GND
-* 74HC160 sync BCD counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (0))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B_TC TC GND V = 0
+* 74HC160 4-bit synchronous BCD counter (0..9, async active-low MR, sync load PE, enable CEP & CET)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_en en GND V = (V(CEP,GND) > 0.5*V(vhi,GND) && V(CET,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_en en GND 1Meg
+B_pe pe_n GND V = (V(PE,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+R_pe pe_n GND 1Meg
+B_is9 is9 GND V = (V(Q3,GND) > 0.5*V(vhi,GND) && V(Q2,GND) <= 0.5*V(vhi,GND) && V(Q1,GND) <= 0.5*V(vhi,GND) && V(Q0,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_is9 is9 GND 1Meg
+B_d0 d0n GND V = (V(pe_n,GND) > 0.5) ? V(D0,GND) : ((V(en,GND) > 0.5) ? ((V(Q0,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)) : V(Q0,GND))
+B_d1 d1n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? ((V(is9,GND) > 0.5) ? 0 : (((V(Q1,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0)) : V(Q1,GND))
+B_d2 d2n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? ((V(is9,GND) > 0.5) ? 0 : (((V(Q2,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0)) : V(Q2,GND))
+B_d3 d3n GND V = (V(pe_n,GND) > 0.5) ? 0 : ((V(en,GND) > 0.5) ? ((V(is9,GND) > 0.5) ? 0 : (((V(Q3,GND) > 0.5*V(vhi,GND)) != (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q2,GND) > 0.5*V(vhi,GND))) ? V(vhi,GND) : 0)) : V(Q3,GND))
+${[0, 1, 2, 3].map((i) => `R_d${i} d${i}n GND 1Meg\nX_${i} d${i}n CP vhi MR Q${i} q${i}b vhi GND DFF_7474`).join('\n')}
+B_tc TC GND V = (V(is9,GND) > 0.5 && V(CET,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0
 .ends HC160_SUB`,
 
   HC161_SUB: `.subckt HC161_SUB CP MR PE CEP CET D0 Q0 Q1 Q2 Q3 TC VCC GND
@@ -1815,37 +1870,69 @@ B_tc TC GND V = (V(Q0,GND) > 0.5*V(vhi,GND) && V(Q1,GND) > 0.5*V(vhi,GND) && V(Q
 .ends HC163_SUB`,
 
   HC166_SUB: `.subckt HC166_SUB CP CE PE MR DS D0 Q7 VCC GND
-* 74HC166 8-bit PISO shift register stub
-R_PWR VCC GND 100k
-B_Q7 Q7 GND V = ((V(MR,GND)<0.8) ? (0) : (V(DS,GND)))
+* 74HC166 8-bit sync parallel/serial shift register (async low MR, sync low PE loads D0 into stage 0, rising CP when CE=0)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_clk clk_eff GND V = (V(CE,GND) < 0.5*V(vhi,GND)) ? V(CP,GND) : 0
+R_clk clk_eff GND 1Meg
+B_pe pe_n GND V = (V(PE,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+R_pe pe_n GND 1Meg
+B_d0n d0n GND V = (V(pe_n,GND) > 0.5) ? V(D0,GND) : V(DS,GND)
+${[1, 2, 3, 4, 5, 6, 7].map((i) => `B_d${i}n d${i}n GND V = (V(pe_n,GND) > 0.5) ? 0 : V(s${i - 1},GND)`).join('\n')}
+${Array.from({ length: 8 }, (_, i) => `R_d${i}n d${i}n GND 1Meg\nX_${i} d${i}n clk_eff vhi MR ${i === 7 ? 'Q7' : `s${i}`} qb${i} vhi GND DFF_7474`).join('\n')}
 .ends HC166_SUB`,
 
   HC191_SUB: `.subckt HC191_SUB CP UD CE PL D0 Q0 Q1 Q2 Q3 TC VCC GND
-* 74HC191 sync up/down counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(PL,GND)<0.8) ? (V(D0,GND)) : (0))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B_TC TC GND V = 0
+* 74HC191 4-bit sync up/down binary counter (UD=0 up, UD=1 down; async low PL loads D0; enable CE=0)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_clk clk_eff GND V = (V(CE,GND) < 0.5*V(vhi,GND) && V(PL,GND) > 0.5*V(vhi,GND)) ? V(CP,GND) : 0
+R_clk clk_eff GND 1Meg
+B_dn dn GND V = (V(UD,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_dn dn GND 1Meg
+${[0, 1, 2, 3].map((i) => `B_b${i} b${i} GND V = (V(Q${i},GND) > 0.5*V(vhi,GND)) ? 1 : 0\nR_b${i} b${i} GND 1Meg`).join('\n')}
+B_d0 d0n GND V = (V(b0,GND) < 0.5) ? V(vhi,GND) : 0
+B_d1 d1n GND V = ((V(dn,GND) < 0.5) ? ((V(b1,GND)>0.5) != (V(b0,GND)>0.5)) : ((V(b1,GND)>0.5) != (V(b0,GND)<0.5))) ? V(vhi,GND) : 0
+B_d2 d2n GND V = ((V(dn,GND) < 0.5) ? ((V(b2,GND)>0.5) != (V(b0,GND)>0.5 && V(b1,GND)>0.5)) : ((V(b2,GND)>0.5) != (V(b0,GND)<0.5 && V(b1,GND)<0.5))) ? V(vhi,GND) : 0
+B_d3 d3n GND V = ((V(dn,GND) < 0.5) ? ((V(b3,GND)>0.5) != (V(b0,GND)>0.5 && V(b1,GND)>0.5 && V(b2,GND)>0.5)) : ((V(b3,GND)>0.5) != (V(b0,GND)<0.5 && V(b1,GND)<0.5 && V(b2,GND)<0.5))) ? V(vhi,GND) : 0
+${[0, 1, 2, 3].map((i) => `R_d${i} d${i}n GND 1Meg`).join('\n')}
+B_pre0 p0 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(D0,GND) > 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_clr0 c0 GND V = (V(PL,GND) < 0.5*V(vhi,GND) && V(D0,GND) <= 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+B_clrhi chi GND V = (V(PL,GND) < 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_p0 p0 GND 1Meg
+R_c0 c0 GND 1Meg
+R_chi chi GND 1Meg
+X_0 d0n clk_eff p0  c0  Q0 q0b vhi GND DFF_7474
+X_1 d1n clk_eff vhi chi Q1 q1b vhi GND DFF_7474
+X_2 d2n clk_eff vhi chi Q2 q2b vhi GND DFF_7474
+X_3 d3n clk_eff vhi chi Q3 q3b vhi GND DFF_7474
+B_tc TC GND V = ((V(dn,GND)<0.5 && V(b0,GND)>0.5 && V(b1,GND)>0.5 && V(b2,GND)>0.5 && V(b3,GND)>0.5) || (V(dn,GND)>0.5 && V(b0,GND)<0.5 && V(b1,GND)<0.5 && V(b2,GND)<0.5 && V(b3,GND)<0.5)) ? V(vhi,GND) : 0
 .ends HC191_SUB`,
 
-  HC192_SUB: `.subckt HC192_SUB CPU CPD MR PL D0 Q0 Q1 Q2 Q3 TCU TCD VCC GND
-* 74HC192 sync BCD up/down counter stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)>2.0) ? (0) : (((V(PL,GND)<0.8) ? (V(D0,GND)) : (0))))
-B1 Q1 GND V = 0
-B2 Q2 GND V = 0
-B3 Q3 GND V = 0
-B_TCU TCU GND V = V(VCC,GND)
-B_TCD TCD GND V = V(VCC,GND)
-.ends HC192_SUB`,
+  HC192_SUB: buildDualClockCounter(true),
 
   HC299_SUB: `.subckt HC299_SUB CP MR S0 S1 OE1 OE2 Q0 Q7 VCC GND
-* 74HC299 universal shift register stub
-R_PWR VCC GND 100k
-B0 Q0 GND V = ((V(MR,GND)<0.8) ? (0) : (0))
-B7 Q7 GND V = 0
+* 74HC299 8-bit universal bidirectional shift register (S0/S1 mode, async MR, 3-state OE1/OE2 on Q0/Q7)
+B_vhi vhi GND V = max(V(VCC,GND), 3.0)
+R_vhi vhi GND 1Meg
+B_m_r mr_b GND V = (V(MR,GND) < 0.5*V(vhi,GND)) ? 0 : V(vhi,GND)
+R_m_r mr_b GND 1Meg
+B_sr sr_on GND V = (V(S0,GND) > 0.5*V(vhi,GND) && V(S1,GND) < 0.5*V(vhi,GND)) ? 1 : 0
+B_sl sl_on GND V = (V(S0,GND) < 0.5*V(vhi,GND) && V(S1,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+B_ld ld_on GND V = (V(S0,GND) > 0.5*V(vhi,GND) && V(S1,GND) > 0.5*V(vhi,GND)) ? 1 : 0
+R_sr sr_on GND 1Meg
+R_sl sl_on GND 1Meg
+R_ld ld_on GND 1Meg
+B_d0 d0n GND V = (V(ld_on,GND)>0.5) ? V(Q0,GND) : ((V(sr_on,GND)>0.5) ? V(Q0,GND) : ((V(sl_on,GND)>0.5) ? V(st1,GND) : V(st0,GND)))
+${[1, 2, 3, 4, 5, 6].map((i) => `B_d${i} d${i}n GND V = (V(sr_on,GND)>0.5) ? V(st${i - 1},GND) : ((V(sl_on,GND)>0.5) ? V(st${i + 1},GND) : V(st${i},GND))`).join('\n')}
+B_d7 d7n GND V = (V(ld_on,GND)>0.5) ? V(Q7,GND) : ((V(sr_on,GND)>0.5) ? V(st6,GND) : ((V(sl_on,GND)>0.5) ? V(Q7,GND) : V(st7,GND)))
+${Array.from({ length: 8 }, (_, i) => `R_d${i} d${i}n GND 1Meg\nX_${i} d${i}n CP vhi mr_b st${i} stb${i} vhi GND DFF_7474`).join('\n')}
+B_oeen oeen GND V = (V(OE1,GND) < 0.5*V(vhi,GND) && V(OE2,GND) < 0.5*V(vhi,GND) && V(ld_on,GND) < 0.5) ? 1 : 0
+R_oeen oeen GND 1Meg
+B_eq0 Q0 GND I = (V(oeen,GND) > 0.5 && V(sr_on,GND) < 0.5) ? V(Q0,st0)/10 : V(Q0,GND)/1e8
+B_eq7 Q7 GND I = (V(oeen,GND) > 0.5 && V(sl_on,GND) < 0.5) ? V(Q7,st7)/10 : V(Q7,GND)/1e8
+R_q0 Q0 GND 100Meg
+R_q7 Q7 GND 100Meg
 .ends HC299_SUB`,
 
   HC181_SUB: `.subckt HC181_SUB A0 A1 A2 A3 B0 B1 B2 B3 M F0 F1 F2 F3 AEQB VCC GND
