@@ -83,7 +83,7 @@ export function SimulatorHeader({
         </Link>
       </div>
 
-      <div style={{ flex: '0 1 auto', display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'hidden', padding: '0 10px' }}>
+      <div className="sim-header-title-wrap" style={{ flex: '0 1 auto', display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'hidden', padding: '0 10px' }}>
         {isEditingName ? (
           <input 
             autoFocus
@@ -109,7 +109,7 @@ export function SimulatorHeader({
         )}
       </div>
 
-      <div style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', minWidth: 0 }}>
+      <div className="sim-header-actions" style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', minWidth: 0 }}>
         {/* AI Tutor button — labeled and prominent so users can find it */}
         <button
           onClick={onOpenAi}

@@ -80,7 +80,8 @@ function ensureWorker(): { worker: Worker; reused: boolean } {
   }
 
   resetPersistentWorker();
-  const worker = new CurrentWorker(new URL('./spiceWorker.ts', import.meta.url), { type: 'module' });
+  // Use literal `new Worker(new URL(...), ...)` so Vite bundles spiceWorker.ts into a .js worker chunk.
+  const worker = new Worker(new URL('./spiceWorker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = handleWorkerMessage;
   worker.onerror = handleWorkerError;
   persistentWorker = worker;

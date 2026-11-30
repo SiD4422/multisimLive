@@ -843,7 +843,7 @@ function Simulator() {
           </button>
         </div>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="sim-toolbar-right" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
           {forkedFrom && (
             <span
               title={`${formatForkAttributionLabel(forkedFrom)}${forkedFrom.sourceAuthor ? ` by ${forkedFrom.sourceAuthor}` : ''}`}

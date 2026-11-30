@@ -1099,6 +1099,19 @@ body {
   /* Clamp the negative logo margin that bleeds AI Tutor behind the logo */
   .header-top .sim-logo-wrap {
     margin-left: 0 !important;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .header-top .sim-logo-wrap img {
+    height: 28px !important;
+  }
+  .header-top .sim-header-title-wrap {
+    display: none !important;
+  }
+  .header-top .sim-header-actions {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    margin-left: auto;
   }
 
   /* Toolbar: clean single-row horizontal scrolling on mobile */
@@ -1114,6 +1127,20 @@ body {
     scrollbar-width: none;
     -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
+  }
+  .header-bottom > * {
+    flex-shrink: 0;
+  }
+  .header-bottom .tab {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .header-bottom .sim-toolbar-right {
+    gap: 4px !important;
+  }
+  .header-bottom .sim-toolbar-right > button {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
   }
   .header-bottom::-webkit-scrollbar {
     display: none;

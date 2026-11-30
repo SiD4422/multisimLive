@@ -1058,5 +1058,77 @@ ${SUBCKT_DEFINITIONS.ADC0804_SUB}
       expect(rAdc['v(db6)']).toBeCloseTo(5, 1);
       expect(rAdc['v(db5)']).toBeCloseTo(0, 1);
     });
+
+    it('verifies LM35 temper slope, THERMISTOR B=3950 curve, HC688_SUB digital comparator, HC126_SUB Hi-Z, and HC132_SUB Schmitt NAND', async () => {
+      // LM35: 10mV/degC across .temp 25C vs 75C
+      const makeLm35 = (tC: number) => `* LM35 at ${tC}C
+.temp ${tC}
+Vvcc vcc 0 DC 5
+X1 vcc outp 0 LM35
+${SUBCKT_DEFINITIONS.LM35}
+.tran 1u 5u
+.print tran v(outp)
+.end`;
+      expect((await runAndSampleFinal(makeLm35(25), ['v(outp)']))['v(outp)']).toBeCloseTo(0.25, 3);
+      expect((await runAndSampleFinal(makeLm35(75), ['v(outp)']))['v(outp)']).toBeCloseTo(0.75, 3);
+
+      // THERMISTOR: Steinhart-Hart NTC drops from 10k at 25C to ~1.49k at 75C
+      const makeTherm = (tC: number) => `* THERMISTOR B=3950 at ${tC}C
+.temp ${tC}
+Vin in 0 DC 10
+Rtop in mid 10k
+X1 mid 0 THERMISTOR
+${SUBCKT_DEFINITIONS.THERMISTOR}
+.tran 1u 5u
+.print tran v(mid)
+.end`;
+      const vTherm25 = (await runAndSampleFinal(makeTherm(25), ['v(mid)']))['v(mid)'];
+      const vTherm75 = (await runAndSampleFinal(makeTherm(75), ['v(mid)']))['v(mid)'];
+      expect(vTherm25).toBeCloseTo(5.0, 2);
+      expect(vTherm75).toBeLessThan(1.5);
+      expect(vTherm75).toBeGreaterThan(1.1);
+
+      // HC688_SUB: 4.8V vs 3.9V are both logic-HIGH -> PEQ goes LOW (0V) when G=0
+      const nl688Match = `* HC688 digital threshold match
+Vvcc vcc 0 DC 5
+Vp0 p0 0 DC 4.8
+Vq0 q0 0 DC 3.9
+Vp1 p1 0 DC 0.2
+Vq1 q1 0 DC 0.4
+X1 0 p0 p1 q0 q1 peq vcc 0 HC688_SUB
+${SUBCKT_DEFINITIONS.HC688_SUB}
+.tran 1u 5u
+.print tran v(peq)
+.end`;
+      expect((await runAndSampleFinal(nl688Match, ['v(peq)']))['v(peq)']).toBeCloseTo(0, 1);
+
+      // HC126_SUB: OE high drives ~5V, OE low goes Hi-Z so external pullup holds 3.3V
+      const make126 = (oeV: number) => `* HC126 tri-state OE=${oeV}
+Vvcc vcc 0 DC 5
+Vpull vp 0 DC 3.3
+Rpu vp y 10k
+Va a 0 DC 5
+Voe oe 0 DC ${oeV}
+X1 a oe y vcc 0 HC126_SUB
+${SUBCKT_DEFINITIONS.HC126_SUB}
+.tran 1u 5u
+.print tran v(y)
+.end`;
+      expect((await runAndSampleFinal(make126(5), ['v(y)']))['v(y)']).toBeGreaterThan(4.9);
+      expect((await runAndSampleFinal(make126(0), ['v(y)']))['v(y)']).toBeCloseTo(3.3, 1);
+
+      // HC132_SUB: buffered Schmitt trigger NAND (both HIGH -> LOW; either LOW -> VCC)
+      const nl132Low = `* HC132 NAND
+Vvcc vcc 0 DC 5
+Va a 0 DC 4.5
+Vb b 0 DC 4.5
+X1 a b y vcc 0 HC132_SUB
+${SUBCKT_DEFINITIONS.HC132_SUB}
+.tran 1u 5u
+.print tran v(y)
+.end`;
+      expect((await runAndSampleFinal(nl132Low, ['v(y)']))['v(y)']).toBeCloseTo(0, 1);
+      expect((await runAndSampleFinal(nl132Low.replace('Vb b 0 DC 4.5', 'Vb b 0 DC 0.5'), ['v(y)']))['v(y)']).toBeCloseTo(5, 1);
+    });
   });
 });

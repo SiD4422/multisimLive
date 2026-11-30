@@ -16,6 +16,7 @@ import { findOrthogonalPath } from '../utils/autoRouter';
 import { buildWireNodeMap, buildWireVoltageResult, voltageToStrokeWidth, getPointAlongPolyline } from '../utils/wireVoltageMap';
 import { computeWireCrossings } from '../utils/wireCrossings';
 import { CurrentFlowOverlay } from './CurrentFlowOverlay';
+import { InlineQuickEditor } from './InlineQuickEditor';
 import { getPinoutStubNote, standardICLibrary } from '../data/components';
 
 const SNAP_GRID = 10;
@@ -57,6 +58,7 @@ export default function SchematicEditor() {
     addWire, scale, setScale, stagePos, setStagePos, setIsConfigOpen,
     selectedWireId, setSelectedWire, clearSelection,
     deleteComponent, updateComponentRotation, copyComponent,
+    editingComponentId, setEditingComponentId,
     isPlaying, simulationBuffer, playbackTime, opData,
     selectedComponentIds, setSelectedComponentIds, toggleSelectedComponentId,
     isWireMode, setWireMode
@@ -1136,7 +1138,14 @@ export default function SchematicEditor() {
             useSchematicStore.getState().updateComponentProp(comp.id, 'closed', newClosed);
           }
         }}
-        onDblClick={() => { setSelectedComponent(comp.id); setIsConfigOpen(true); }}
+        onDblClick={() => {
+          setSelectedComponent(comp.id);
+          if (comp.type === 'Ground' || comp.type === 'TextAnnotation') {
+            setIsConfigOpen(true);
+          } else {
+            setEditingComponentId(comp.id);
+          }
+        }}
         onContextMenu={(e) => {
           e.evt.preventDefault();
           e.cancelBubble = true;
@@ -1178,6 +1187,18 @@ export default function SchematicEditor() {
       { angle: 45,   id: 'copy',    color: '#fdf4ff', border: '#a855f7', iconColor: '#7e22ce', label: 'Copy',
         icon: 'M -3 -5 L 3 -5 L 5 -3 L 5 4 L -3 4 Z M -5 -3 L -5 6 L 3 6 L 3 4 L -3 4 L -3 -3 Z',
         action: () => copyComponent(selectedComponentId) },
+      ...(comp.type !== 'Ground' && comp.type !== 'TextAnnotation'
+        ? [{
+            angle: 135,
+            id: 'edit',
+            color: '#eff6ff',
+            border: '#3b82f6',
+            iconColor: '#1d4ed8',
+            label: 'Edit',
+            icon: 'M -4 3 L 3 -4 L 5 -2 L -2 5 L -5 5 Z',
+            action: () => setEditingComponentId(selectedComponentId),
+          }]
+        : []),
     ];
 
     return (
@@ -1998,6 +2019,28 @@ export default function SchematicEditor() {
             {hoveredWireInfo.voltage >= 0 ? '+' : ''}{hoveredWireInfo.voltage.toFixed(3)} V
           </div>
         )}
+
+        {/* Inline Value Quick-Edit Popover (EveryCircuit / Falstad tactile workflow) */}
+        {editingComponentId && selectedComponentId === editingComponentId && (() => {
+          const quickComp = components.find((c) => c.id === editingComponentId);
+          if (!quickComp) return null;
+          return (
+            <InlineQuickEditor
+              key={quickComp.id}
+              component={quickComp}
+              stagePos={stagePos}
+              scale={scale}
+              viewport={dimensions}
+              onCommitValue={(compId, nextVal) => updateComponentValue(compId, nextVal)}
+              onOpenInspector={(compId) => {
+                setSelectedComponent(compId);
+                setEditingComponentId(null);
+                setIsConfigOpen(true);
+              }}
+              onClose={() => setEditingComponentId(null)}
+            />
+          );
+        })()}
       </div>
     );
   }
