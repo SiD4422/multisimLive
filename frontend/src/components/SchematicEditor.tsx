@@ -1607,32 +1607,36 @@ export default function SchematicEditor() {
                 type="button"
                 onClick={() => {
                   if (!hasSimData) {
-                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
-                      detail: { message: 'Run the simulation first to animate current flow.', type: 'warning' },
-                    }));
+                    const state = useSchematicStore.getState();
+                    if (state.components.length === 0) {
+                      window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                        detail: { message: 'Add components first, then enable Flow.', type: 'warning' },
+                      }));
+                      return;
+                    }
+                    setIsFlowMode(true);
+                    void state.runSimulation();
                     return;
                   }
                   setIsFlowMode(f => !f);
                 }}
                 aria-pressed={isFlowMode}
-                aria-disabled={!hasSimData}
                 title={
                   !hasSimData
-                    ? 'Run simulation first to show animated current flow'
+                    ? 'Run simulation & show animated current flow'
                     : isFlowMode
                       ? 'Stop current flow animation'
                       : 'Show animated current flow (Falstad-style)'
                 }
                 style={{
                   background: isFlowMode ? '#dcfce7' : '#ffffff',
-                  color: isFlowMode ? '#16a34a' : hasSimData ? '#334155' : '#64748b',
+                  color: isFlowMode ? '#16a34a' : '#334155',
                   border: `1px solid ${isFlowMode ? '#16a34a' : '#d1d5db'}`,
                   borderRadius: 8,
                   padding: '6px 11px',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  opacity: hasSimData ? 1 : 0.78,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 5,

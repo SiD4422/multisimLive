@@ -168,6 +168,10 @@ TEXT 96 40 Left 2 !.tran 3m
     const privacySrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/PrivacyPage.tsx'), 'utf8');
     const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
     const bootSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/hooks/useCircuitBoot.ts'), 'utf8');
+    const measurementsSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/grapher/MeasurementsPanel.tsx'), 'utf8');
+    expect(measurementsSrc).toContain('Run Simulation');
+    expect(measurementsSrc).toContain('runSimulation');
+    expect(editorSrc).toContain('setIsFlowMode(true);');
     expect(privacySrc).toContain('Microsoft Clarity');
     expect(privacySrc).toContain('Short Share Links');
     expect(simSrc).toContain("track('File_Imported'");

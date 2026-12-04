@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { SimulationData } from '../../utils/spiceTypes';
 import { parseSpiceError } from '../../utils/spiceErrorParser';
+import { useSchematicStore } from '../../store/useSchematicStore';
 import { COLORS, OSC_COLORS, fmtNum, formatHz, formatTraceName } from './grapherUtils';
 
 export const LoadingSpinner = () => (
@@ -12,8 +13,30 @@ export const LoadingSpinner = () => (
 );
 
 export const EmptyView = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f9fafb', color: '#6b7280' }}>
-    <p>No simulation data. Go to Schematic and click <strong>Run</strong>.</p>
+  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, background: '#f9fafb', color: '#6b7280', padding: 24, textAlign: 'center' }}>
+    <p style={{ margin: 0 }}>No simulation data yet. Run SPICE analysis to plot waveforms.</p>
+    <button
+      type="button"
+      onClick={() => {
+        void useSchematicStore.getState().runSimulation();
+      }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        background: '#16a34a',
+        color: '#ffffff',
+        border: 'none',
+        borderRadius: 8,
+        padding: '8px 16px',
+        fontSize: 13,
+        fontWeight: 700,
+        cursor: 'pointer',
+        boxShadow: '0 2px 6px rgba(22,163,74,0.25)',
+      }}
+    >
+      Run Simulation
+    </button>
   </div>
 );
 
