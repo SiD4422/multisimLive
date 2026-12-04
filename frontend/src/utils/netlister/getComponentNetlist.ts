@@ -972,11 +972,11 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
     }
     case 'ic_cd4046': {
       const [sig='0', compPin='0', vco='0', inh='0', vss='0', vdd='0', pc1='0', pc2='0', vco_o='0', dem='0'] = nodes;
-      return { line: `X_${comp.id} ${sig} ${compPin} ${vco} ${inh} ${vss} ${vdd} ${pc1} ${pc2} ${vco_o} ${dem} CD4046_SUB`, subckts: [SUBCKT_DEFINITIONS.CD4046_SUB] };
+      return { line: `X_${comp.id} ${sig} ${compPin} ${vco} ${inh} ${vss} ${vdd} ${pc1} ${pc2} ${vco_o} ${dem} CD4046_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.CD4046_SUB] };
     }
     case 'ic_cd4047': {
       const [c='0', r='0', rc='0', ast='0', vss='0', vdd='0', q='0', qbar='0', osc='0', rst='0'] = nodes;
-      return { line: `X_${comp.id} ${c} ${r} ${rc} ${ast} ${vss} ${vdd} ${q} ${qbar} ${osc} ${rst} CD4047_SUB`, subckts: [SUBCKT_DEFINITIONS.CD4047_SUB] };
+      return { line: `X_${comp.id} ${c} ${r} ${rc} ${ast} ${vss} ${vdd} ${q} ${qbar} ${osc} ${rst} CD4047_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.CD4047_SUB] };
     }
     case 'ic_cd4069': {
       const [a='0', y='0', vdd='0', vss='0'] = nodes;

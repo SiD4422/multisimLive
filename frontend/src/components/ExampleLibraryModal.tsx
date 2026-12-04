@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { track } from '@vercel/analytics';
 import {
   X, Search, ChevronRight, Zap, Cpu, Activity, Waves,
   Filter, TrendingUp, GitMerge, Radio, Sliders, ArrowUpDown,
@@ -375,6 +376,7 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
   const handleSelect = (data: unknown, name: string) => {
     useActiveExperimentStore.getState().setActiveExperiment(null);
     console.log(`Loading circuit: ${name}`);
+    track('Example_Loaded', { type: 'starter' });
     importState(JSON.stringify(data));
     onClose();
   };
@@ -385,6 +387,7 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
     if (ex) {
       useActiveExperimentStore.getState().setActiveExperiment(exp);
       console.log(`Loading lab pack experiment: ${exp.title}`);
+      track('Example_Loaded', { type: 'lab_pack' });
       importState(JSON.stringify(ex.data));
       onClose();
     } else {

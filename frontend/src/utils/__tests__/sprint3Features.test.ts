@@ -163,6 +163,15 @@ TEXT 96 40 Left 2 !.tran 3m
     expect(editorSrc).toContain('if (nearProbe) return null;');
 
     expect(standardICLibrary.length).toBeGreaterThanOrEqual(280);
-    expect(Object.keys(PINOUT_STUB_NOTES).length).toBe(75);
+    expect(Object.keys(PINOUT_STUB_NOTES).length).toBe(67);
+
+    const privacySrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/PrivacyPage.tsx'), 'utf8');
+    const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+    const bootSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/hooks/useCircuitBoot.ts'), 'utf8');
+    expect(privacySrc).toContain('Microsoft Clarity');
+    expect(privacySrc).toContain('Short Share Links');
+    expect(simSrc).toContain("track('File_Imported'");
+    expect(simSrc).toContain("track('Export_Clicked'");
+    expect(bootSrc).toContain("track('Circuit_Boot'");
   });
 });

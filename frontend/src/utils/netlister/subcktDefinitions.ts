@@ -57,6 +57,42 @@ B_tcd TCD GND V = (V(cur,GND) < 0.5 && V(CPD,GND) < 0.5*V(vhi,GND)) ? 0 : V(vhi,
 .ends ${name}`;
 }
 
+/** Shared closed-loop error-integrator switching regulator generator for LM2575 buck and TPS61023 boost. */
+function buildSwitchingRegulator(isBoost: boolean): string {
+  const name = isBoost ? 'TPS61023_SUB' : 'LM2575_SUB';
+  const enPin = isBoost ? 'EN' : 'ONB';
+  const ports = `VIN VOUT GND FB ${enPin}`.replace('FB ' + enPin, isBoost ? 'EN FB' : 'FB ONB');
+  const enCond = isBoost ? 'V(EN,GND) > 0.8 && V(VIN,GND) > 0.7' : 'V(ONB,GND) < 1.3 && V(VIN,GND) > 4.5';
+  const vrefExpr = isBoost ? '0.595' : '1.23*(1-exp(-time/10u))';
+  const [fbHi, fbLo, gm] = isBoost ? ['444k', '60k', '20m'] : ['400k', '130.7k', '5m'];
+  const dutyExpr = isBoost ? '0.5 + 0.5*tanh(2.5*(V(err_c,GND) - 0.5))' : 'min(max(V(err_c,GND), 0), 1)';
+  const errClamp = isBoost
+    ? '- V(err_c,GND)/100k'
+    : '- (V(err_c,GND) > 1 ? 0.1*(V(err_c,GND)-1) : (V(err_c,GND) < 0 ? 0.1*V(err_c,GND) : 0))';
+  const errPull = isBoost ? '-V(err_c,GND)/100' : '-V(err_c,GND)*5m';
+  const rErr = isBoost ? '100k' : '10Meg';
+  const targetExpr = isBoost
+    ? 'min(5.5, max(0, V(VIN,GND)-0.2) + V(duty,GND)*(5.5 - max(0, V(VIN,GND)-0.2)))'
+    : 'V(duty,GND)*max(0, V(VIN,GND)-1.0) + 0.008*sin(2*3.14159*52000*time)*(V(duty,GND)>0.02)';
+
+  return `.subckt ${name} ${ports}
+* ${isBoost ? 'TPS61023 Synchronous Boost Converter (VREF=0.595V; open FB defaults to 5.0V)' : 'LM2575-ADJ/5.0 52kHz Buck Switching Regulator (VREF=1.23V; open FB defaults to 5.0V)'}
+R_vin VIN GND 100k
+R_en_in ${enPin} GND 1Meg
+B_en en_i GND V = (${enCond}) ? 1 : 0
+R_en en_i GND 1Meg
+R_fb_hi VOUT FB ${fbHi}
+R_fb_lo FB GND ${fbLo}
+B_err GND err_c I = (V(en_i,GND) > 0.5) ? ((${vrefExpr} - V(FB,GND))*${gm} ${errClamp}) : (${errPull})
+C_err err_c GND 5n
+R_err err_c GND ${rErr}
+B_duty duty GND V = ${dutyExpr}
+R_duty duty GND 1Meg
+B_vout VOUT GND I = (V(en_i,GND) > 0.5) ? (V(VOUT,GND) - (${targetExpr})) / 0.15 : V(VOUT,GND)/100k
+R_vout VOUT GND 100k
+.ends ${name}`;
+}
+
 export const SUBCKT_DEFINITIONS: Record<string, string> = {
   NAND2: `.subckt NAND2 A B Y GND
 B_E1 Y GND V = (V(A) > 1.5 && V(B) > 1.5) ? 0 : 5
@@ -510,12 +546,25 @@ Rin INP INM 1Meg
 
   // NE566 VCO â€” square + triangle outputs, freq proportional to control voltage
   NE566: `.subckt NE566 GND MODV SQOUT TRIOUT RTIM CTIM VCC
-* f â‰ˆ 2*(VCC-Vc)/(R*C*VCC), simplified behavioural
-B_freq f_node GND V = max(100, 2*(V(VCC)-V(MODV))/(10k*100n*V(VCC)+1e-9))
-C_int tri_node GND 1p
-R_int tri_node GND 1Meg
-B_tri TRIOUT GND V = sin(2*3.14159*V(f_node)*time)*V(VCC)/2 + V(VCC)/2
-B_sq SQOUT GND V = (V(TRIOUT)>V(VCC)/2) ? V(VCC)-1 : 1
+* NE566/LM566 Function Generator / VCO (f ≈ 2*(VCC-MODV)/(R*C*VCC))
+R_mod MODV GND 10Meg
+R_vcc_in VCC GND 100k
+B_vcc vcc_i GND V = max(V(VCC,GND), 4.5)
+R_vcc vcc_i GND 1Meg
+B_rbias rbias GND V = min(max(V(MODV,GND), 0.5), V(vcc_i,GND)-0.5)
+R_rbias RTIM rbias 50
+B_irext irext GND V = max((V(RTIM,GND) - V(rbias,GND))/50, max(V(vcc_i,GND) - V(MODV,GND), 0.2)/10k)
+R_irext irext GND 1Meg
+C_ctim_fb CTIM GND 1n
+R_ctim_lk CTIM GND 100Meg
+B_kick kick GND V = exp(-time/2u)
+R_kick kick GND 1Meg
+B_lat lat_drv GND V = (V(kick,GND) > 0.5) ? 1 : ((V(CTIM,GND) >= 0.5*V(vcc_i,GND)) ? 0 : ((V(CTIM,GND) <= 0.25*V(vcc_i,GND)) ? 1 : ((V(lat,GND) > 0.5) ? 1 : 0)))
+R_lat lat_drv lat 200
+C_lat lat GND 250p
+B_ichg GND CTIM I = (V(kick,GND) > 0.5) ? (0.25*V(vcc_i,GND) - V(CTIM,GND))*5m : ((V(lat,GND) > 0.5) ? V(irext,GND) : -V(irext,GND))
+B_tri TRIOUT GND V = V(CTIM,GND)
+B_sq SQOUT GND V = (V(lat,GND) > 0.5) ? max(V(vcc_i,GND)-0.8, 0.2) : 0.2
 .ends NE566`,
 
   // CD4017 Johnson Decade Counter â€” 10 decoded outputs Q0â€“Q4 + carry-out
@@ -592,11 +641,40 @@ R_out VOUT GND 10Meg
 
   // LM567 Tone Decoder â€” output LOW when input freq â‰ˆ centre freq (simplified)
   LM567: `.subckt LM567 OUT VCC INP GND TC1 TC2 TIMR
-* Centre frequency set by external R/C on TIMR,TC1
-* Simplified: output goes LOW when input signal > 100mV threshold
-B_out OUT GND V = (abs(V(INP))>0.1) ? 0 : V(VCC)
-R_in INP GND 20k
-R_load OUT GND 1Meg
+* LM567 PLL Tone Decoder (locks near VCO center freq ~2kHz; open-collector OUT LOW when locked)
+R_vcc_in VCC GND 100k
+R_tc1 TC1 GND 1Meg
+R_tc2 TC2 GND 1Meg
+B_vcc vcc_i GND V = max(V(VCC,GND), 4.5)
+R_vcc vcc_i GND 1Meg
+C_in_dc INP inp_ac 1u
+R_in_g inp_ac GND 20k
+B_tbias tbias GND V = 2.5
+R_ts TIMR tbias 50
+B_f0 f0 GND V = max(400, 2000 * max((V(tbias,GND)-V(TIMR,GND))/(50*250u), 1.0))
+R_f0 f0 GND 1Meg
+C_ph ph GND 1n
+R_ph ph GND 100Meg
+B_kick kick GND V = exp(-time/2u)
+R_kick kick GND 1Meg
+B_lat lat_drv GND V = (V(kick,GND) > 0.5) ? 1 : ((V(ph,GND) >= 1.0) ? 0 : ((V(ph,GND) <= 0.0) ? 1 : ((V(lat,GND) > 0.5) ? 1 : 0)))
+R_lat lat_drv lat 200
+C_lat lat GND 250p
+B_fv fv GND V = max(200, V(f0,GND)*(1 + 0.15*tanh(V(lp_ph,GND)*4)))
+R_fv fv GND 1Meg
+B_iph GND ph I = (V(kick,GND) > 0.5) ? (-V(ph,GND)*5m) : (2*1n*V(fv,GND) * ((V(lat,GND) > 0.5) ? 1 : -1))
+B_ref_s ref_s GND V = cos(3.14159265*(V(ph,GND) - 0.5)) * ((V(lat,GND) > 0.5) ? 1 : -1)
+B_ref_c ref_c GND V = sin(3.14159265*(V(ph,GND) - 0.5))
+R_rs ref_s GND 1Meg
+R_rc ref_c GND 1Meg
+B_mix_ph mix_ph GND V = -min(max(V(inp_ac,GND)*5, -1), 1) * V(ref_c,GND)
+B_mix_lk mix_lk GND V = min(max(V(inp_ac,GND)*5, -1), 1) * V(ref_s,GND)
+R_lph mix_ph lp_ph 2k
+C_lph lp_ph GND 200n
+R_llk mix_lk lp_lk 5k
+C_llk lp_lk GND 500n
+B_out OUT GND I = (V(lp_lk,GND) > 0.22) ? V(OUT,GND)/20 : V(OUT,vcc_i)/100k
+R_out_pd OUT GND 10Meg
 .ends LM567`,
 
   // CD4051 8-Ch Mux â€” channel selected by 3-bit ABC address
@@ -1203,17 +1281,9 @@ B2 STATE GND V = ((V(EN,GND)>1.8) ? (V(VCC,GND)) : (0))
 B1 Y1 GND V = ((V(A1,GND)>2.0 && V(B1,GND)>2.0 && V(C1,GND)>2.0 && V(D1,GND)>2.0) ? (V(VCC,GND)) : (0))
 .ends HC21_SUB`,
 
-  LM2575_SUB: `.subckt LM2575_SUB VIN VOUT GND FB ONB
-* LM2575-5 simple switcher buck converter (behavioural 5V fixed)
-B1 VOUT GND V = ((V(ONB,GND)<0.8 && V(VIN,GND)>6.0) ? (5.0) : (0))
-R1 VOUT GND 100k
-.ends LM2575_SUB`,
+  LM2575_SUB: buildSwitchingRegulator(false),
 
-  TPS61023_SUB: `.subckt TPS61023_SUB VIN VOUT GND EN FB
-* TPS61023 boost converter stub (fixed 5V out)
-B1 VOUT GND V = ((V(EN,GND)>0.8 && V(VIN,GND)>0.5) ? (5.0) : (0))
-R1 VOUT GND 100k
-.ends TPS61023_SUB`,
+  TPS61023_SUB: buildSwitchingRegulator(true),
 
   PUT_SUB: `.subckt PUT_SUB A K G
 * 2N6027 PUT behavioural model
@@ -1568,33 +1638,123 @@ R_L VOUT GND 100k
 .ends LP2950_SUB`,
 
   ICL8038_SUB: `.subckt ICL8038_SUB VCC RA RB CAP FM VEE SINE TRI SQR
-* ICL8038 waveform generator behavioural model (1kHz nominal)
-B_SQR SQR 0 V = ((sin(6.28318*1000*time)>0) ? (V(VCC)) : (V(VEE)))
-B_SIN SINE 0 V = 2.0*sin(6.28318*1000*time)
-B_TRI TRI 0 V = 2.0*asin(sin(6.28318*1000*time))/(1.570796)
-R_PWR VCC VEE 100k
+* ICL8038 Precision Waveform Generator (Sine + Triangle + Square; external R/C & FM control)
+R_pwr VCC VEE 100k
+R_fm_in FM VCC 100k
+B_vs vs VEE V = max(V(VCC,VEE), 5.0)
+R_vs vs VEE 1Meg
+B_rb_a ra_bias VEE V = V(VCC,VEE) - 1.5
+B_rb_b rb_bias VEE V = V(VCC,VEE) - 1.5
+R_ra RA ra_bias 50
+R_rb RB rb_bias 50
+B_fm fm_sc VEE V = (V(FM,VEE) > 0.5 && V(FM,VCC) < -0.2) ? max(0.15, (V(VCC,VEE)-V(FM,VEE))/(0.33*V(VCC,VEE))) : 1.0
+R_fm fm_sc VEE 1Meg
+B_ic ic VEE V = max((V(RA,VEE)-V(ra_bias,VEE))/50, 0.2*V(vs,VEE)/10k) * V(fm_sc,VEE)
+B_id id VEE V = max((V(RB,VEE)-V(rb_bias,VEE))/50, 0.2*V(vs,VEE)/10k) * V(fm_sc,VEE)
+R_ic ic VEE 1Meg
+R_id id VEE 1Meg
+C_cap CAP VEE 1n
+R_cap CAP VEE 100Meg
+B_kick kick VEE V = exp(-time/2u)
+R_kick kick VEE 1Meg
+B_lat lat_drv VEE V = (V(kick,VEE) > 0.5) ? 1 : ((V(CAP,VEE) >= 0.667*V(vs,VEE)) ? 0 : ((V(CAP,VEE) <= 0.333*V(vs,VEE)) ? 1 : ((V(lat,VEE) > 0.5) ? 1 : 0)))
+R_lat lat_drv lat 200
+C_lat lat VEE 250p
+B_ichg VEE CAP I = (V(kick,VEE) > 0.5) ? (0.333*V(vs,VEE) - V(CAP,VEE))*5m : ((V(lat,VEE) > 0.5) ? V(ic,VEE) : -V(id,VEE))
+B_unorm unorm VEE V = min(max((V(CAP,VEE) - 0.5*V(vs,VEE))/(0.167*V(vs,VEE)), -1), 1)
+R_unorm unorm VEE 1Meg
+B_mid mid VEE V = 0.5*V(VCC,VEE)
+R_mid mid VEE 1Meg
+B_tri TRI mid V = 0.167*V(vs,VEE)*V(unorm,VEE)
+B_sin SINE mid V = 0.22*V(vs,VEE)*sin(1.5707963*V(unorm,VEE))
+B_sqr SQR VEE V = (V(lat,VEE) > 0.5) ? V(VCC,VEE) : 0
 .ends ICL8038_SUB`,
 
   XR2206_SUB: `.subckt XR2206_SUB VCC TC1 TC2 TR1 GND OUT SYNC BYP
-* XR2206 function generator model (1kHz sine + square)
-B_OUT OUT GND V = 2.0*sin(6.28318*1000*time) + 2.5
-B_SYNC SYNC GND V = ((sin(6.28318*1000*time)>0) ? (V(VCC,GND)) : (0))
-R_PWR VCC GND 100k
+* XR2206 Function Generator (Sine/Triangle on OUT, Square on SYNC, external R/C timing)
+R_vcc_in VCC GND 100k
+B_vcc vcc_i GND V = max(V(VCC,GND), 5.0)
+R_vcc vcc_i GND 1Meg
+B_byp BYP GND V = 0.5*V(vcc_i,GND)
+B_trb tr_bias GND V = 3.0
+R_trs TR1 tr_bias 50
+R_tr_pd TR1 GND 1Meg
+B_it it GND V = max((V(tr_bias,GND) - V(TR1,GND))/50, 3.0/10k)
+R_it it GND 1Meg
+C_tc_fb TC1 TC2 1n
+R_tc2 TC2 GND 100
+R_tc1_lk TC1 GND 100Meg
+B_kick kick GND V = exp(-time/2u)
+R_kick kick GND 1Meg
+B_lat lat_drv GND V = (V(kick,GND) > 0.5) ? 1 : ((V(TC1,TC2) >= 0.5) ? 0 : ((V(TC1,TC2) <= -0.5) ? 1 : ((V(lat,GND) > 0.5) ? 1 : 0)))
+R_lat lat_drv lat 200
+C_lat lat GND 250p
+B_ichg TC2 TC1 I = (V(kick,GND) > 0.5) ? (-0.5 - V(TC1,TC2))*5m : ((V(lat,GND) > 0.5) ? V(it,GND) : -V(it,GND))
+B_unorm unorm GND V = min(max(V(TC1,TC2)*2.0, -1), 1)
+R_unorm unorm GND 1Meg
+B_out OUT GND V = 0.5*V(vcc_i,GND) + 2.0*sin(1.5707963*V(unorm,GND))
+B_sync SYNC GND V = (V(lat,GND) > 0.5) ? V(vcc_i,GND) : 0
 .ends XR2206_SUB`,
 
   CD4046_SUB: `.subckt CD4046_SUB SIG COMP VCO INH VSS VDD PC1 PC2 VCO_O DEM
-* CD4046 PLL model
-R_PWR VDD VSS 100k
-B_VCO VCO_O VSS V = ((sin(6.28318*(10000*V(VCO,VSS)+100)*time)>0) ? (V(VDD,VSS)) : (0))
-B_PC1 PC1 VSS V = (((V(SIG,VSS)>2.5 && V(COMP,VSS)<2.5) || (V(SIG,VSS)<2.5 && V(COMP,VSS)>2.5)) ? (V(VDD,VSS)) : (0))
+* CD4046 CMOS PLL: PC1 (XOR), PC2 (tri-state PFD), phase-continuous VCO, DEM follower
+R_sig SIG VSS 10Meg
+R_comp COMP VSS 10Meg
+R_vco_in VCO VSS 10Meg
+R_inh_in INH VSS 10Meg
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_pc1 PC1 VSS V = ((V(SIG,VSS)>0.5*V(vhi,VSS)) != (V(COMP,VSS)>0.5*V(vhi,VSS))) ? V(vhi,VSS) : 0
+B_rst rstb VSS I = (V(qup,VSS) > 0.5*V(vhi,VSS) && V(qdn,VSS) > 0.5*V(vhi,VSS)) ? V(rstb,VSS)/20 : V(rstb,vhi)/1.5k
+C_rst rstb VSS 300p
+X_up vhi SIG  vhi rstb qup qupb vhi VSS DFF_7474
+X_dn vhi COMP vhi rstb qdn qdnb vhi VSS DFF_7474
+B_pc2 PC2 VSS I = (V(qup,VSS)>0.5*V(vhi,VSS) && V(qdn,VSS)<0.5*V(vhi,VSS)) ? V(PC2,vhi)/200 : ((V(qdn,VSS)>0.5*V(vhi,VSS) && V(qup,VSS)<0.5*V(vhi,VSS)) ? V(PC2,VSS)/200 : V(PC2,VSS)/1e8)
+C_pc2 PC2 VSS 100p
+R_pc2 PC2 VSS 100Meg
+B_en vco_en VSS V = (V(INH,VSS) < 0.5*V(vhi,VSS)) ? 1 : 0
+R_en vco_en VSS 1Meg
+B_fvco fvco VSS V = max(200, 1000 + 4000*max(V(VCO,VSS), 0))
+R_fvco fvco VSS 1Meg
+C_ramp ramp VSS 1n
+R_ramp ramp VSS 100Meg
+B_kick kick VSS V = exp(-time/2u)
+R_kick kick VSS 1Meg
+B_lat lat_drv VSS V = (V(kick,VSS) > 0.5) ? 1 : ((V(vco_en,VSS) < 0.5) ? 0 : ((V(ramp,VSS) >= 1.0) ? 0 : ((V(ramp,VSS) <= 0.0) ? 1 : ((V(lat,VSS) > 0.5) ? 1 : 0))))
+R_lat lat_drv lat 200
+C_lat lat VSS 250p
+B_iramp VSS ramp I = (V(kick,VSS) > 0.5) ? (-V(ramp,VSS)*5m) : (2*1n*V(fvco,VSS) * ((V(lat,VSS) > 0.5) ? 1 : -1))
+B_vco_o VCO_O VSS V = (V(vco_en,VSS) > 0.5 && V(lat,VSS) > 0.5) ? V(vhi,VSS) : 0
+B_dem DEM VSS V = (V(VCO,VSS) > 1.0) ? min(V(VCO,VSS)-1.0, V(vhi,VSS)) : 0
 .ends CD4046_SUB`,
 
   CD4047_SUB: `.subckt CD4047_SUB C R RC AST VSS VDD Q QBAR OSC RST
-* CD4047 multivibrator model (astable 1kHz default)
-R_PWR VDD VSS 100k
-B_Q Q VSS V = ((sin(6.28318*1000*time)>0) ? (V(VDD,VSS)) : (0))
-B_QB QBAR VSS V = ((sin(6.28318*1000*time)>0) ? (0) : (V(VDD,VSS)))
-B_OSC OSC VSS V = ((sin(6.28318*2000*time)>0) ? (V(VDD,VSS)) : (0))
+* CD4047 Low-Power Monostable/Astable Multivibrator (OSC=2x, Q/QBAR=1x 50% duty divide-by-2)
+R_ast AST VSS 1Meg
+R_rst_in RST VSS 1Meg
+B_vhi vhi VSS V = max(V(VDD,VSS), 3.0)
+R_vhi vhi VSS 1Meg
+B_rbias rbias VSS V = 0.5*V(vhi,VSS)
+R_rs R rbias 50
+B_is iosc VSS V = max(abs(V(R,VSS)-V(rbias,VSS))/50, 0.5*V(vhi,VSS)/10k)
+R_is iosc VSS 1Meg
+C_cfb C VSS 1n
+R_clk C VSS 100Meg
+R_rc_lk RC VSS 100Meg
+B_kick kick VSS V = exp(-time/2u)
+R_kick kick VSS 1Meg
+B_lat lat_drv VSS V = (V(kick,VSS) > 0.5) ? 1 : ((V(C,VSS) >= 0.75*V(vhi,VSS)) ? 0 : ((V(C,VSS) <= 0.25*V(vhi,VSS)) ? 1 : ((V(lat,VSS) > 0.5) ? 1 : 0)))
+R_lat lat_drv lat 200
+C_lat lat VSS 250p
+B_ichg VSS C I = (V(kick,VSS) > 0.5) ? (0.25*V(vhi,VSS) - V(C,VSS))*5m : ((V(lat,VSS) > 0.5) ? V(iosc,VSS) : -V(iosc,VSS))
+B_osc_c osc_clk VSS V = (V(AST,VSS) > 0.5*V(vhi,VSS) && V(RST,VSS) < 0.5*V(vhi,VSS)) ? ((V(lat,VSS)>0.5) ? V(vhi,VSS) : 0) : 0
+R_osc_c osc_clk VSS 1Meg
+B_osc OSC VSS V = V(osc_clk,VSS)
+B_rstb rstb VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(vhi,VSS)
+R_rstb rstb VSS 1Meg
+X_div q_b osc_clk vhi rstb q_int q_b vhi VSS DFF_7474
+B_q Q VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? 0 : V(q_int,VSS)
+B_qb QBAR VSS V = (V(RST,VSS) > 0.5*V(vhi,VSS)) ? V(vhi,VSS) : V(q_b,VSS)
 .ends CD4047_SUB`,
 
   CD4069_SUB: `.subckt CD4069_SUB A Y VDD VSS

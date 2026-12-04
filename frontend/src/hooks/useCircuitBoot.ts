@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { track } from '@vercel/analytics';
 import { useSchematicStore, hadSavedCircuitAtBoot } from '../store/useSchematicStore';
 import { isValidShortShareId } from '../utils/shortShareId';
 import LZString from 'lz-string';
@@ -77,6 +78,10 @@ function resolveBootPlan(): BootPlan {
 
 export function useCircuitBoot() {
   const [plan] = useState<BootPlan>(resolveBootPlan);
+
+  useEffect(() => {
+    track('Circuit_Boot', { source: plan.source });
+  }, [plan.source]);
 
   useEffect(() => {
     if (plan.source === 'url' && plan.urlJson) {

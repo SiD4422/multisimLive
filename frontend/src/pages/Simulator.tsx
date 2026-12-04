@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { track } from '@vercel/analytics';
 import SEO from '../components/SEO';
 
 import LZString from 'lz-string';
@@ -404,11 +405,13 @@ function Simulator() {
 
   const handleExportKiCad = () => {
     const { components, wires } = useSchematicStore.getState();
+    track('Export_Clicked', { format: 'kicad', componentCount: components.length });
     downloadKiCadNetlist(components, wires);
   };
 
   const handleExportNetlist = () => {
     const netlist = generateNetlist(components, wires, useSchematicStore.getState().probes);
+    track('Export_Clicked', { format: 'cir', componentCount: components.length });
     const blob = new Blob([netlist], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -425,6 +428,7 @@ function Simulator() {
     const netlist = generateNetlist(components, wires, useSchematicStore.getState().probes);
     try {
       await navigator.clipboard.writeText(netlist);
+      track('Export_Clicked', { format: 'cir_clipboard', componentCount: components.length });
       showToast('SPICE netlist copied to clipboard!', 'success');
     } catch {
       showToast('Could not copy to clipboard — check browser permissions.', 'warning');
@@ -466,6 +470,10 @@ function Simulator() {
         analysisMode,
       });
       importState(stateJson);
+      track('File_Imported', {
+        format: isAsc ? 'ltspice_asc' : 'spice_cir',
+        componentCount: result.componentCount,
+      });
       const sourceLabel = isAsc ? 'LTspice (.asc)' : 'SPICE netlist';
       const topologySummary = result.netLabelCount > 0
         ? `${result.wireCount} wires and ${result.netLabelCount} net labels`
@@ -488,6 +496,7 @@ function Simulator() {
   };
 
   const handleSave = () => {
+    track('Export_Clicked', { format: 'json', componentCount: components.length });
     const jsonStr = exportState();
     const blob = new Blob([jsonStr], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -551,6 +560,7 @@ function Simulator() {
     const [schematic, graph] = await Promise.all([schematicPromise, graphPromise]);
     setSchematicSnapshot(schematic);
     setGraphSnapshot(graph);
+    track('Export_Clicked', { format: 'lab_report', componentCount: useSchematicStore.getState().components.length });
     setIsLabReportModalOpen(true);
   }, []);
 

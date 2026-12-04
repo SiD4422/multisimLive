@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { track } from '@vercel/analytics';
 import { X, Copy, Check, Share2, MessageCircle, Link2, Loader2 } from 'lucide-react';
 import LZString from 'lz-string';
 import { useSchematicStore } from '../store/useSchematicStore';
@@ -102,6 +103,7 @@ function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circui
       .then(({ shortPath }) => {
         if (!cancelled) {
           setShortUrl(`${snapshot.origin}${shortPath}`);
+          track('Share_Created', { type: 'short_link', componentCount: snapshot.componentCount });
         }
       })
       .catch(() => {

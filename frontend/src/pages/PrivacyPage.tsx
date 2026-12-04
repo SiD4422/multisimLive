@@ -14,9 +14,9 @@ export default function PrivacyPage() {
       <section style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>1. What We Collect</h2>
         <ul style={{ paddingLeft: '1.5rem' }}>
-          <li><strong>Anonymous analytics:</strong> Vercel Analytics records page views, browser type, and general region. No personally identifiable information is collected.</li>
-          <li><strong>Community Circuits:</strong> If you publish a circuit to the Community Gallery, the circuit data and any author name you enter are stored in Firebase. This is optional and user-initiated.</li>
-          <li><strong>Local Storage:</strong> Your circuits are saved in your browser's localStorage. This data does not leave your device unless you explicitly publish or use AI features.</li>
+          <li><strong>Anonymous analytics &amp; UX diagnostics:</strong> Vercel Analytics records aggregate page views, browser metadata, and anonymized feature counters (for example simulation analysis mode or component count without circuit contents). Microsoft Clarity records pseudonymous interaction heatmaps and session replays (without access to local schematic files unless rendered cleanly in standard DOM views) to help fix UI usability issues.</li>
+          <li><strong>Community Circuits &amp; Short Share Links:</strong> If you publish a circuit to the Community Gallery or generate a short share URL (<code>/c/&lt;id&gt;</code>), the circuit payload and metadata you submit are stored in Firebase Firestore so the link works across devices.</li>
+          <li><strong>Local Storage:</strong> Your circuits are saved in your browser's localStorage. This data does not leave your device unless you explicitly publish, create a share link, or use AI features.</li>
           <li><strong>AI Lab Report:</strong> When generating a lab report, your circuit component types and experiment title are sent to Google Gemini. This data is not stored by NodeSim beyond the request.</li>
         </ul>
       </section>
@@ -34,8 +34,9 @@ export default function PrivacyPage() {
       <section style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>3. Third-Party Services</h2>
         <ul style={{ paddingLeft: '1.5rem' }}>
-          <li><strong>Vercel</strong> — Hosting and analytics. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Vercel Privacy Policy</a></li>
-          <li><strong>Google Firebase/Firestore</strong> — Community circuit storage. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Firebase Privacy</a></li>
+          <li><strong>Vercel</strong> — Hosting and aggregate analytics. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Vercel Privacy Policy</a></li>
+          <li><strong>Microsoft Clarity</strong> — Pseudonymous interaction heatmaps and UX diagnostics. <a href="https://www.microsoft.com/en-us/privacy/privacystatement" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Microsoft Privacy Statement</a></li>
+          <li><strong>Google Firebase/Firestore</strong> — Community gallery and short share link storage. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Firebase Privacy</a></li>
           <li><strong>Google Gemini API</strong> — AI Lab Report generation. <a href="https://ai.google.dev/terms" target="_blank" rel="noopener noreferrer" style={{ color: '#16a34a' }}>Google AI Terms</a></li>
         </ul>
       </section>

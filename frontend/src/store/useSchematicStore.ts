@@ -559,7 +559,7 @@ export const useSchematicStore = create<SchematicState>()(
   runSimulation: async (isSilent = false) => {
     const { components, wires, probes, analysisMode, acSettings, dcSettings, transientSettings, noiseSettings, parametricSweep, temperatureSweep } = get();
     
-    if (!isSilent) track('Simulation_Run', { mode: analysisMode });
+    if (!isSilent) track('Simulation_Run', { mode: analysisMode, componentCount: components.length });
 
     // Empty canvas preflight check
     if (components.length === 0) {
@@ -704,7 +704,7 @@ export const useSchematicStore = create<SchematicState>()(
       set((state) => {
         // If it was an .op analysis, data is an array of op value objects. 
         if (analysisMode === 'op' || data.__plotType === 'op') {
-          if (!isSilent) track('Simulation_Success', { mode: analysisMode });
+          if (!isSilent) track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
           return {
             opData: data as unknown as OpDataPoint[],
             isSimulating: false,
@@ -722,7 +722,7 @@ export const useSchematicStore = create<SchematicState>()(
           data.length > 0 &&
           (prevBuffer.__plotType || 'transient') === (data.__plotType || 'transient');
         
-        if (!isSilent) track('Simulation_Success', { mode: analysisMode });
+        if (!isSilent) track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
         return {
           previousSimulationBuffer: canKeepPrev ? prevBuffer : null,
           simulationBuffer: data as unknown as SimulationData,

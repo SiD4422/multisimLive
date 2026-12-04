@@ -1304,5 +1304,109 @@ Rout outp 0 10k
       expect(firstBlockSeries(r299, 'v(q7)').find((p) => p.t >= 770e-6)!.v).toBeGreaterThan(3.5);
       expect(firstBlockSeries(r299, 'v(q7)').find((p) => p.t >= 860e-6)!.v).toBeLessThan(0.5);
     }, 30000);
+
+    it('simulates promoted power regulators (LM2575, TPS61023) and function generators (NE566, ICL8038, XR2206)', async () => {
+      const measureFreq = (rows: Array<Record<string, number>>, vec: string, thr = 2.5, startSec = 50e-6) => {
+        const pts = firstBlockSeries(rows, vec).filter((p) => p.t >= startSec);
+        const edges: number[] = [];
+        for (let i = 1; i < pts.length; i++) {
+          if (pts[i].v > thr && pts[i - 1].v <= thr) edges.push(pts[i].t);
+        }
+        return edges.length >= 2 ? (edges.length - 1) / (edges[edges.length - 1] - edges[0]) : 0;
+      };
+
+      const r2575 = await runSpiceSimulationNode(
+        `* lm2575\n${SUBCKT_DEFINITIONS.LM2575_SUB}\nVin vin 0 DC 12\nX1 vin vo1 0 fb1 0 LM2575_SUB\nX2 vin vo2 0 fb2 0 LM2575_SUB\nRt vo2 fb2 1.68k\nRb fb2 0 1k\n.tran 5u 200u\n.print tran v(vo1) v(vo2)\n.end`
+      );
+      expect(firstBlockSeries(r2575, 'v(vo1)').at(-1)!.v).toBeCloseTo(5.0, 1);
+      expect(firstBlockSeries(r2575, 'v(vo2)').at(-1)!.v).toBeCloseTo(3.3, 1);
+
+      const r61023 = await runSpiceSimulationNode(
+        `* tps61023\n${SUBCKT_DEFINITIONS.TPS61023_SUB}\nVin vin 0 DC 3.3\nX1 vin vo1 0 vin fb1 TPS61023_SUB\nX2 vin vo2 0 vin fb2 TPS61023_SUB\nRt vo2 fb2 5.72k\nRb fb2 0 1k\n.tran 5u 200u\n.print tran v(vo1) v(vo2)\n.end`
+      );
+      expect(firstBlockSeries(r61023, 'v(vo1)').at(-1)!.v).toBeCloseTo(5.0, 1);
+      expect(firstBlockSeries(r61023, 'v(vo2)').at(-1)!.v).toBeCloseTo(4.0, 1);
+
+      const r566Lo = await runSpiceSimulationNode(
+        `* ne566 lo\n${SUBCKT_DEFINITIONS.NE566}\nVcc vcc 0 DC 12\nVmod m 0 DC 4\nR1 vcc rtim 10k\nC1 ctim 0 10n\nX1 0 m sq tri rtim ctim vcc NE566\n.tran 2u 1000u\n.print tran v(sq) v(tri)\n.end`
+      );
+      const r566Hi = await runSpiceSimulationNode(
+        `* ne566 hi\n${SUBCKT_DEFINITIONS.NE566}\nVcc vcc 0 DC 12\nVmod m 0 DC 8\nR1 vcc rtim 10k\nC1 ctim 0 10n\nX1 0 m sq tri rtim ctim vcc NE566\n.tran 2u 1000u\n.print tran v(sq) v(tri)\n.end`
+      );
+      const f566Lo = measureFreq(r566Lo, 'v(sq)', 6);
+      const f566Hi = measureFreq(r566Hi, 'v(sq)', 6);
+      expect(f566Lo).toBeGreaterThan(10000);
+      expect(f566Hi).toBeGreaterThan(5000);
+      expect(f566Lo).toBeGreaterThan(f566Hi * 1.7);
+
+      const r8038 = await runSpiceSimulationNode(
+        `* icl8038\n${SUBCKT_DEFINITIONS.ICL8038_SUB}\nVp vcc 0 DC 12\nVn vee 0 DC -12\nX1 vcc ra rb cap fm vee sine tri sqr ICL8038_SUB\nCext cap vee 4.7n\n.tran 2u 1000u\n.print tran v(sine) v(tri) v(sqr)\n.end`
+      );
+      const s8038 = firstBlockSeries(r8038, 'v(sine)').map((p) => p.v);
+      expect(measureFreq(r8038, 'v(sqr)', 0)).toBeGreaterThan(3000);
+      expect(Math.max(...s8038) - Math.min(...s8038)).toBeGreaterThan(8.0);
+
+      const r2206 = await runSpiceSimulationNode(
+        `* xr2206\n${SUBCKT_DEFINITIONS.XR2206_SUB}\nVcc vcc 0 DC 12\nRt tr1 0 10k\nC1 tc1 tc2 20n\nX1 vcc tc1 tc2 tr1 0 outp sync byp XR2206_SUB\n.tran 2u 1000u\n.print tran v(outp) v(sync)\n.end`
+      );
+      const o2206 = firstBlockSeries(r2206, 'v(outp)').map((p) => p.v);
+      expect(measureFreq(r2206, 'v(sync)', 6)).toBeGreaterThan(5000);
+      expect(Math.max(...o2206) - Math.min(...o2206)).toBeGreaterThan(3.5);
+    }, 60000);
+
+    it('simulates promoted PLLs and multivibrator (CD4046, CD4047, LM567) in ngspice', async () => {
+      const measureFreq = (rows: Array<Record<string, number>>, vec: string, thr = 2.5, startSec = 50e-6) => {
+        const pts = firstBlockSeries(rows, vec).filter((p) => p.t >= startSec);
+        const edges: number[] = [];
+        for (let i = 1; i < pts.length; i++) {
+          if (pts[i].v > thr && pts[i - 1].v <= thr) edges.push(pts[i].t);
+        }
+        return edges.length >= 2 ? (edges.length - 1) / (edges[edges.length - 1] - edges[0]) : 0;
+      };
+
+      const d4046 = resolveSubcktDeps(['CD4046_SUB']);
+      // 6a. VCO frequency modulation + DEM follower + PC1 XOR + INH disable
+      const r4046Lo = await runSpiceSimulationNode(
+        `* cd4046 lo\n${d4046}\nVdd vdd 0 DC 5\nVvco vco 0 DC 1.0\nX1 0 0 vco 0 0 vdd pc1 pc2 vco_o dem CD4046_SUB\n.tran 4u 1000u\n.print tran v(vco_o) v(dem)\n.end`
+      );
+      const r4046Hi = await runSpiceSimulationNode(
+        `* cd4046 hi\n${d4046}\nVdd vdd 0 DC 5\nVvco vco 0 DC 3.0\nX1 vdd 0 vco 0 0 vdd pc1 pc2 vco_o dem CD4046_SUB\n.tran 4u 1000u\n.print tran v(vco_o) v(pc1) v(dem)\n.end`
+      );
+      const f4046Lo = measureFreq(r4046Lo, 'v(vco_o)', 2.5, 50e-6);
+      const f4046Hi = measureFreq(r4046Hi, 'v(vco_o)', 2.5, 50e-6);
+      expect(f4046Lo).toBeGreaterThan(4000);
+      expect(f4046Lo).toBeLessThan(6000);
+      expect(f4046Hi).toBeGreaterThan(11000);
+      expect(f4046Hi).toBeLessThan(15000);
+      expect(firstBlockSeries(r4046Hi, 'v(pc1)').at(-1)!.v).toBeGreaterThan(4.0);
+      expect(firstBlockSeries(r4046Hi, 'v(dem)').at(-1)!.v).toBeCloseTo(2.0, 1);
+
+      // 6b. PC2 tri-state PFD pumps loop cap UP when SIG leads COMP
+      const r4046Pfd = await runSpiceSimulationNode(
+        `* cd4046 pfd\n${d4046}\nVdd vdd 0 DC 5\nVsig sig 0 PULSE(0 5 20u 1u 1u 80u 200u)\nVcmp cmp 0 PULSE(0 5 100u 1u 1u 80u 200u)\nClp pc2 0 10n\nX1 sig cmp 0 vdd 0 vdd pc1 pc2 vco_o dem CD4046_SUB\n.tran 2u 120u\n.print tran v(pc2) v(vco_o)\n.end`
+      );
+      expect(firstBlockSeries(r4046Pfd, 'v(pc2)').find((p) => p.t >= 60e-6)!.v).toBeGreaterThan(3.5);
+      expect(Math.max(...firstBlockSeries(r4046Pfd, 'v(vco_o)').map((p) => p.v))).toBeLessThan(0.5);
+
+      const d4047 = resolveSubcktDeps(['CD4047_SUB']);
+      const r4047 = await runSpiceSimulationNode(
+        `* cd4047\n${d4047}\nVdd vdd 0 DC 5\nVrst rst 0 PULSE(0 5 1200u 1u 1u 5m 10m)\nX1 c r rc vdd 0 vdd q qb osc rst CD4047_SUB\n.tran 4u 1600u\n.print tran v(q) v(osc)\n.end`
+      );
+      const fQ4047 = measureFreq(r4047, 'v(q)', 2.5, 50e-6);
+      const fOsc4047 = measureFreq(r4047, 'v(osc)', 2.5, 50e-6);
+      expect(fQ4047).toBeGreaterThan(10000);
+      expect(fOsc4047 / fQ4047).toBeGreaterThan(1.9);
+      expect(fOsc4047 / fQ4047).toBeLessThan(2.1);
+      expect(firstBlockSeries(r4047, 'v(q)').find((p) => p.t >= 1400e-6)!.v).toBeLessThan(0.5);
+
+      const r567In = await runSpiceSimulationNode(
+        `* lm567 in\n${SUBCKT_DEFINITIONS.LM567}\nVcc vcc 0 DC 5\nVin inp 0 SIN(0 0.5 2000)\nX1 outp vcc inp 0 tc1 tc2 timr LM567\n.tran 5u 3000u\n.print tran v(outp)\n.end`
+      );
+      const r567Out = await runSpiceSimulationNode(
+        `* lm567 out\n${SUBCKT_DEFINITIONS.LM567}\nVcc vcc 0 DC 5\nVin inp 0 SIN(0 0.5 8000)\nX1 outp vcc inp 0 tc1 tc2 timr LM567\n.tran 5u 3000u\n.print tran v(outp)\n.end`
+      );
+      expect(firstBlockSeries(r567In, 'v(outp)').at(-1)!.v).toBeLessThan(0.5);
+      expect(firstBlockSeries(r567Out, 'v(outp)').at(-1)!.v).toBeGreaterThan(4.0);
+    }, 60000);
   });
 });
