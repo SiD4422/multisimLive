@@ -153,6 +153,8 @@ export function AccountMenu({ variant = 'layout-light' }: AccountMenuProps) {
           <img
             src={user.photoURL}
             alt=""
+            width={22}
+            height={22}
             referrerPolicy="no-referrer"
             onError={() => setAvatarFailed(true)}
             style={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}

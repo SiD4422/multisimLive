@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, GitCompare, Play, Thermometer } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import {
   expandParametricSweep,
   expandTemperatureSweep,
@@ -33,7 +34,25 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
     temperatureSweep, setTemperatureSweep,
     runSimulation, isSimulating,
     components
-  } = useSchematicStore();
+  } = useSchematicStore(useShallow((s) => ({
+    analysisMode: s.analysisMode,
+    setAnalysisMode: s.setAnalysisMode,
+    acSettings: s.acSettings,
+    setAcSettings: s.setAcSettings,
+    dcSettings: s.dcSettings,
+    setDcSettings: s.setDcSettings,
+    transientSettings: s.transientSettings,
+    setTransientSettings: s.setTransientSettings,
+    noiseSettings: s.noiseSettings,
+    setNoiseSettings: s.setNoiseSettings,
+    parametricSweep: s.parametricSweep,
+    setParametricSweep: s.setParametricSweep,
+    temperatureSweep: s.temperatureSweep,
+    setTemperatureSweep: s.setTemperatureSweep,
+    runSimulation: s.runSimulation,
+    isSimulating: s.isSimulating,
+    components: s.components,
+  })));
 
   const voltageSources = React.useMemo(() => {
     return components

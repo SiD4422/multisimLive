@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSchematicStore, type SchematicComponent } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { X, Zap, Settings, Activity, ActivitySquare, Timer, Waves, SlidersHorizontal, Trash2, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react';
 import { getComponentMetadata } from '../utils/ComponentDescriptions';
 import { parseSpiceToFloat } from '../utils/netlister';
@@ -196,7 +197,16 @@ export const ComponentInspectorPanel: React.FC = () => {
     deleteComponent,
     configActiveTab: activeTab,
     setConfigActiveTab: setActiveTab,
-  } = useSchematicStore();
+  } = useSchematicStore(useShallow((s) => ({
+    components: s.components,
+    selectedComponentId: s.selectedComponentId,
+    isConfigOpen: s.isConfigOpen,
+    setIsConfigOpen: s.setIsConfigOpen,
+    updateComponentProperties: s.updateComponentProperties,
+    deleteComponent: s.deleteComponent,
+    configActiveTab: s.configActiveTab,
+    setConfigActiveTab: s.setConfigActiveTab,
+  })));
   const activeComponent = components.find(c => c.id === selectedComponentId);
 
   if (!isConfigOpen) return null;

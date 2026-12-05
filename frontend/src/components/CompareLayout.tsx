@@ -193,6 +193,8 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
             <img
               src="/docs/step2_canvas.png"
               alt="NodeSim interactive HTML5 schematic canvas editor with wired electronic components"
+              width={1024}
+              height={1024}
               style={{ width: '100%', height: 'auto', display: 'block' }}
               loading="lazy"
             />
@@ -204,6 +206,8 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
             <img
               src="/docs/step4_grapher.png"
               alt="NodeSim ngspice WebAssembly waveform grapher showing real-time simulation traces"
+              width={1280}
+              height={800}
               style={{ width: '100%', height: 'auto', display: 'block' }}
               loading="lazy"
             />

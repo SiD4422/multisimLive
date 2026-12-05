@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import type { Point, SchematicComponent } from '../store/useSchematicStore';
 import { getComponentPins } from '../utils/netlister/getComponentPins';
 import { getSpiceNodeForPoint } from '../utils/netlister/getSpiceNodeForPoint';
@@ -127,7 +128,14 @@ export function CurrentFlowOverlay({
   svgWidth,
   svgHeight,
 }: CurrentFlowOverlayProps) {
-  const { wires, components, simulationBuffer, playbackTime } = useSchematicStore();
+  const { wires, components, simulationBuffer, playbackTime } = useSchematicStore(
+    useShallow((s) => ({
+      wires: s.wires,
+      components: s.components,
+      simulationBuffer: s.simulationBuffer,
+      playbackTime: s.playbackTime,
+    })),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);

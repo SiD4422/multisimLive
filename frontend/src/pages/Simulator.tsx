@@ -8,6 +8,7 @@ import { importSpiceNetlist, looksLikeSpiceNetlist } from '../utils/spiceImporte
 import { importLtspiceAsc, looksLikeLtspiceAsc } from '../utils/ltspiceAscImporter';
 import SchematicEditor from '../components/SchematicEditor';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { generateNetlist, getComponentPins } from '../utils/netlister';
 import { useCircuitBoot } from '../hooks/useCircuitBoot';
 import { RestoreBanner } from '../components/RestoreBanner';
@@ -72,13 +73,44 @@ class GrapherErrorBoundary extends React.Component<{children: React.ReactNode}, 
 
 
 function Simulator() {
-  const { 
-    components, wires, probes, undo, redo, past, future, scale, setScale, stagePos, setStagePos,
+  const {
+    components, wires, probes, undo, redo, canUndo, canRedo, scale, setScale, stagePos, setStagePos,
     setPendingComponent, selectedComponentId, updateComponentRotation,
     runSimulation, stopSimulation, isSimulating, isLiveMode, setLiveMode, isLiveUpdating, isPlaying, simulationProgress, exportState, importState,
     isConfigOpen, setIsConfigOpen,
     simulationError, analysisMode, forkedFrom, setForkedFrom
-  } = useSchematicStore();
+  } = useSchematicStore(useShallow((s) => ({
+    components: s.components,
+    wires: s.wires,
+    probes: s.probes,
+    undo: s.undo,
+    redo: s.redo,
+    canUndo: s.past.length > 0,
+    canRedo: s.future.length > 0,
+    scale: s.scale,
+    setScale: s.setScale,
+    stagePos: s.stagePos,
+    setStagePos: s.setStagePos,
+    setPendingComponent: s.setPendingComponent,
+    selectedComponentId: s.selectedComponentId,
+    updateComponentRotation: s.updateComponentRotation,
+    runSimulation: s.runSimulation,
+    stopSimulation: s.stopSimulation,
+    isSimulating: s.isSimulating,
+    isLiveMode: s.isLiveMode,
+    setLiveMode: s.setLiveMode,
+    isLiveUpdating: s.isLiveUpdating,
+    isPlaying: s.isPlaying,
+    simulationProgress: s.simulationProgress,
+    exportState: s.exportState,
+    importState: s.importState,
+    isConfigOpen: s.isConfigOpen,
+    setIsConfigOpen: s.setIsConfigOpen,
+    simulationError: s.simulationError,
+    analysisMode: s.analysisMode,
+    forkedFrom: s.forkedFrom,
+    setForkedFrom: s.setForkedFrom,
+  })));
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cirFileInputRef = useRef<HTMLInputElement>(null);
@@ -487,13 +519,17 @@ function Simulator() {
     e.target.value = '';
   };
 
-  const handleSelectComponent = (type: string, value: string) => {
+  const handleSelectComponent = useCallback((type: string, value: string) => {
     setPendingComponent({ type, value });
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
       setIsSidebarOpen(false);
       setActiveView('schematic');
     }
-  };
+  }, [setPendingComponent]);
+
+  const handleToggleSidebar = useCallback(() => {
+    setIsSidebarOpen(o => !o);
+  }, []);
 
   const handleSave = () => {
     track('Export_Clicked', { format: 'json', componentCount: components.length });
@@ -604,6 +640,7 @@ function Simulator() {
         {!isEmbed && cloudSync.uid && cloudSync.pendingLocalImport.length > 0 && !isSavesOpen && (
           <div
             role="status"
+            className="sim-floating-banner sim-floating-banner--top"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -611,8 +648,8 @@ function Simulator() {
               gap: 12,
               flexWrap: 'wrap',
               padding: '7px 14px',
-              background: 'linear-gradient(90deg, #0c4a6e, #0f172a)',
-              borderBottom: '1px solid rgba(56, 189, 248, 0.35)',
+              background: 'linear-gradient(90deg, rgba(12, 74, 110, 0.95), rgba(15, 23, 42, 0.95))',
+              border: '1px solid rgba(56, 189, 248, 0.42)',
               color: '#e0f2fe',
               fontSize: 12,
             }}
@@ -1029,7 +1066,7 @@ function Simulator() {
           {isSidebarOpen && (activeView === 'schematic' || activeView === 'split') && (
             <ComponentPalette 
               isOpen={isSidebarOpen} 
-              onToggle={() => setIsSidebarOpen(!isSidebarOpen)} 
+              onToggle={handleToggleSidebar} 
               onSelect={handleSelectComponent} 
               isEmbed={isEmbed} 
             />
@@ -1059,8 +1096,8 @@ function Simulator() {
                   <button
                     type="button"
                     aria-label="Undo"
-                    title={past.length > 0 ? 'Undo (Ctrl+Z)' : 'Nothing to undo'}
-                    disabled={past.length === 0}
+                    title={canUndo ? 'Undo (Ctrl+Z)' : 'Nothing to undo'}
+                    disabled={!canUndo}
                     onClick={undo}
                   >
                     <Undo size={18} />
@@ -1068,8 +1105,8 @@ function Simulator() {
                   <button
                     type="button"
                     aria-label="Redo"
-                    title={future.length > 0 ? 'Redo (Ctrl+Y)' : 'Nothing to redo'}
-                    disabled={future.length === 0}
+                    title={canRedo ? 'Redo (Ctrl+Y)' : 'Nothing to redo'}
+                    disabled={!canRedo}
                     onClick={redo}
                   >
                     <Redo size={18} />
@@ -1210,8 +1247,8 @@ function Simulator() {
           type="button"
           className="mobile-bar-btn"
           aria-label="Undo last action"
-          disabled={past.length === 0}
-          style={{ opacity: past.length > 0 ? 1 : 0.4 }}
+          disabled={!canUndo}
+          style={{ opacity: canUndo ? 1 : 0.4 }}
           onClick={undo}
         >
           <Undo size={18} />

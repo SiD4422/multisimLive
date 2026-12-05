@@ -17,7 +17,7 @@ function formatEngineering(value: number): string {
 }
 
 export const OpPointTable: React.FC = () => {
-  const { opData } = useSchematicStore();
+  const opData = useSchematicStore((s) => s.opData);
   const [sortField, setSortField] = useState<'node' | 'value'>('node');
   const [sortDesc, setSortDesc] = useState<boolean>(false);
 

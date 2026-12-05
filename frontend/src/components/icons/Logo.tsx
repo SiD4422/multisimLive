@@ -2,7 +2,9 @@ export const Logo = ({ className = '', style = {} }: { className?: string, style
   <img 
     src="/logo_sim.png" 
     alt="NodeSim Logo" 
-    className={className} 
+    width={865}
+    height={288}
+    className={className}  
     style={{ 
       objectFit: 'contain', 
       ...style 

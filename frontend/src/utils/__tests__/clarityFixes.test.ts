@@ -131,5 +131,23 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(labSrc).toContain('Running Simulation...');
       expect(labSrc).toContain('{simulationError && (');
     });
+
+    it('renders simulator banners as floating non-shifting overlays, sets explicit image dimensions, and scopes store selectors with useShallow', () => {
+      const restoreSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/RestoreBanner.tsx'), 'utf8');
+      const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/DemoBanner.tsx'), 'utf8');
+      expect(restoreSrc).toContain('sim-floating-banner');
+      expect(demoSrc).toContain('sim-floating-banner');
+
+      const procSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/ProcedurePage.tsx'), 'utf8');
+      expect(procSrc).toContain('width={1324} height={901}');
+      expect(procSrc).toContain('width={1024} height={1024}');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
+      const grapherSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/Grapher.tsx'), 'utf8');
+      expect(simSrc).toContain('useShallow');
+      expect(editorSrc).toContain('useShallow');
+      expect(grapherSrc).toContain('useShallow');
+    });
   });
 });

@@ -1,21 +1,32 @@
 import React from 'react';
 import { Share2, Zap, CheckCircle2, AlertCircle, Loader2, Cloud, CloudOff } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { getCloudSyncLabel, useCloudSync } from '../utils/cloudSync';
 
-export function StatusBar({
+export const StatusBar = React.memo(function StatusBar({
   onShare,
   onOpenSaves,
 }: {
   onShare?: () => void;
   onOpenSaves?: () => void;
 }) {
-  const { components, wires, isSimulating, simulationProgress, simulationError, simulationData } = useSchematicStore();
+  const { componentCount, wireCount, isSimulating, simulationProgress, simulationError, hasSimulationData } =
+    useSchematicStore(
+      useShallow((s) => ({
+        componentCount: s.components.length,
+        wireCount: s.wires.length,
+        isSimulating: s.isSimulating,
+        simulationProgress: s.simulationProgress,
+        simulationError: s.simulationError,
+        hasSimulationData: Boolean(s.simulationData && s.simulationData.length > 0),
+      })),
+    );
   const { status: syncStatus, lastError: syncError } = useCloudSync();
 
   const status = simulationError ? 'error'
                : isSimulating ? 'running'
-               : simulationData && simulationData.length > 0 ? 'done'
+               : hasSimulationData ? 'done'
                : 'ready';
   const runningPercent = simulationProgress?.percent ?? 15;
   const runningLabel = simulationProgress?.label ?? 'Simulating...';
@@ -79,8 +90,8 @@ export function StatusBar({
           <span style={{ color: '#4ade80' }}>ngspice (WASM)</span>
         </div>
         <span className="statusbar-desktop-only" style={{ color: '#1e293b' }}>|</span>
-        <span className="statusbar-desktop-only">Components: <span style={{ color: '#94a3b8' }}>{components.length}</span></span>
-        <span className="statusbar-desktop-only">Wires: <span style={{ color: '#94a3b8' }}>{wires.length}</span></span>
+        <span className="statusbar-desktop-only">Components: <span style={{ color: '#94a3b8' }}>{componentCount}</span></span>
+        <span className="statusbar-desktop-only">Wires: <span style={{ color: '#94a3b8' }}>{wireCount}</span></span>
       </div>
 
       {/* Right */}
@@ -138,4 +149,4 @@ export function StatusBar({
       </div>
     </div>
   );
-}
+});

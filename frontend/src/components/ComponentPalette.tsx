@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ChevronRight, X } from 'lucide-react';
 import { 
   IconProbeVoltage, IconProbeCurrent,
@@ -310,7 +310,9 @@ const renderIcon = (type: string, sizeOverride?: { width?: number; height?: numb
   }
 };
 
-export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed }: ComponentPaletteProps) {
+const ALL_COMPONENTS_WITH_ICS = [...ALL_COMPONENTS, ...IC_COMPONENTS];
+
+export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed }: ComponentPaletteProps) {
   const [activeTab, setActiveTab] = useState<TabType>('Basic');
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
@@ -328,6 +330,53 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
       if (gesture.timerId) clearTimeout(gesture.timerId);
     };
   }, []);
+
+  const cleanQuery = searchQuery.trim().toLowerCase();
+
+  const displaySections = useMemo<{ category: string; components: typeof ALL_COMPONENTS }[]>(() => {
+    if (!isOpen) return [];
+    if (cleanQuery) {
+      const matches = ALL_COMPONENTS_WITH_ICS.filter(c =>
+        c.label.toLowerCase().includes(cleanQuery) ||
+        c.type.toLowerCase().includes(cleanQuery)
+      );
+      const grouped: Record<string, typeof ALL_COMPONENTS> = {};
+      matches.forEach(c => {
+        const key = `${c.tab} > ${c.category}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(c);
+      });
+      return Object.keys(grouped)
+        .sort((a, b) => {
+          const aStub = a.includes(PINOUT_STUB_CATEGORY);
+          const bStub = b.includes(PINOUT_STUB_CATEGORY);
+          if (aStub !== bStub) return aStub ? 1 : -1;
+          return a.localeCompare(b);
+        })
+        .map(k => ({ category: k, components: grouped[k] }));
+    }
+    if (activeTab === 'ICs & Modules') {
+      const grouped: Record<string, typeof ALL_COMPONENTS> = {};
+      IC_COMPONENTS.forEach(c => {
+        if (!grouped[c.category]) grouped[c.category] = [];
+        grouped[c.category].push(c);
+      });
+      return Object.keys(grouped)
+        .sort((a, b) => {
+          if (a === PINOUT_STUB_CATEGORY) return 1;
+          if (b === PINOUT_STUB_CATEGORY) return -1;
+          return a.localeCompare(b);
+        })
+        .map(cat => ({ category: cat, components: grouped[cat] }));
+    }
+    const categories = TAB_CATEGORIES[activeTab] || [];
+    return categories
+      .map(cat => ({
+        category: cat,
+        components: ALL_COMPONENTS.filter(c => c.tab === activeTab && c.category === cat),
+      }))
+      .filter(section => section.components.length > 0);
+  }, [isOpen, cleanQuery, activeTab]);
 
   if (!isOpen) return null;
 
@@ -352,55 +401,6 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
     }
     setLongPressedKey(null);
   };
-
-  const cleanQuery = searchQuery.trim().toLowerCase();
-  
-  // If searching, show all matches. Otherwise, show by active tab.
-  let displaySections: { category: string, components: typeof ALL_COMPONENTS }[];
-
-  if (cleanQuery) {
-    // Search across ALL components including IC library
-    const ALL_WITH_ICS = [...ALL_COMPONENTS, ...IC_COMPONENTS];
-    const matches = ALL_WITH_ICS.filter(c =>
-      c.label.toLowerCase().includes(cleanQuery) ||
-      c.type.toLowerCase().includes(cleanQuery)
-    );
-    const grouped: Record<string, typeof ALL_COMPONENTS> = {};
-    matches.forEach(c => {
-      const key = `${c.tab} > ${c.category}`;
-      if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(c);
-    });
-    displaySections = Object.keys(grouped)
-      .sort((a, b) => {
-        const aStub = a.includes(PINOUT_STUB_CATEGORY);
-        const bStub = b.includes(PINOUT_STUB_CATEGORY);
-        if (aStub !== bStub) return aStub ? 1 : -1;
-        return a.localeCompare(b);
-      })
-      .map(k => ({ category: k, components: grouped[k] }));
-  } else if (activeTab === 'ICs & Modules') {
-    // Dynamic grouping by category for IC library, quarantining pinout stubs last
-    const grouped: Record<string, typeof ALL_COMPONENTS> = {};
-    IC_COMPONENTS.forEach(c => {
-      if (!grouped[c.category]) grouped[c.category] = [];
-      grouped[c.category].push(c);
-    });
-    displaySections = Object.keys(grouped)
-      .sort((a, b) => {
-        if (a === PINOUT_STUB_CATEGORY) return 1;
-        if (b === PINOUT_STUB_CATEGORY) return -1;
-        return a.localeCompare(b);
-      })
-      .map(cat => ({ category: cat, components: grouped[cat] }));
-  } else {
-    // Show sections for active tab
-    const categories = TAB_CATEGORIES[activeTab] || [];
-    displaySections = categories.map(cat => ({
-      category: cat,
-      components: ALL_COMPONENTS.filter(c => c.tab === activeTab && c.category === cat)
-    })).filter(section => section.components.length > 0);
-  }
 
   return (
     <div 
@@ -684,4 +684,4 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
       `}</style>
     </div>
   );
-}
+});

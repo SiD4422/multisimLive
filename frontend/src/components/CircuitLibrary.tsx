@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { BookOpen, Save, Trash2, FolderOpen, X, Clock, Cpu } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 
 interface SavedCircuit {
   id: string;
@@ -34,7 +35,9 @@ export function CircuitLibrary({ isOpen, onClose, onSaveRequest }: Props) {
 }
 
 function CircuitLibraryInner({ onClose, onSaveRequest }: Omit<Props, 'isOpen'>) {
-  const { exportState, importState } = useSchematicStore();
+  const { exportState, importState } = useSchematicStore(
+    useShallow((s) => ({ exportState: s.exportState, importState: s.importState })),
+  );
   const [library, setLibrary] = useState<SavedCircuit[]>(getLibrary);
   const [saveName, setSaveName] = useState('');
   const [isSaving, setIsSaving] = useState(false);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Globe, Loader2, CheckCircle2, AlertCircle, Lock, LogOut, GitFork } from 'lucide-react';
 import LZString from 'lz-string';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '../hooks/useAuth';
 import { buildForkedCircuitName, formatForkAttributionLabel } from '../utils/forkAttribution';
 import { AuthProviderButtons } from './AuthModal';
@@ -37,7 +38,14 @@ const T = {
 };
 
 export function PublishModal({ isOpen, onClose }: PublishModalProps) {
-  const { components, wires, probes, forkedFrom } = useSchematicStore();
+  const { components, wires, probes, forkedFrom } = useSchematicStore(
+    useShallow((s) => ({
+      components: s.components,
+      wires: s.wires,
+      probes: s.probes,
+      forkedFrom: s.forkedFrom,
+    })),
+  );
   const { user, signOut } = useAuth();
   const [name, setName]             = useState(() => (forkedFrom ? buildForkedCircuitName(forkedFrom.sourceName) : ''));
   const [description, setDescription] = useState('');

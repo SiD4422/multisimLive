@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { X, Upload, Trash2, CheckCircle2, AlertTriangle, BookOpen } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { parseLibFile } from '../utils/parseLibFile';
 
 interface CustomModelPanelProps {
@@ -9,7 +10,14 @@ interface CustomModelPanelProps {
 }
 
 export function CustomModelPanel({ isOpen, onClose }: CustomModelPanelProps) {
-  const { customModels, addCustomModels, removeCustomModel, clearCustomModels } = useSchematicStore();
+  const { customModels, addCustomModels, removeCustomModel, clearCustomModels } = useSchematicStore(
+    useShallow((s) => ({
+      customModels: s.customModels,
+      addCustomModels: s.addCustomModels,
+      removeCustomModel: s.removeCustomModel,
+      clearCustomModels: s.clearCustomModels,
+    })),
+  );
   const [pasteText, setPasteText] = useState('');
   const [status, setStatus] = useState<{ type: 'success' | 'warning' | 'error', msg: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

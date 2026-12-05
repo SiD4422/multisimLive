@@ -17,31 +17,33 @@ export function RestoreBanner({ show }: RestoreBannerProps) {
   return (
     <div
       role="status"
+      className="sim-floating-banner"
       style={{
         display: 'flex',
         alignItems: 'center',
+        flexWrap: 'wrap',
         gap: '12px',
-        padding: '8px 16px',
-        background: 'rgba(15,169,104,0.12)',
-        borderBottom: '1px solid rgba(15,169,104,0.3)',
-        fontSize: '13px',
-        flexShrink: 0,
+        padding: '8px 14px',
+        background: 'rgba(15, 23, 42, 0.94)',
+        border: '1px solid rgba(15, 169, 104, 0.42)',
+        fontSize: '12.5px',
       }}
     >
-      <span style={{ color: '#0FA968', fontWeight: 600 }}>
+      <span style={{ color: '#4ade80', fontWeight: 600 }}>
         Restored your last circuit.
       </span>
       <button
         type="button"
         onClick={() => { clearAll(); setDismissed(true); }}
         style={{
-          background: 'none',
-          border: 'none',
-          color: '#9ca3af',
+          background: 'rgba(255, 255, 255, 0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.18)',
+          borderRadius: 6,
+          color: '#e2e8f0',
           cursor: 'pointer',
-          textDecoration: 'underline',
-          fontSize: '13px',
-          padding: 0,
+          fontSize: '12px',
+          fontWeight: 600,
+          padding: '3px 10px',
         }}
       >
         Start a new circuit
@@ -51,17 +53,17 @@ export function RestoreBanner({ show }: RestoreBannerProps) {
         aria-label="Dismiss restore notice"
         onClick={() => setDismissed(true)}
         style={{
-          marginLeft: 'auto',
+          marginLeft: '4px',
           background: 'none',
           border: 'none',
-          color: '#9ca3af',
+          color: '#94a3b8',
           cursor: 'pointer',
           fontSize: '16px',
           padding: '0 4px',
           lineHeight: '1',
         }}
       >
-        x
+        ×
       </button>
     </div>
   );

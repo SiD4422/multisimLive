@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import type { SchematicComponent } from '../store/useSchematicStore';
 import { generateNetlist } from '../utils/netlister/generateNetlist';
 import { useAuth } from '../hooks/useAuth';
@@ -358,7 +359,18 @@ function LabReportModalInner({
     runSimulation,
     isSimulating,
     simulationError,
-  } = useSchematicStore();
+  } = useSchematicStore(useShallow((s) => ({
+    components: s.components,
+    simulationBuffer: s.simulationBuffer,
+    analysisMode: s.analysisMode,
+    setAnalysisMode: s.setAnalysisMode,
+    wires: s.wires,
+    transientSettings: s.transientSettings,
+    setTransientSettings: s.setTransientSettings,
+    runSimulation: s.runSimulation,
+    isSimulating: s.isSimulating,
+    simulationError: s.simulationError,
+  })));
 
   const { user } = useAuth();
   const { activeExperiment } = useActiveExperimentStore();

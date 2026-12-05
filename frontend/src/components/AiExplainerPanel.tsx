@@ -6,6 +6,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { X, Sparkles, Key, Loader2, AlertTriangle, Copy, Check, ChevronDown, ChevronUp, Search, MessageCircle, Zap, Send, Trash2 } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { buildAIContext } from '../lib/aiContext';
 import { diagnose, streamExplain, streamChat } from '../lib/geminiClient';
 import { saveApiKey, loadApiKey, clearApiKey } from '../lib/secureKeyStorage';
@@ -137,12 +138,26 @@ interface Props {
 }
 
 export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props) {
-  const store = useSchematicStore();
   const {
     components, wires, probes, analysisMode,
     simulationData, opData, simulationError, selectedComponentId,
     setHighlightedComponentIds, setAiDiagnosis, aiDiagnosis,
-  } = store;
+    customModels, customModelPorts,
+  } = useSchematicStore(useShallow((s) => ({
+    components: s.components,
+    wires: s.wires,
+    probes: s.probes,
+    analysisMode: s.analysisMode,
+    simulationData: s.simulationData,
+    opData: s.opData,
+    simulationError: s.simulationError,
+    selectedComponentId: s.selectedComponentId,
+    setHighlightedComponentIds: s.setHighlightedComponentIds,
+    setAiDiagnosis: s.setAiDiagnosis,
+    aiDiagnosis: s.aiDiagnosis,
+    customModels: s.customModels,
+    customModelPorts: s.customModelPorts,
+  })));
 
   const [apiKey, setApiKeyState] = useState(() => loadApiKey() || '');
   const [showKeyInput, setShowKeyInput] = useState(false);
@@ -180,8 +195,6 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
   }, [chatHistory, isChatting]);
 
   const saveKey = (key: string) => { setApiKeyState(key); saveApiKey(key); setShowKeyInput(false); setIsRateLimited(false); };
-
-  const { customModels, customModelPorts } = store;
 
   const buildContext = useCallback((question?: string) =>
     buildAIContext({

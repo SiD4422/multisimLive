@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import type { NoiseSummary, SimulationData, SimulationRow, SweepMetadata } from '../utils/spiceTypes';
 import { formatRmsNoiseVoltage } from '../utils/noiseAnalysis';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { getSpiceNodeForPoint } from '../utils/netlister';
 import { computeFFT } from '../utils/fftAnalyzer';
 import { Activity, Download, Crosshair, Table2, BarChart2, Sparkles, ChevronDown, X, Plus } from 'lucide-react';
@@ -493,7 +494,23 @@ export default function Grapher() {
     simulationBuffer, previousSimulationBuffer, showPreviousTrace, setShowPreviousTrace, clearPreviousTrace,
     playbackTime, isSimulating, isLiveUpdating, simulationError,
     probes, components, wires, analysisMode, isPlaying, opData,
-  } = useSchematicStore();
+  } = useSchematicStore(useShallow((s) => ({
+    simulationBuffer: s.simulationBuffer,
+    previousSimulationBuffer: s.previousSimulationBuffer,
+    showPreviousTrace: s.showPreviousTrace,
+    setShowPreviousTrace: s.setShowPreviousTrace,
+    clearPreviousTrace: s.clearPreviousTrace,
+    playbackTime: s.playbackTime,
+    isSimulating: s.isSimulating,
+    isLiveUpdating: s.isLiveUpdating,
+    simulationError: s.simulationError,
+    probes: s.probes,
+    components: s.components,
+    wires: s.wires,
+    analysisMode: s.analysisMode,
+    isPlaying: s.isPlaying,
+    opData: s.opData,
+  })));
 
   const [isOscilloscope, setIsOscilloscope] = useState(false);
   const [isDigitalMode, setIsDigitalMode] = useState(false);

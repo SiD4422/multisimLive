@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import LZString from 'lz-string';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '../hooks/useAuth';
 import { formatForkAttributionLabel } from '../utils/forkAttribution';
 import type { MergedSavedCircuit } from '../utils/circuitSavesStorage';
@@ -42,7 +43,14 @@ export function SavedCircuitsModal({ isOpen, onClose, circuitName, onNameChange 
 }
 
 function SavedCircuitsModalInner({ onClose, circuitName, onNameChange }: Omit<Props, 'isOpen'>) {
-  const { exportState, importState, components, forkedFrom } = useSchematicStore();
+  const { exportState, importState, components, forkedFrom } = useSchematicStore(
+    useShallow((s) => ({
+      exportState: s.exportState,
+      importState: s.importState,
+      components: s.components,
+      forkedFrom: s.forkedFrom,
+    })),
+  );
   const { user } = useAuth();
   const {
     status,

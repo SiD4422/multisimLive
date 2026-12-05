@@ -2,6 +2,7 @@ import type Konva from 'konva';
 import { Group, Text, Path, Rect } from 'react-konva';
 import type { Point } from '../../store/useSchematicStore';
 import { useSchematicStore } from '../../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { formatProbeBadge, summarizeSignalSeries } from '../../utils/probeMetrics';
 
 interface CurrentProbeProps {
@@ -10,7 +11,17 @@ interface CurrentProbeProps {
 }
 
 export const CurrentProbe: React.FC<CurrentProbeProps> = ({ id, position }) => {
-  const { simulationBuffer, playbackTime, isPlaying, selectedProbeId, setSelectedProbe, updateProbePosition } = useSchematicStore();
+  const { simulationBuffer, playbackTime, isPlaying, selectedProbeId, setSelectedProbe, updateProbePosition } =
+    useSchematicStore(
+      useShallow((s) => ({
+        simulationBuffer: s.simulationBuffer,
+        playbackTime: s.playbackTime,
+        isPlaying: s.isPlaying,
+        selectedProbeId: s.selectedProbeId,
+        setSelectedProbe: s.setSelectedProbe,
+        updateProbePosition: s.updateProbePosition,
+      })),
+    );
   
   // ngspice outputs branch current for a voltage source "V_PROBE_PR2" as "v_probe_pr2#branch"
   const idLower = id.toLowerCase();

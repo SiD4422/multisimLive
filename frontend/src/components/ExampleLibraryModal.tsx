@@ -344,7 +344,7 @@ export function ExampleLibraryModal({ isOpen, onClose }: { isOpen: boolean; onCl
 }
 
 function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
-  const { importState } = useSchematicStore();
+  const importState = useSchematicStore((s) => s.importState);
   const [activeCategory, setActiveCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [selectedUniversity, setSelectedUniversity] = useState('');

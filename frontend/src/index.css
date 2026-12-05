@@ -1237,6 +1237,33 @@ body {
   }
 }
 
+.sim-floating-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 38px;
+  transform: translateX(-50%);
+  z-index: 44;
+  max-width: calc(100vw - 24px);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.sim-floating-banner--top {
+  bottom: auto;
+  top: 96px;
+}
+
+@media (max-width: 768px) {
+  .sim-floating-banner {
+    bottom: 68px;
+  }
+  .sim-floating-banner--top {
+    top: 94px;
+    bottom: auto;
+  }
+}
+
 /* -- Theme CSS Variables ---------------------------------------- */
 :root[data-theme='light'] {
   --bg-primary: #ffffff;

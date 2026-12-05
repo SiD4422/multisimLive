@@ -74,7 +74,7 @@ export default function ProcedurePage() {
                 </p>
               </div>
             </div>
-            <img src="/docs/step1_sidebar.png" alt="Sidebar Selection" style={{ width: '100%', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
+            <img src="/docs/step1_sidebar.png" alt="Sidebar Selection" width={1324} height={901} style={{ width: '100%', height: 'auto', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
           </div>
 
           {/* STEP 2 */}
@@ -109,7 +109,7 @@ export default function ProcedurePage() {
                 </div>
               </div>
             </div>
-            <img src="/docs/step2_canvas.png" alt="Wiring and Grounding" style={{ width: '100%', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
+            <img src="/docs/step2_canvas.png" alt="Wiring and Grounding" width={1024} height={1024} style={{ width: '100%', height: 'auto', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
           </div>
 
           {/* STEP 3 */}
@@ -133,7 +133,7 @@ export default function ProcedurePage() {
                 </p>
               </div>
             </div>
-            <img src="/docs/step3_properties.png" alt="Properties Panel" style={{ width: '100%', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
+            <img src="/docs/step3_properties.png" alt="Properties Panel" width={993} height={800} style={{ width: '100%', height: 'auto', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
           </div>
 
           {/* STEP 4 */}
@@ -181,7 +181,7 @@ export default function ProcedurePage() {
                 </p>
               </div>
             </div>
-            <img src="/docs/step5_grapher.png" alt="Oscilloscope Grapher" style={{ width: '100%', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
+            <img src="/docs/step5_grapher.png" alt="Oscilloscope Grapher" width={1024} height={1024} style={{ width: '100%', height: 'auto', borderRadius: '12px', border: `1px solid ${C.border}`, marginTop: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
           </div>
 
         </div>

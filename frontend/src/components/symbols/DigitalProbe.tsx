@@ -2,6 +2,7 @@ import React from 'react';
 import type Konva from 'konva';
 import { Group, Rect, Text, Path, Circle } from 'react-konva';
 import { useSchematicStore } from '../../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { getSpiceNodeForPoint } from '../../utils/netlister';
 
 interface DigitalProbeProps {
@@ -10,7 +11,17 @@ interface DigitalProbeProps {
 }
 
 export const DigitalProbe: React.FC<DigitalProbeProps> = ({ id, position }) => {
-  const { simulationBuffer, playbackTime, components, wires, selectedProbeId, setSelectedProbe } = useSchematicStore();
+  const { simulationBuffer, playbackTime, components, wires, selectedProbeId, setSelectedProbe } =
+    useSchematicStore(
+      useShallow((s) => ({
+        simulationBuffer: s.simulationBuffer,
+        playbackTime: s.playbackTime,
+        components: s.components,
+        wires: s.wires,
+        selectedProbeId: s.selectedProbeId,
+        setSelectedProbe: s.setSelectedProbe,
+      })),
+    );
   
   // Calculate Spice Node at this position
   const spiceNode = React.useMemo(() => {

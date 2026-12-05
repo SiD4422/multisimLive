@@ -25,17 +25,17 @@ export function DemoBanner({ show, onCleared }: DemoBannerProps) {
     <div
       role="status"
       data-testid="starter-demo-banner"
+      className="sim-floating-banner"
       style={{
         display: 'flex',
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '10px',
-        padding: '6px 14px',
-        background: 'linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.92))',
-        borderBottom: '1px solid rgba(16, 185, 129, 0.28)',
+        padding: '7px 14px',
+        background: 'linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.95))',
+        border: '1px solid rgba(16, 185, 129, 0.35)',
         color: '#e2e8f0',
         fontSize: '12.5px',
-        flexShrink: 0,
       }}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#6ee7b7', fontWeight: 700 }}>

@@ -6,6 +6,7 @@ import { isSweepableComponent } from '../utils/parametricSweep';
 import type Konva from 'konva';
 import { Stage, Layer, Line, Group, Text, Circle, Rect, Path, Arc } from 'react-konva';
 import { useSchematicStore, type Point, type SchematicComponent } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import TextAnnotation from './symbols/TextAnnotation';
 import { VoltageProbe } from './symbols/VoltageProbe';
 import { CurrentProbe } from './symbols/CurrentProbe';
@@ -53,7 +54,7 @@ const getSnapRadius = (e?: CanvasInputEvent): number => {
 export default function SchematicEditor() {
   const [isFlowMode, setIsFlowMode] = useState(false);
   const {
-    components, wires, addComponent, updateComponentPosition, 
+    components, wires, addComponent, updateComponentPosition,
     selectedComponentId, setSelectedComponent, pendingComponent, setPendingComponent,
     addWire, scale, setScale, stagePos, setStagePos, setIsConfigOpen,
     selectedWireId, setSelectedWire, clearSelection,
@@ -61,8 +62,41 @@ export default function SchematicEditor() {
     editingComponentId, setEditingComponentId,
     isPlaying, simulationBuffer, playbackTime, opData,
     selectedComponentIds, setSelectedComponentIds, toggleSelectedComponentId,
-    isWireMode, setWireMode
-  } = useSchematicStore();
+    isWireMode, setWireMode, updateComponentValue
+  } = useSchematicStore(useShallow((s) => ({
+    components: s.components,
+    wires: s.wires,
+    addComponent: s.addComponent,
+    updateComponentPosition: s.updateComponentPosition,
+    selectedComponentId: s.selectedComponentId,
+    setSelectedComponent: s.setSelectedComponent,
+    pendingComponent: s.pendingComponent,
+    setPendingComponent: s.setPendingComponent,
+    addWire: s.addWire,
+    scale: s.scale,
+    setScale: s.setScale,
+    stagePos: s.stagePos,
+    setStagePos: s.setStagePos,
+    setIsConfigOpen: s.setIsConfigOpen,
+    selectedWireId: s.selectedWireId,
+    setSelectedWire: s.setSelectedWire,
+    clearSelection: s.clearSelection,
+    deleteComponent: s.deleteComponent,
+    updateComponentRotation: s.updateComponentRotation,
+    copyComponent: s.copyComponent,
+    editingComponentId: s.editingComponentId,
+    setEditingComponentId: s.setEditingComponentId,
+    isPlaying: s.isPlaying,
+    simulationBuffer: s.simulationBuffer,
+    playbackTime: s.playbackTime,
+    opData: s.opData,
+    selectedComponentIds: s.selectedComponentIds,
+    setSelectedComponentIds: s.setSelectedComponentIds,
+    toggleSelectedComponentId: s.toggleSelectedComponentId,
+    isWireMode: s.isWireMode,
+    setWireMode: s.setWireMode,
+    updateComponentValue: s.updateComponentValue,
+  })));
   const prevWireModeRef = useRef(isWireMode);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [dashOffset, setDashOffset] = useState(0);
@@ -78,7 +112,6 @@ export default function SchematicEditor() {
   const [wirePoints, setWirePoints] = useState<Point[] | null>(null);
   const [mousePos, setMousePos] = useState<Point | null>(null);
   const [wireDirOverride, setWireDirOverride] = useState<'auto' | 'h' | 'v'>('auto');
-  const updateComponentValue = useSchematicStore(s => s.updateComponentValue);
 
   const [selectionBox, setSelectionBox] = useState<{sx: number, sy: number, ex: number, ey: number} | null>(null);
   // Right-click context menu for wire deletion and component actions

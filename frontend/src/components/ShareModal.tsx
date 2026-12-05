@@ -3,6 +3,7 @@ import { track } from '@vercel/analytics';
 import { X, Copy, Check, Share2, MessageCircle, Link2, Loader2 } from 'lucide-react';
 import LZString from 'lz-string';
 import { useSchematicStore } from '../store/useSchematicStore';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '../hooks/useAuth';
 import { summarizeSharedComponents } from '../utils/shortShareId';
 
@@ -29,7 +30,9 @@ interface ShareSnapshot {
 }
 
 function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circuitName?: string }) {
-  const { components, wires, probes } = useSchematicStore();
+  const { components, wires, probes } = useSchematicStore(
+    useShallow((s) => ({ components: s.components, wires: s.wires, probes: s.probes })),
+  );
   const { user } = useAuth();
   const [snapshot] = useState<ShareSnapshot>(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.nodesimapp.com';
