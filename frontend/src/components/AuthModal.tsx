@@ -42,15 +42,21 @@ function GitHubIcon() {
 export function AuthProviderButtons({ onSuccess, compact = false }: AuthProviderButtonsProps) {
   const { signInWithGoogle, signInWithGithub, error, clearError } = useAuth();
   const [busyProvider, setBusyProvider] = useState<AuthProviderKind | null>(null);
+  const [popupNotice, setPopupNotice] = useState<string | null>(null);
 
   const handleSignIn = async (provider: AuthProviderKind) => {
+    if (busyProvider) return;
     clearError();
+    setPopupNotice(null);
     setBusyProvider(provider);
+    const startedAt = Date.now();
     try {
       const signedInUser =
         provider === 'github' ? await signInWithGithub() : await signInWithGoogle();
       if (signedInUser) {
         onSuccess?.();
+      } else if (Date.now() - startedAt < 800) {
+        setPopupNotice('Sign-in popup closed before completing. Check popup blocker settings for this site or try the other provider.');
       }
     } finally {
       setBusyProvider(null);
@@ -67,8 +73,8 @@ export function AuthProviderButtons({ onSuccess, compact = false }: AuthProvider
     borderRadius: 10,
     fontSize: 14,
     fontWeight: 600,
-    cursor: busyProvider ? 'not-allowed' : 'pointer',
-    opacity: busyProvider && busyProvider !== kind ? 0.6 : 1,
+    cursor: busyProvider ? 'wait' : 'pointer',
+    opacity: busyProvider ? (busyProvider === kind ? 0.8 : 0.55) : 1,
     transition: 'all 0.15s ease',
     fontFamily: 'Inter, system-ui, sans-serif',
     ...(kind === 'google'
@@ -76,12 +82,15 @@ export function AuthProviderButtons({ onSuccess, compact = false }: AuthProvider
       : { background: '#24292f', color: '#f8fafc', border: '1px solid #475569' }),
   });
 
+  const displayMessage = error || popupNotice;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <button
         type="button"
         onClick={() => void handleSignIn('google')}
         disabled={Boolean(busyProvider)}
+        aria-busy={busyProvider === 'google'}
         style={buttonStyle('google')}
       >
         {busyProvider === 'google' ? (
@@ -96,6 +105,7 @@ export function AuthProviderButtons({ onSuccess, compact = false }: AuthProvider
         type="button"
         onClick={() => void handleSignIn('github')}
         disabled={Boolean(busyProvider)}
+        aria-busy={busyProvider === 'github'}
         style={buttonStyle('github')}
       >
         {busyProvider === 'github' ? (
@@ -106,7 +116,7 @@ export function AuthProviderButtons({ onSuccess, compact = false }: AuthProvider
         <span>{busyProvider === 'github' ? 'Signing in with GitHub...' : 'Continue with GitHub'}</span>
       </button>
 
-      {error && (
+      {displayMessage && (
         <div
           role="alert"
           style={{
@@ -124,7 +134,7 @@ export function AuthProviderButtons({ onSuccess, compact = false }: AuthProvider
           }}
         >
           <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} />
-          <span>{error}</span>
+          <span>{displayMessage}</span>
         </div>
       )}
     </div>

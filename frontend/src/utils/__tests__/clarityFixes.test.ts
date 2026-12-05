@@ -115,5 +115,21 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(demoSrc).toContain('<select');
       expect(demoSrc).toContain('aria-label="Select live circuit preset"');
     });
+
+    it('permits Firebase OAuth scripts/frames in vercel.json CSP and surfaces feedback in AuthModal and LabReportModal', () => {
+      const vercelSrc = readFileSync(resolve(FRONTEND_ROOT, 'vercel.json'), 'utf8');
+      expect(vercelSrc).toContain('https://apis.google.com');
+      expect(vercelSrc).toContain('https://securetoken.googleapis.com');
+      expect(vercelSrc).toContain("frame-src 'self' https://nodesim-2c84b.firebaseapp.com https://accounts.google.com");
+
+      const authSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/AuthModal.tsx'), 'utf8');
+      expect(authSrc).toContain('aria-busy={busyProvider');
+      expect(authSrc).toContain('popupNotice');
+
+      const labSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/LabReportModal.tsx'), 'utf8');
+      expect(labSrc).toContain('disabled={isSimulating || components.length === 0}');
+      expect(labSrc).toContain('Running Simulation...');
+      expect(labSrc).toContain('{simulationError && (');
+    });
   });
 });

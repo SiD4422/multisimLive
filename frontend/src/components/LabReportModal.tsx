@@ -1323,47 +1323,80 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                     padding: '12px 16px',
                     marginBottom: 16,
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
+                    flexDirection: 'column',
+                    gap: 10,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <AlertCircle size={20} color="#dc2626" />
-                    <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 800, color: '#991b1b' }}>
-                        SPICE Simulation Has Not Been Run
-                      </div>
-                      <div style={{ fontSize: 11.5, color: '#b91c1c' }}>
-                        Simulation or DVR reports require executed simulation data. Run simulation first or switch to Theoretical mode.
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await runSimulation();
-                      } catch (e) {
-                        console.error('Simulation error:', e);
-                      }
-                    }}
-                    disabled={isSimulating}
+                  <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 6,
-                      background: '#dc2626',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: 6,
-                      padding: '8px 14px',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: 'pointer',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      flexWrap: 'wrap',
                     }}
                   >
-                    {isSimulating ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-                    Run Simulation Now
-                  </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 260px' }}>
+                      <AlertCircle size={20} color="#dc2626" style={{ flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontSize: 12.5, fontWeight: 800, color: '#991b1b' }}>
+                          SPICE Simulation Has Not Been Run
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#b91c1c' }}>
+                          {components.length === 0
+                            ? 'Add components and wires to the schematic canvas before running a simulation.'
+                            : 'Simulation or DVR reports require executed simulation data. Run simulation first or switch to Theoretical mode.'}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await runSimulation();
+                        } catch (e) {
+                          console.error('Simulation error:', e);
+                        }
+                      }}
+                      disabled={isSimulating || components.length === 0}
+                      aria-busy={isSimulating}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        background: '#dc2626',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: 6,
+                        padding: '8px 14px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                        opacity: isSimulating || components.length === 0 ? 0.65 : 1,
+                        cursor: isSimulating ? 'wait' : components.length === 0 ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {isSimulating ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Play size={14} />}
+                      {isSimulating ? 'Running Simulation...' : 'Run Simulation Now'}
+                    </button>
+                  </div>
+                  {simulationError && (
+                    <div
+                      role="alert"
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #fca5a5',
+                        borderRadius: 6,
+                        padding: '8px 12px',
+                        fontSize: 11.5,
+                        color: '#991b1b',
+                        fontWeight: 600,
+                        whiteSpace: 'pre-line',
+                      }}
+                    >
+                      {simulationError}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1387,8 +1420,10 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                     {coverage.advisoryMessage}
                   </div>
                   <button
+                    type="button"
                     onClick={handleRunAdaptiveSimulation}
                     disabled={isSimulating}
+                    aria-busy={isSimulating}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -1400,11 +1435,14 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                       padding: '7px 12px',
                       fontSize: 12,
                       fontWeight: 700,
+                      opacity: isSimulating ? 0.65 : 1,
                       cursor: isSimulating ? 'wait' : 'pointer',
                     }}
                   >
-                    {isSimulating ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
-                    Apply & Run Adaptive Simulation ({coverage.recommendation.formattedStopTime} @ {coverage.recommendation.formattedStep})
+                    {isSimulating ? <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <RefreshCw size={13} />}
+                    {isSimulating
+                      ? 'Running Adaptive Simulation...'
+                      : `Apply & Run Adaptive Simulation (${coverage.recommendation.formattedStopTime} @ ${coverage.recommendation.formattedStep})`}
                   </button>
                 </div>
               )}
