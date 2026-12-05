@@ -519,8 +519,13 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
 
           {/* Input row */}
           {chatHistory.length > 0 && (
-            <div style={{ padding: '4px 16px 0', display: 'flex', justifyContent: 'flex-end' }}>
-              <button onClick={() => setChatHistory([])} style={{ fontSize: 11, color: '#9ca3af', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ padding: '4px 16px 2px', display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                title="Clear conversation"
+                onClick={() => setChatHistory([])}
+                style={{ fontSize: 11, fontWeight: 600, color: '#64748b', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+              >
                 <Trash2 size={12} /> Clear chat
               </button>
             </div>

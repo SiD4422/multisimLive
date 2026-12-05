@@ -247,9 +247,18 @@ function Simulator() {
     window.addEventListener('nodesim-toast', handleToastEvent);
     const handleRunSimEvent = () => handleRunSimulation();
     window.addEventListener('run-simulation', handleRunSimEvent);
+    const handleFocusSchematicEvent = () => {
+      setActiveView((prev) => {
+        if (prev !== 'grapher') return prev;
+        return typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'split' : 'schematic';
+      });
+      showToast('Ground (GND) selected — click on the canvas to place it.', 'success');
+    };
+    window.addEventListener('nodesim-focus-schematic', handleFocusSchematicEvent);
     return () => {
       window.removeEventListener('nodesim-toast', handleToastEvent);
       window.removeEventListener('run-simulation', handleRunSimEvent);
+      window.removeEventListener('nodesim-focus-schematic', handleFocusSchematicEvent);
     };
   }, [handleRunSimulation, showToast]);
 
@@ -1039,6 +1048,31 @@ function Simulator() {
                 <p style={{ margin: 0, fontSize: '12px', color: '#b91c1c', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>
                   {simulationError}
                 </p>
+                {/(?:ground|singular matrix|reference node)/i.test(simulationError) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const state = useSchematicStore.getState();
+                      state.setPendingComponent({ type: 'Ground', value: '0' });
+                      state.setSimulationError(null);
+                      setActiveView((prev) => (prev === 'grapher' ? 'schematic' : prev));
+                      showToast('Ground (GND) selected — click on the canvas to place it.', 'success');
+                    }}
+                    style={{
+                      marginTop: 8,
+                      background: '#dc2626',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: 6,
+                      padding: '5px 11px',
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Select Ground (GND) to Place
+                  </button>
+                )}
               </div>
             </div>
             <button

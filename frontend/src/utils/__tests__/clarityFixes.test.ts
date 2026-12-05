@@ -149,5 +149,19 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(editorSrc).toContain('useShallow');
       expect(grapherSrc).toContain('useShallow');
     });
+
+    it('turns static Clarity dead-click traps into real actions in ErrorView, EmbedModal, and Simulator', () => {
+      const measSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/grapher/MeasurementsPanel.tsx'), 'utf8');
+      expect(measSrc).toContain('Select Ground (GND) to Place');
+      expect(measSrc).toContain('nodesim-focus-schematic');
+
+      const embedSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/EmbedModal.tsx'), 'utf8');
+      expect(embedSrc).toContain('Live Embed Preview');
+      expect(embedSrc).toContain('Preview Here');
+      expect(embedSrc).toContain('Open in New Tab');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      expect(simSrc).toContain("window.addEventListener('nodesim-focus-schematic'");
+    });
   });
 });

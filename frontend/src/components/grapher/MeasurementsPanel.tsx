@@ -43,6 +43,7 @@ export const EmptyView = () => (
 export const ErrorView = ({ error }: { error: string }) => {
   const smart = parseSpiceError(error);
   const [showRaw, setShowRaw] = useState(false);
+  const needsGroundFix = /(?:ground|singular matrix|reference node)/i.test(error);
 
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f9fafb', padding: 24, overflowY: 'auto' }}>
@@ -81,6 +82,49 @@ export const ErrorView = ({ error }: { error: string }) => {
                 <li key={i} style={{ fontSize: 14, color: '#1e3a8a' }}>{step}</li>
               ))}
             </ol>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              {needsGroundFix && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const state = useSchematicStore.getState();
+                    state.setPendingComponent({ type: 'Ground', value: '0' });
+                    state.setSimulationError(null);
+                    window.dispatchEvent(new CustomEvent('nodesim-focus-schematic'));
+                  }}
+                  style={{
+                    background: '#1d4ed8',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '6px 12px',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Select Ground (GND) to Place
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  void useSchematicStore.getState().runSimulation();
+                }}
+                style={{
+                  background: '#ffffff',
+                  color: '#1d4ed8',
+                  border: '1px solid #93c5fd',
+                  borderRadius: 6,
+                  padding: '6px 12px',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry Simulation
+              </button>
+            </div>
           </div>
         )}
 
