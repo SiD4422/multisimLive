@@ -498,12 +498,17 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
           const collapsed = collapsedSections[section.category];
           return (
             <div key={section.category} style={{ marginBottom: 16 }}>
-              <div
+              <button
+                type="button"
                 onClick={() => toggleSection(section.category)}
                 style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
                   gap: 6, 
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  textAlign: 'left',
                   padding: '6px 0', 
                   cursor: 'pointer', 
                   fontSize: 11, 
@@ -522,7 +527,7 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
                   }} 
                 />
                 {section.category === PINOUT_STUB_CATEGORY ? `⚠️ ${section.category}` : section.category}
-              </div>
+              </button>
               
               {!collapsed && section.category === PINOUT_STUB_CATEGORY && (
                 <div style={{
@@ -556,8 +561,16 @@ export function ComponentPalette({ isOpen, onToggle, onSelect, isEmbed: _isEmbed
                     return (
                     <div
                       key={cardKey}
+                      role="button"
+                      tabIndex={0}
                       draggable
                       onDragStart={(e) => handleDragStart(e, comp.type, comp.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleSelectComponent(comp.type, comp.value);
+                        }
+                      }}
                       onClick={() => {
                         if (touchGestureRef.current.handledLongPress) {
                           touchGestureRef.current.handledLongPress = false;

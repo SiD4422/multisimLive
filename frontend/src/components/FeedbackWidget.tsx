@@ -75,8 +75,14 @@ export default function FeedbackWidget() {
 
       {/* Modal Overlay */}
       {isOpen && (
-        <div className="feedback-modal-overlay" onClick={() => setIsOpen(false)}>
-          <div className="feedback-modal" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="feedback-modal-overlay"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOpen(false);
+          }}
+        >
+          <div className="feedback-modal" role="dialog" aria-modal="true" aria-label="Help us improve NodeSim">
             <div className="feedback-header">
               <h3>Help us improve NodeSim</h3>
               <button className="close-btn" onClick={() => setIsOpen(false)}>&times;</button>
@@ -94,7 +100,7 @@ export default function FeedbackWidget() {
             ) : (
               <form onSubmit={handleSubmit} className="feedback-form">
                 <div className="form-group">
-                  <label>I want to...</label>
+                  <div className="form-group-label">I want to...</div>
                   <div className="feedback-types">
                     <button 
                       type="button" 

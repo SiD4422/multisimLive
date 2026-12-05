@@ -1898,6 +1898,7 @@ export default function SchematicEditor() {
           return (
             <div
               role="menu"
+              tabIndex={0}
               aria-label="Component context menu"
               style={{
                 position: 'absolute',

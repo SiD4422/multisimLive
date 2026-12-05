@@ -159,4 +159,7 @@ const circuitJson = {
     serverProc.kill();
   }
   process.exit(0);
-})();
+})().catch((err) => {
+  console.error('Screenshot generation failed:', err);
+  process.exit(1);
+});

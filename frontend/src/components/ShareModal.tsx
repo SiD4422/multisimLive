@@ -153,6 +153,7 @@ function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circui
 
   return (
     <div
+      role="presentation"
       style={{
         position: 'fixed', inset: 0, zIndex: 9999,
         background: 'rgba(0,0,0,0.6)',
@@ -161,7 +162,7 @@ function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circui
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-label="Share Circuit" style={{
         background: '#1e293b',
         border: '1px solid #334155',
         borderRadius: 16,

@@ -89,7 +89,7 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
       <div className="analysis-content">
         {/* Analysis Mode Tabs */}
         <div style={{ marginBottom: '20px' }}>
-          <label className="input-label">Analysis Type</label>
+          <div className="input-label">Analysis Type</div>
           <div className="analysis-tabs">
             {(['transient', 'ac', 'dc', 'op', 'noise'] as const).map(m => (
               <button
@@ -115,8 +115,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
         {analysisMode === 'transient' && (
           <div style={{ display: 'flex', gap: '16px', marginBottom: '20px' }}>
             <div style={{ flex: 1 }}>
-              <label className="input-label">End Time</label>
+              <label htmlFor="analysis-end-time" className="input-label">End Time</label>
               <input
+                id="analysis-end-time"
                 className="input-field"
                 value={transientSettings.endTime}
                 onChange={e => setTransientSettings({ endTime: e.target.value })}
@@ -124,8 +125,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
               />
             </div>
             <div style={{ flex: 1 }}>
-              <label className="input-label">Step Size</label>
+              <label htmlFor="analysis-step-size" className="input-label">Step Size</label>
               <input
+                id="analysis-step-size"
                 className="input-field"
                 value={transientSettings.step}
                 onChange={e => setTransientSettings({ step: e.target.value })}
@@ -139,7 +141,7 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
         {analysisMode === 'ac' && (
           <>
             <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: 6 }}>Quick Presets</label>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: 6 }}>Quick Presets</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {[
                   { label: 'Audio (20Hz–20kHz)', fStart: '20', fStop: '20k', points: '100' },
@@ -161,8 +163,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
             </div>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Start Freq</label>
+                <label htmlFor="ac-start-freq" className="input-label">Start Freq</label>
                 <input
+                  id="ac-start-freq"
                   className="input-field"
                   value={acSettings.fStart}
                   onChange={e => setAcSettings({ fStart: e.target.value })}
@@ -170,8 +173,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Stop Freq</label>
+                <label htmlFor="ac-stop-freq" className="input-label">Stop Freq</label>
                 <input
+                  id="ac-stop-freq"
                   className="input-field"
                   value={acSettings.fStop}
                   onChange={e => setAcSettings({ fStop: e.target.value })}
@@ -179,8 +183,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Pts/Dec</label>
+                <label htmlFor="ac-pts-dec" className="input-label">Pts/Dec</label>
                 <input
+                  id="ac-pts-dec"
                   className="input-field"
                   value={acSettings.points}
                   onChange={e => setAcSettings({ points: e.target.value })}
@@ -198,8 +203,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
         {analysisMode === 'dc' && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
             <div style={{ flex: '1 1 45%' }}>
-              <label className="input-label">Source</label>
+              <label htmlFor="dc-source" className="input-label">Source</label>
               <select
+                id="dc-source"
                 className="input-field"
                 value={dcSettings.source}
                 onChange={e => setDcSettings({ source: e.target.value })}
@@ -209,8 +215,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
               </select>
             </div>
             <div style={{ flex: '1 1 45%' }}>
-              <label className="input-label">Step</label>
+              <label htmlFor="dc-step" className="input-label">Step</label>
               <input
+                id="dc-step"
                 className="input-field"
                 value={dcSettings.step}
                 onChange={e => setDcSettings({ step: e.target.value })}
@@ -218,8 +225,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
               />
             </div>
             <div style={{ flex: '1 1 45%' }}>
-              <label className="input-label">Start (V)</label>
+              <label htmlFor="dc-start" className="input-label">Start (V)</label>
               <input
+                id="dc-start"
                 className="input-field"
                 value={dcSettings.start}
                 onChange={e => setDcSettings({ start: e.target.value })}
@@ -227,8 +235,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
               />
             </div>
             <div style={{ flex: '1 1 45%' }}>
-              <label className="input-label">Stop (V)</label>
+              <label htmlFor="dc-stop" className="input-label">Stop (V)</label>
               <input
+                id="dc-stop"
                 className="input-field"
                 value={dcSettings.stop}
                 onChange={e => setDcSettings({ stop: e.target.value })}
@@ -243,8 +252,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
             <div style={{ display: 'flex', gap: '10px' }}>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Output Node</label>
+                <label htmlFor="noise-output-node" className="input-label">Output Node</label>
                 <input
+                  id="noise-output-node"
                   className="input-field"
                   value={noiseSettings.outputNode}
                   onChange={e => setNoiseSettings({ outputNode: e.target.value })}
@@ -252,8 +262,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Input Source</label>
+                <label htmlFor="noise-input-source" className="input-label">Input Source</label>
                 <select
+                  id="noise-input-source"
                   className="input-field"
                   value={noiseSettings.inputSource}
                   onChange={e => setNoiseSettings({ inputSource: e.target.value })}
@@ -272,8 +283,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Scale</label>
+                <label htmlFor="noise-scale" className="input-label">Scale</label>
                 <select
+                  id="noise-scale"
                   className="input-field"
                   value={noiseSettings.variation}
                   onChange={e => setNoiseSettings({ variation: e.target.value as 'dec' | 'oct' | 'lin' })}
@@ -284,8 +296,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 </select>
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Pts/Dec</label>
+                <label htmlFor="noise-pts-dec" className="input-label">Pts/Dec</label>
                 <input
+                  id="noise-pts-dec"
                   className="input-field"
                   value={noiseSettings.points}
                   onChange={e => setNoiseSettings({ points: e.target.value })}
@@ -293,8 +306,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Start Freq</label>
+                <label htmlFor="noise-start-freq" className="input-label">Start Freq</label>
                 <input
+                  id="noise-start-freq"
                   className="input-field"
                   value={noiseSettings.fStart}
                   onChange={e => setNoiseSettings({ fStart: e.target.value })}
@@ -302,8 +316,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label className="input-label">Stop Freq</label>
+                <label htmlFor="noise-stop-freq" className="input-label">Stop Freq</label>
                 <input
+                  id="noise-stop-freq"
                   className="input-field"
                   value={noiseSettings.fStop}
                   onChange={e => setNoiseSettings({ fStop: e.target.value })}
@@ -350,8 +365,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 ) : (
                   <>
                     <div>
-                      <label className="input-label">Component</label>
+                      <label htmlFor="sweep-component" className="input-label">Component</label>
                       <select
+                        id="sweep-component"
                         className="input-field"
                         value={selectedSweepComp?.id || ''}
                         onChange={(e) => {
@@ -371,8 +387,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
 
                     {selectedSweepComp?.type === 'potentiometer' && (
                       <div>
-                        <label className="input-label">Parameter</label>
+                        <label htmlFor="sweep-parameter" className="input-label">Parameter</label>
                         <select
+                          id="sweep-parameter"
                           className="input-field"
                           value={parametricSweep.parameter}
                           onChange={(e) => {
@@ -392,8 +409,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
 
                     <div style={{ display: 'flex', gap: 8 }}>
                       <div style={{ flex: 1 }}>
-                        <label className="input-label">Start</label>
+                        <label htmlFor="sweep-start" className="input-label">Start</label>
                         <input
+                          id="sweep-start"
                           className="input-field"
                           aria-label="Sweep Start"
                           value={parametricSweep.start}
@@ -402,8 +420,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                         />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <label className="input-label">Stop</label>
+                        <label htmlFor="sweep-stop" className="input-label">Stop</label>
                         <input
+                          id="sweep-stop"
                           className="input-field"
                           aria-label="Sweep Stop"
                           value={parametricSweep.stop}
@@ -412,8 +431,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                         />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <label className="input-label">Step</label>
+                        <label htmlFor="sweep-step" className="input-label">Step</label>
                         <input
+                          id="sweep-step"
                           className="input-field"
                           aria-label="Sweep Step"
                           value={parametricSweep.step}
@@ -497,8 +517,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <div style={{ flex: 1 }}>
-                    <label className="input-label">Start (°C)</label>
+                    <label htmlFor="temp-start" className="input-label">Start (°C)</label>
                     <input
+                      id="temp-start"
                       className="input-field"
                       aria-label="Temp Sweep Start"
                       value={temperatureSweep.start}
@@ -507,8 +528,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                     />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <label className="input-label">Stop (°C)</label>
+                    <label htmlFor="temp-stop" className="input-label">Stop (°C)</label>
                     <input
+                      id="temp-stop"
                       className="input-field"
                       aria-label="Temp Sweep Stop"
                       value={temperatureSweep.stop}
@@ -517,8 +539,9 @@ function AnalysisSettingsInner({ onClose }: { onClose?: () => void }) {
                     />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <label className="input-label">Step (°C)</label>
+                    <label htmlFor="temp-step" className="input-label">Step (°C)</label>
                     <input
+                      id="temp-step"
                       className="input-field"
                       aria-label="Temp Sweep Step"
                       value={temperatureSweep.step}

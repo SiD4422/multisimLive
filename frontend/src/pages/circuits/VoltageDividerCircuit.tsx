@@ -77,10 +77,11 @@ export default function VoltageDividerCircuit() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
+              <label htmlFor="vd-vin" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
                 Input Voltage V<sub>in</sub> (V):
               </label>
               <input
+                id="vd-vin"
                 type="number"
                 value={vin}
                 onChange={(e) => setVin(parseFloat(e.target.value) || 0)}
@@ -88,10 +89,11 @@ export default function VoltageDividerCircuit() {
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
+              <label htmlFor="vd-r1" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
                 Resistor R<sub>1</sub> (kΩ):
               </label>
               <input
+                id="vd-r1"
                 type="number"
                 value={r1}
                 min="0.1"
@@ -101,10 +103,11 @@ export default function VoltageDividerCircuit() {
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
+              <label htmlFor="vd-r2" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>
                 Resistor R<sub>2</sub> (kΩ):
               </label>
               <input
+                id="vd-r2"
                 type="number"
                 value={r2}
                 min="0.1"

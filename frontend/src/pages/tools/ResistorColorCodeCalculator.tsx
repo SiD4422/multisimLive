@@ -91,26 +91,26 @@ export default function ResistorColorCodeCalculator() {
       {/* Inputs */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: '1.5rem' }}>
         <div>
-          <label style={labelStyle}>Band 1</label>
-          <select style={selectStyle(b1)} value={b1} onChange={e => setB1(Number(e.target.value))}>
+          <label htmlFor="rcc-b1" style={labelStyle}>Band 1</label>
+          <select id="rcc-b1" style={selectStyle(b1)} value={b1} onChange={e => setB1(Number(e.target.value))}>
             {COLORS.filter(c => c.value !== undefined).map((c, i) => <option key={i} value={COLORS.indexOf(c)} style={{backgroundColor: c.color, color: c.text}}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Band 2</label>
-          <select style={selectStyle(b2)} value={b2} onChange={e => setB2(Number(e.target.value))}>
+          <label htmlFor="rcc-b2" style={labelStyle}>Band 2</label>
+          <select id="rcc-b2" style={selectStyle(b2)} value={b2} onChange={e => setB2(Number(e.target.value))}>
             {COLORS.filter(c => c.value !== undefined).map((c, i) => <option key={i} value={COLORS.indexOf(c)} style={{backgroundColor: c.color, color: c.text}}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Multiplier</label>
-          <select style={selectStyle(mult)} value={mult} onChange={e => setMult(Number(e.target.value))}>
+          <label htmlFor="rcc-mult" style={labelStyle}>Multiplier</label>
+          <select id="rcc-mult" style={selectStyle(mult)} value={mult} onChange={e => setMult(Number(e.target.value))}>
             {COLORS.filter(c => c.mult !== undefined).map((c, i) => <option key={i} value={COLORS.indexOf(c)} style={{backgroundColor: c.color, color: c.text}}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label style={labelStyle}>Tolerance</label>
-          <select style={selectStyle(tol)} value={tol} onChange={e => setTol(Number(e.target.value))}>
+          <label htmlFor="rcc-tol" style={labelStyle}>Tolerance</label>
+          <select id="rcc-tol" style={selectStyle(tol)} value={tol} onChange={e => setTol(Number(e.target.value))}>
             {COLORS.filter(c => c.tol !== undefined).map((c, i) => <option key={i} value={COLORS.indexOf(c)} style={{backgroundColor: c.color, color: c.text}}>{c.name} (±{c.tol}%)</option>)}
           </select>
         </div>

@@ -49,9 +49,9 @@ export default function VoltageDividerCalculator() {
 
       {/* Inputs */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: '1.5rem' }}>
-        <div><label style={labelStyle}>Vin (V)</label><input style={inputStyle} type="number" placeholder="e.g. 5" value={vin} onChange={e => setVin(e.target.value)} /></div>
-        <div><label style={labelStyle}>R1 (Ω)</label><input style={inputStyle} type="number" placeholder="e.g. 1000" value={r1} onChange={e => setR1(e.target.value)} /></div>
-        <div><label style={labelStyle}>R2 (Ω)</label><input style={inputStyle} type="number" placeholder="e.g. 2000" value={r2} onChange={e => setR2(e.target.value)} /></div>
+        <div><label htmlFor="vdc-vin" style={labelStyle}>Vin (V)</label><input id="vdc-vin" style={inputStyle} type="number" placeholder="e.g. 5" value={vin} onChange={e => setVin(e.target.value)} /></div>
+        <div><label htmlFor="vdc-r1" style={labelStyle}>R1 (Ω)</label><input id="vdc-r1" style={inputStyle} type="number" placeholder="e.g. 1000" value={r1} onChange={e => setR1(e.target.value)} /></div>
+        <div><label htmlFor="vdc-r2" style={labelStyle}>R2 (Ω)</label><input id="vdc-r2" style={inputStyle} type="number" placeholder="e.g. 2000" value={r2} onChange={e => setR2(e.target.value)} /></div>
       </div>
 
       {/* Result */}

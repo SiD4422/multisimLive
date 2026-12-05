@@ -1255,7 +1255,7 @@ CRITICAL ENGINEERING INTEGRITY RULES:
           {step === 'form' && (
             <div>
               {/* Document Mode Selector */}
-              <label style={labelStyle}>Select Engineering Document Mode</label>
+              <div style={labelStyle}>Select Engineering Document Mode</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 18 }}>
                 {[
                   {
@@ -1434,8 +1434,9 @@ CRITICAL ENGINEERING INTEGRITY RULES:
               {/* Form Fields */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <label style={labelStyle}>Document Title</label>
+                  <label htmlFor="lab-report-title" style={labelStyle}>Document Title</label>
                   <input
+                    id="lab-report-title"
                     type="text"
                     value={formData.title}
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -1447,7 +1448,7 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <label style={{ ...labelStyle, marginBottom: 0 }}>Lead Engineer Name</label>
+                      <label htmlFor="lab-report-engineer" style={{ ...labelStyle, marginBottom: 0 }}>Lead Engineer Name</label>
                       {user && (
                         <span style={{ fontSize: 10, color: '#16a34a', fontWeight: 600 }}>
                           ✓ Authenticated Profile
@@ -1455,6 +1456,7 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                       )}
                     </div>
                     <input
+                      id="lab-report-engineer"
                       type="text"
                       value={formData.engineerName}
                       onChange={e => setFormData({ ...formData, engineerName: e.target.value })}
@@ -1463,8 +1465,9 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Organization / Institution</label>
+                    <label htmlFor="lab-report-org" style={labelStyle}>Organization / Institution</label>
                     <input
+                      id="lab-report-org"
                       type="text"
                       value={formData.organization}
                       onChange={e => setFormData({ ...formData, organization: e.target.value })}
@@ -1476,8 +1479,9 @@ CRITICAL ENGINEERING INTEGRITY RULES:
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div>
-                    <label style={labelStyle}>Document Revision</label>
+                    <label htmlFor="lab-report-rev" style={labelStyle}>Document Revision</label>
                     <input
+                      id="lab-report-rev"
                       type="text"
                       value={formData.docRevision}
                       onChange={e => setFormData({ ...formData, docRevision: e.target.value })}
@@ -1486,7 +1490,7 @@ CRITICAL ENGINEERING INTEGRITY RULES:
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>SPICE Solver Runtime Engine</label>
+                    <div style={labelStyle}>SPICE Solver Runtime Engine</div>
                     <div
                       style={{
                         ...inputStyle,

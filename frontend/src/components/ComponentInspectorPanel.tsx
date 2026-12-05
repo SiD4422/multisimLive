@@ -490,11 +490,12 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
             />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <label style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
+            <label htmlFor="inspector-pot-total-r" style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
               Total Resistance
             </label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <input
+                id="inspector-pot-total-r"
                 type="number"
                 min={0.001}
                 step="any"
@@ -519,9 +520,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
       const isClosed = activeComponent.props?.closed === true;
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-          <label style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
             Switch State
-          </label>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -769,8 +770,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
         {activeComponent.type === 'Resistor' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Tolerance</label>
-              <select 
+              <label htmlFor="inspector-res-tolerance" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Tolerance</label>
+              <select
+                 id="inspector-res-tolerance"
                  value={activeComponent.metadata?.tolerance || '±5%'} 
                  onChange={e => updateComponentProperties(activeComponent.id, { metadata: { ...activeComponent.metadata, tolerance: e.target.value } })}
                  style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 12px', fontSize: 13, background: '#fff' }}>
@@ -778,8 +780,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
               </select>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Power Rating</label>
-              <select 
+              <label htmlFor="inspector-res-power" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Power Rating</label>
+              <select
+                 id="inspector-res-power"
                  value={activeComponent.metadata?.powerRating || '0.25W'} 
                  onChange={e => updateComponentProperties(activeComponent.id, { metadata: { ...activeComponent.metadata, powerRating: e.target.value } })}
                  style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 12px', fontSize: 13, background: '#fff' }}>
@@ -792,8 +795,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
         {activeComponent.type === 'Capacitor' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Tolerance</label>
-              <select 
+              <label htmlFor="inspector-cap-tolerance" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Tolerance</label>
+              <select
+                 id="inspector-cap-tolerance"
                  value={activeComponent.metadata?.tolerance || '±20%'} 
                  onChange={e => updateComponentProperties(activeComponent.id, { metadata: { ...activeComponent.metadata, tolerance: e.target.value } })}
                  style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 12px', fontSize: 13, background: '#fff' }}>
@@ -801,8 +805,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
               </select>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Voltage Rating</label>
-              <input 
+              <label htmlFor="inspector-cap-voltage" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Voltage Rating</label>
+              <input
+                 id="inspector-cap-voltage"
                  type="text"
                  value={activeComponent.metadata?.voltageRating || '50V'} 
                  onChange={e => updateComponentProperties(activeComponent.id, { metadata: { ...activeComponent.metadata, voltageRating: e.target.value } })}
@@ -850,16 +855,22 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                   <Settings size={12} /> Configuration
                 </h4>
                 <div className="input-group" style={{ marginBottom: '12px' }}>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     Label
-                  </label>
+                  </div>
                   <div style={{ width: '100%', border: '1px solid #e5e7eb', background: '#f9fafb', borderRadius: 6, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', color: '#374151' }}>
                     {activeComponent.id}
                   </div>
                 </div>
-                <div onBlur={handleSave} onKeyDown={e => { if (e.key === 'Enter') handleSave(); }}>
+                <form
+                  onBlur={handleSave}
+                  onSubmit={e => {
+                    e.preventDefault();
+                    handleSave();
+                  }}
+                >
                   {renderFields()}
-                </div>
+                </form>
 
                 {/* Default Value Button */}
                 {DEFAULT_VALUES[activeComponent.type] && (

@@ -67,23 +67,25 @@ function IssueCard({ issue, onHighlight, onShowWaveform }: {
   const sev = SEV_STYLE[issue.severity];
   return (
     <div style={{ background: sev.bg, border: '1px solid ' + sev.border, borderRadius: 8, marginBottom: 8, overflow: 'hidden' }}>
-      <div
-        style={{ padding: '10px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+      <button
+        type="button"
+        aria-expanded={expanded}
+        style={{ width: '100%', background: 'transparent', border: 'none', textAlign: 'left', padding: '10px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
         onClick={() => setExpanded(e => !e)}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
           <span style={{ fontSize: 14 }}>{sev.icon}</span>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 12, color: sev.text }}>{issue.title}</div>
+          <span>
+            <span style={{ display: 'block', fontWeight: 700, fontSize: 12, color: sev.text }}>{issue.title}</span>
             {issue.components.length > 0 && (
-              <div style={{ fontSize: 11, color: '#6b7280', marginTop: 1 }}>
+              <span style={{ display: 'block', fontSize: 11, color: '#6b7280', marginTop: 1 }}>
                 {issue.components.join(', ')}
-              </div>
+              </span>
             )}
-          </div>
-        </div>
+          </span>
+        </span>
         {expanded ? <ChevronUp size={14} color="#6b7280" /> : <ChevronDown size={14} color="#6b7280" />}
-      </div>
+      </button>
       {expanded && (
         <div style={{ padding: '0 12px 12px', borderTop: '1px solid ' + sev.border }}>
           <p style={{ fontSize: 12, color: '#374151', margin: '8px 0', lineHeight: 1.5 }}>{issue.description}</p>
@@ -144,7 +146,14 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
 
   const [apiKey, setApiKeyState] = useState(() => loadApiKey() || '');
   const [showKeyInput, setShowKeyInput] = useState(false);
+  const keyInputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>('diagnose');
+
+  useEffect(() => {
+    if (showKeyInput) {
+      keyInputRef.current?.focus();
+    }
+  }, [showKeyInput]);
 
   const [isRateLimited, setIsRateLimited] = useState(false);
 
@@ -323,8 +332,9 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
           <div>
             <div style={{ display: 'flex', gap: 6 }}>
               <input
+                ref={keyInputRef}
                 type="password" placeholder="Paste your Gemini API key..." defaultValue={apiKey}
-                id="gemini-api-key-input" autoFocus
+                id="gemini-api-key-input" aria-label="Gemini API key"
                 onKeyDown={e => { if (e.key === 'Enter') saveKey((e.target as HTMLInputElement).value); }}
                 style={{ flex: 1, padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: 12, outline: 'none' }}
               />

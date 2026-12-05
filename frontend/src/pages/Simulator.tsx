@@ -569,7 +569,7 @@ function Simulator() {
       document.documentElement.requestFullscreen().catch(e => console.error(e));
     } else {
       if (document.exitFullscreen) {
-        document.exitFullscreen();
+        void document.exitFullscreen().catch((e) => console.error(e));
       }
     }
   };
@@ -1232,15 +1232,15 @@ function Simulator() {
       {/* Keyboard Shortcuts Modal */}
       {isShortcutModalOpen && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="shortcuts-modal-title"
+          role="presentation"
           style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-          onClick={() => setIsShortcutModalOpen(false)}
+          onClick={e => { if (e.target === e.currentTarget) setIsShortcutModalOpen(false); }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shortcuts-modal-title"
             style={{ background: '#ffffff', borderRadius: 12, padding: 24, maxWidth: 560, width: '100%', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 48px rgba(0,0,0,0.3)' }}
-            onClick={e => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>

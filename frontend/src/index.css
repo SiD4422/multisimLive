@@ -191,7 +191,6 @@ body {
   cursor: pointer;
   background: transparent;
   font-family: inherit;
-  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   opacity: 0.65;
   display: flex;

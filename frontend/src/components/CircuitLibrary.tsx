@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { BookOpen, Save, Trash2, FolderOpen, X, Clock, Cpu } from 'lucide-react';
 import { useSchematicStore } from '../store/useSchematicStore';
 
@@ -38,6 +38,13 @@ function CircuitLibraryInner({ onClose, onSaveRequest }: Omit<Props, 'isOpen'>) 
   const [library, setLibrary] = useState<SavedCircuit[]>(getLibrary);
   const [saveName, setSaveName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const saveInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isSaving) {
+      saveInputRef.current?.focus();
+    }
+  }, [isSaving]);
 
   const handleSave = useCallback(() => {
     const name = saveName.trim() || 'Untitled Circuit';
@@ -81,18 +88,18 @@ function CircuitLibraryInner({ onClose, onSaveRequest }: Omit<Props, 'isOpen'>) 
   };
 
   return (
-    <div style={{
+    <div role="presentation" style={{
       position: 'fixed', inset: 0, zIndex: 9999,
       background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-    }} onClick={onClose}>
-      <div style={{
+    }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-label="My Circuits" style={{
         background: '#1a1b2e', border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: 16, width: 680, maxHeight: '80vh',
         display: 'flex', flexDirection: 'column',
         boxShadow: '0 24px 80px rgba(0,0,0,0.7)',
         overflow: 'hidden',
-      }} onClick={e => e.stopPropagation()}>
+      }}>
         {/* Header */}
         <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <BookOpen size={20} color="#10b981" />
@@ -108,7 +115,8 @@ function CircuitLibraryInner({ onClose, onSaveRequest }: Omit<Props, 'isOpen'>) 
           {isSaving ? (
             <>
               <input
-                autoFocus
+                ref={saveInputRef}
+                aria-label="Circuit name"
                 value={saveName}
                 onChange={e => setSaveName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') setIsSaving(false); }}
@@ -149,14 +157,18 @@ function CircuitLibraryInner({ onClose, onSaveRequest }: Omit<Props, 'isOpen'>) 
                 }} onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(16,185,129,0.5)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; }}
                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.1)'; (e.currentTarget as HTMLElement).style.transform = ''; }}>
                   {/* Thumbnail */}
-                  <div style={{ height: 100, background: '#0f1117', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
-                       onClick={() => handleLoad(ckt)}>
+                  <button
+                    type="button"
+                    aria-label={`Load ${ckt.name}`}
+                    style={{ width: '100%', height: 100, background: '#0f1117', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: 'none', padding: 0, cursor: 'pointer' }}
+                    onClick={() => handleLoad(ckt)}
+                  >
                     {ckt.thumbnail ? (
                       <img src={ckt.thumbnail} alt={ckt.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       <Cpu size={32} color="#374151" />
                     )}
-                  </div>
+                  </button>
                   {/* Info */}
                   <div style={{ padding: '10px 12px' }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#e5e7eb', fontFamily: 'Inter, sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ckt.name}</div>

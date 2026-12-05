@@ -94,6 +94,13 @@ export function SimulatorHeader({
   const [moreAnchor, setMoreAnchor] = useState<{ top: number; left: number } | null>(null);
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isEditingName) {
+      nameInputRef.current?.focus();
+    }
+  }, [isEditingName]);
 
   useEffect(() => {
     if (!moreAnchor) return;
@@ -223,7 +230,8 @@ export function SimulatorHeader({
       <div className="sim-header-title-wrap" style={{ flex: '0 1 200px', minWidth: 64, display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'hidden', padding: '0 8px' }}>
         {isEditingName ? (
           <input
-            autoFocus
+            ref={nameInputRef}
+            aria-label="Circuit Name"
             className="header-title bg-white outline-none text-center px-2 py-1 rounded shadow-inner"
             value={circuitName}
             onChange={(e) => onNameChange(e.target.value)}
@@ -235,14 +243,15 @@ export function SimulatorHeader({
             style={{ width: `${Math.max(15, circuitName.length)}ch`, color: '#0f172a' }}
           />
         ) : (
-          <div
+          <button
+            type="button"
             className="header-title cursor-pointer hover:bg-green-700 hover:bg-opacity-50 px-3 py-1 rounded transition-colors text-center"
             onClick={onEditName}
             title="Click to rename"
-            style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
+            style={{ background: 'transparent', border: 'none', overflow: 'hidden', textOverflow: 'ellipsis' }}
           >
             {circuitName || 'Untitled Circuit'}
-          </div>
+          </button>
         )}
       </div>
 

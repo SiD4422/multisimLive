@@ -112,6 +112,7 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
 
   return (
     <div
+      role="presentation"
       style={{
         position: 'fixed', inset: 0, zIndex: 9999,
         background: 'rgba(0,0,0,0.72)',
@@ -121,7 +122,7 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
       }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-label="Publish Circuit" style={{
         background: T.surface,
         border: `1px solid ${T.border}`,
         borderRadius: 16,
@@ -238,8 +239,9 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
 
             {/* Circuit Name */}
             <div>
-              <label style={label}>Circuit Name <span style={{ color: T.green }}>*</span></label>
+              <label htmlFor="publish-circuit-name" style={label}>Circuit Name <span style={{ color: T.green }}>*</span></label>
               <input
+                id="publish-circuit-name"
                 style={field}
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -250,8 +252,9 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
 
             {/* Description */}
             <div>
-              <label style={label}>Description <span style={{ color: T.textMut, fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
+              <label htmlFor="publish-circuit-desc" style={label}>Description <span style={{ color: T.textMut, fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
               <textarea
+                id="publish-circuit-desc"
                 style={{ ...field, resize: 'vertical', minHeight: 76, lineHeight: 1.5 }}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
@@ -263,10 +266,11 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
             {/* Category + Author row */}
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={label}>Category</label>
+                <label htmlFor="publish-circuit-cat" style={label}>Category</label>
                 {/* Wrapper for custom select arrow */}
                 <div style={{ position: 'relative' }}>
                   <select
+                    id="publish-circuit-cat"
                     style={{ ...field, paddingRight: 36, cursor: 'pointer' }}
                     value={category}
                     onChange={e => setCategory(e.target.value)}
@@ -287,8 +291,9 @@ export function PublishModal({ isOpen, onClose }: PublishModalProps) {
               </div>
 
               <div style={{ flex: 1 }}>
-                <label style={label}>Your Name</label>
+                <label htmlFor="publish-author-name" style={label}>Your Name</label>
                 <input
+                  id="publish-author-name"
                   style={field}
                   value={effectiveAuthorName}
                   onChange={e => {

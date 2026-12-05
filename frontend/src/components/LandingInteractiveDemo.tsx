@@ -308,39 +308,35 @@ export default function LandingInteractiveDemo() {
             </div>
             {preset === 'rc' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 4px' }}>
-                <label style={{ fontSize: 11, color: '#CFE3DA' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                <div>
+                  <label htmlFor="demo-rc-r1" style={{ fontSize: 11, color: '#CFE3DA', display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
                     <span>R1</span><strong style={{ color: '#4ade80' }}>{formatResistance(rcR)}Ω</strong>
-                  </div>
-                  <input type="range" min={100} max={10000} step={100} value={rcR} onChange={e => setRcR(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
-                </label>
-                <label style={{ fontSize: 11, color: '#CFE3DA' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                  </label>
+                  <input id="demo-rc-r1" type="range" min={100} max={10000} step={100} value={rcR} onChange={e => setRcR(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
+                </div>
+                <div>
+                  <label htmlFor="demo-rc-c1" style={{ fontSize: 11, color: '#CFE3DA', display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
                     <span>C1</span><strong style={{ color: '#4ade80' }}>{formatCapacitance(rcCnf)}F</strong>
-                  </div>
-                  <input type="range" min={10} max={1000} step={10} value={rcCnf} onChange={e => setRcCnf(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
-                </label>
+                  </label>
+                  <input id="demo-rc-c1" type="range" min={10} max={1000} step={10} value={rcCnf} onChange={e => setRcCnf(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
+                </div>
               </div>
             )}
             {preset === 'opamp' && (
               <div style={{ padding: '0 4px' }}>
-                <label style={{ fontSize: 11, color: '#CFE3DA' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                    <span>Feedback Rf</span><strong style={{ color: '#4ade80' }}>{opRfKohms}kΩ</strong>
-                  </div>
-                  <input type="range" min={10} max={150} step={5} value={opRfKohms} onChange={e => setOpRfKohms(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
+                <label htmlFor="demo-opamp-rf" style={{ fontSize: 11, color: '#CFE3DA', display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                  <span>Feedback Rf</span><strong style={{ color: '#4ade80' }}>{opRfKohms}kΩ</strong>
                 </label>
+                <input id="demo-opamp-rf" type="range" min={10} max={150} step={5} value={opRfKohms} onChange={e => setOpRfKohms(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
                 <div style={{ fontSize: 10.5, color: '#7E958B', marginTop: 8 }}>Rin fixed at 10kΩ (±12V rails)</div>
               </div>
             )}
             {preset === '555' && (
               <div style={{ padding: '0 4px' }}>
-                <label style={{ fontSize: 11, color: '#CFE3DA' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                    <span>Timing R2</span><strong style={{ color: '#4ade80' }}>{timerR2Kohms}kΩ</strong>
-                  </div>
-                  <input type="range" min={10} max={150} step={5} value={timerR2Kohms} onChange={e => setTimerR2Kohms(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
+                <label htmlFor="demo-555-r2" style={{ fontSize: 11, color: '#CFE3DA', display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                  <span>Timing R2</span><strong style={{ color: '#4ade80' }}>{timerR2Kohms}kΩ</strong>
                 </label>
+                <input id="demo-555-r2" type="range" min={10} max={150} step={5} value={timerR2Kohms} onChange={e => setTimerR2Kohms(Number(e.target.value))} style={{ width: '100%', accentColor: '#3FCB8C' }} />
                 <div style={{ fontSize: 10.5, color: '#7E958B', marginTop: 8 }}>R1=10kΩ · C1=10µF · Vcc=5V</div>
               </div>
             )}

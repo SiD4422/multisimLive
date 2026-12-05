@@ -21,6 +21,16 @@ import {
 } from '../utils/noiseAnalysis';
 import { sanitizeForkAttribution, type ForkAttribution } from '../utils/forkAttribution';
 
+function stripTrailingDigits(value: string): string {
+  let end = value.length;
+  while (end > 0) {
+    const code = value.charCodeAt(end - 1);
+    if (code < 48 || code > 57) break;
+    end--;
+  }
+  return value.slice(0, end);
+}
+
 export interface Point {
   x: number;
   y: number;
@@ -500,7 +510,7 @@ export const useSchematicStore = create<SchematicState>()(
     const comp = state.components.find(c => c.id === id);
     if (!comp) return state;
     // Generate a new unique ID with same prefix
-    const prefix = comp.id.replace(/\d+$/, '');
+    const prefix = stripTrailingDigits(comp.id);
     let nextNum = 1;
     while (state.components.some(c => c.id === `${prefix}${nextNum}`)) nextNum++;
     const copy = { ...comp, id: `${prefix}${nextNum}`, position: { x: comp.position.x + 20, y: comp.position.y + 20 } };

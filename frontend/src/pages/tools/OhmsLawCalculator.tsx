@@ -56,7 +56,7 @@ export default function OhmsLawCalculator() {
 
       {/* Solve for selector */}
       <div style={{ marginBottom: '1.5rem' }}>
-        <label style={labelStyle}>Solve for:</label>
+        <div style={labelStyle}>Solve for:</div>
         <div style={{ display: 'flex', gap: 8 }}>
           {(['V', 'I', 'R'] as const).map(s => (
             <button key={s} onClick={() => setSolve(s)} style={{ flex: 1, padding: '10px', borderRadius: 8, border: '2px solid', borderColor: solve === s ? '#16a34a' : '#e5e7eb', background: solve === s ? '#f0fdf4' : '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', color: solve === s ? '#16a34a' : '#374151' }}>
@@ -68,9 +68,9 @@ export default function OhmsLawCalculator() {
 
       {/* Inputs */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: '1.5rem' }}>
-        {solve !== 'V' && <div><label style={labelStyle}>Voltage (V) — volts</label><input style={inputStyle} type="number" placeholder="e.g. 12" value={v} onChange={e => setV(e.target.value)} /></div>}
-        {solve !== 'I' && <div><label style={labelStyle}>Current (I) — amperes</label><input style={inputStyle} type="number" placeholder="e.g. 0.5" value={i} onChange={e => setI(e.target.value)} /></div>}
-        {solve !== 'R' && <div><label style={labelStyle}>Resistance (R) — ohms</label><input style={inputStyle} type="number" placeholder="e.g. 1000" value={r} onChange={e => setR(e.target.value)} /></div>}
+        {solve !== 'V' && <div><label htmlFor="ohm-v" style={labelStyle}>Voltage (V) — volts</label><input id="ohm-v" style={inputStyle} type="number" placeholder="e.g. 12" value={v} onChange={e => setV(e.target.value)} /></div>}
+        {solve !== 'I' && <div><label htmlFor="ohm-i" style={labelStyle}>Current (I) — amperes</label><input id="ohm-i" style={inputStyle} type="number" placeholder="e.g. 0.5" value={i} onChange={e => setI(e.target.value)} /></div>}
+        {solve !== 'R' && <div><label htmlFor="ohm-r" style={labelStyle}>Resistance (R) — ohms</label><input id="ohm-r" style={inputStyle} type="number" placeholder="e.g. 1000" value={r} onChange={e => setR(e.target.value)} /></div>}
       </div>
 
       {/* Result */}

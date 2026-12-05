@@ -406,6 +406,7 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      role="presentation"
       onClick={e => e.target === e.currentTarget && onClose()}
       style={{
         position: 'fixed', inset: 0, zIndex: 9999,
@@ -418,7 +419,7 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
       }}
     >
       {/* ── Shell ── */}
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-label="Circuit Example Library" style={{
         width: '100%', maxWidth: 960,
         maxHeight: '90vh',
         display: 'flex', flexDirection: 'column',
@@ -623,7 +624,10 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
                     {universityLabPacks.map(pack => (
                       <div
                         key={pack.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setSelectedUniversity(pack.id)}
+                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedUniversity(pack.id); } }}
                         style={{
                           borderRadius: 12,
                           background: 'rgba(2,44,26,0.3)',
@@ -906,7 +910,10 @@ function ExampleLibraryModalInner({ onClose }: { onClose: () => void }) {
                 return (
                   <div
                     key={ex.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleSelect(ex.data, ex.name)}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(ex.data, ex.name); } }}
                     onMouseEnter={() => setHovered(ex.id)}
                     onMouseLeave={() => setHovered(null)}
                     style={{

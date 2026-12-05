@@ -96,8 +96,9 @@ export function CustomModelPanel({ isOpen, onClose }: CustomModelPanelProps) {
 
         {/* Paste area */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Or paste model text</label>
+          <label htmlFor="custom-model-paste" style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Or paste model text</label>
           <textarea
+            id="custom-model-paste"
             value={pasteText}
             onChange={e => setPasteText(e.target.value)}
             placeholder={`.model 2N3904 NPN (IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 ...)`}
@@ -123,7 +124,7 @@ export function CustomModelPanel({ isOpen, onClose }: CustomModelPanelProps) {
         {/* Loaded models list */}
         {modelCount > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <label style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Loaded Models ({modelCount})</label>
+            <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Loaded Models ({modelCount})</div>
             {Object.keys(customModels).map(name => {
               const ports = useSchematicStore.getState().customModelPorts?.[name];
               const portStr = ports ? `  [${ports.join(', ')}]` : '';
@@ -141,7 +142,7 @@ export function CustomModelPanel({ isOpen, onClose }: CustomModelPanelProps) {
 
         {/* Quick links to common .lib sources */}
         <div style={{ borderTop: '1px solid #1e293b', paddingTop: 12 }}>
-          <label style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 8 }}>Where to get .lib files</label>
+          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 8 }}>Where to get .lib files</div>
           <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.8 }}>
             <div>• <a href="https://www.vishay.com/en/mosfets/" target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>Vishay</a> — MOSFETs, diodes</div>
             <div>• <a href="https://www.onsemi.com" target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>ON Semiconductor</a> — BJTs, MOSFETs</div>

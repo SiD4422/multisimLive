@@ -58,12 +58,12 @@ export default function RcCalculator() {
 
       {/* Inputs */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: '1.5rem' }}>
-        <div><label style={labelStyle}>Resistance (R) — Ω</label><input style={inputStyle} type="number" placeholder="e.g. 1000" value={r} onChange={e => setR(e.target.value)} /></div>
+        <div><label htmlFor="rc-r" style={labelStyle}>Resistance (R) — Ω</label><input id="rc-r" style={inputStyle} type="number" placeholder="e.g. 1000" value={r} onChange={e => setR(e.target.value)} /></div>
         <div>
-          <label style={labelStyle}>Capacitance (C)</label>
+          <label htmlFor="rc-c" style={labelStyle}>Capacitance (C)</label>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input style={inputStyle} type="number" placeholder="e.g. 10" value={c} onChange={e => setC(e.target.value)} />
-            <select style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: 8 }} value={cUnit} onChange={e => setCUnit(e.target.value)}>
+            <input id="rc-c" style={inputStyle} type="number" placeholder="e.g. 10" value={c} onChange={e => setC(e.target.value)} />
+            <select aria-label="Capacitance unit" style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: 8 }} value={cUnit} onChange={e => setCUnit(e.target.value)}>
               <option value="1">F</option>
               <option value="1e-3">mF</option>
               <option value="1e-6">µF</option>
