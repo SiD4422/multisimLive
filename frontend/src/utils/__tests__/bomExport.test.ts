@@ -25,4 +25,16 @@ describe('BOM Generator', () => {
     // Transistor
     expect(csv).toContain('"Q1",1,"TransistorNPN","2N3904"');
   });
+
+  it('sorts component groups and designators deterministically with localeCompare', () => {
+    const components: SchematicComponent[] = [
+      { id: 'R2', type: 'Resistor', value: '1k', position: { x: 0, y: 0 } },
+      { id: 'R1', type: 'Resistor', value: '1k', position: { x: 10, y: 0 } },
+      { id: 'C1', type: 'Capacitor', value: '10u', position: { x: 20, y: 0 } },
+    ];
+
+    const lines = generateBOM(components).split('\n');
+    expect(lines[1]).toContain('"C1",1,"Capacitor","10u"');
+    expect(lines[2]).toContain('"R1 R2",2,"Resistor","1k"');
+  });
 });

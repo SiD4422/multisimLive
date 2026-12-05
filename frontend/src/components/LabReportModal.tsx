@@ -78,14 +78,14 @@ function extractBOM(components: SchematicComponent[]): BomItem[] {
     groups[key].ids.push(c.id);
   }
 
-  const sortedKeys = Object.keys(groups).sort();
+  const sortedKeys = Object.keys(groups).sort((a, b) => a.localeCompare(b));
   return sortedKeys.map((k, idx) => {
     const g = groups[k];
     const stress = g.explicitRating ? `Rated: ${g.explicitRating}` : 'NOT PROVIDED (Unspecified)';
 
     return {
       item: idx + 1,
-      designators: g.ids.sort().join(', '),
+      designators: g.ids.sort((a, b) => a.localeCompare(b)).join(', '),
       quantity: g.ids.length,
       type: g.type,
       value: g.value,

@@ -236,7 +236,7 @@ export default function FeaturesPage() {
                         {row.us}
                       </span>
                     </td>
-                    <td style={{ padding: '13px 20px', fontSize: '0.92rem', color: isDark ? '#64748b' : '#64748b' }}>
+                    <td style={{ padding: '13px 20px', fontSize: '0.92rem', color: isDark ? '#94a3b8' : '#64748b' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {row.usWin && <XIcon size={13} color="#ef4444" style={{ opacity: 0.6 }} />}
                         {!row.usWin && <Check size={14} color="#6b7280" />}

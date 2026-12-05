@@ -223,4 +223,24 @@ X_U1 inm 0 vp vm out LM741
     const vout = await runCirSim(rebuilt, '.tran 1u 50u', `v(${outNode})`);
     expect(vout[vout.length - 1].v).toBeCloseTo(-3.0, 1);
   });
+
+  it('parses SIN/PULSE sources with spaces and rejects unclosed parentheses in linear time', () => {
+    const cir = `Source Parser Edge Cases
+V1 n1 0 SIN (0 3.3 2k)
+V2 n2 0 PULSE (0 5 1u 1n 1n 5u 10u)
+I1 0 n3 SINE (0 0.5 500Hz)
+V3 n4 0 PULSE(${' '.repeat(2000)}
+.end`;
+    const res = importSpiceNetlist(cir);
+    const v1 = res.components.find((c) => c.id === 'V1');
+    const v2 = res.components.find((c) => c.id === 'V2');
+    const i1 = res.components.find((c) => c.id === 'I1');
+    const v3 = res.components.find((c) => c.id === 'V3');
+    expect(v1?.type).toBe('ACSource');
+    expect(v1?.value).toBe('3.3Vpk 2kHz');
+    expect(v2?.type).toBe('PulseVoltage');
+    expect(i1?.type).toBe('ACCurrent');
+    expect(i1?.value).toBe('0.5Apk 500Hz');
+    expect(v3?.type).toBe('ClockVoltage');
+  });
 });

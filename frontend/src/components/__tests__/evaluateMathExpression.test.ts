@@ -66,4 +66,17 @@ describe('evaluateMathExpression', () => {
     const res = evaluateMathExpression('V(PRB1) / 0', row, probeMap);
     expect(res).toBeNull();
   });
+
+  it('supports unary operators, parentheses, negative probe values, and malformed syntax safely', () => {
+    const negRow = { time: 0.001, 'v(n001)': -2.5, 'v(n002)': 4.0 };
+    expect(evaluateMathExpression('-V(PRB1)', negRow, probeMap)).toBeCloseTo(2.5);
+    expect(evaluateMathExpression('V(PRB2) - V(PRB1)', negRow, probeMap)).toBeCloseTo(6.5);
+    expect(evaluateMathExpression('+1.5E+2 * .5', row, probeMap)).toBeCloseTo(75.0);
+    expect(evaluateMathExpression('()', row, probeMap)).toBeNull();
+    expect(evaluateMathExpression('(1 + 2', row, probeMap)).toBeNull();
+    expect(evaluateMathExpression('1 + * 2', row, probeMap)).toBeNull();
+    expect(evaluateMathExpression('1.2.3', row, probeMap)).toBeNull();
+    expect(evaluateMathExpression('1e', row, probeMap)).toBeNull();
+    expect(evaluateMathExpression('(() => 1)()', row, probeMap)).toBeNull();
+  });
 });

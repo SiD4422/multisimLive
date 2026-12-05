@@ -1905,6 +1905,7 @@ export function WorksheetPage() {
           {/* Student Record Meta Box */}
           <div style={{ overflowX: 'auto', marginBottom: 32 }}>
             <table
+              role="presentation"
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',

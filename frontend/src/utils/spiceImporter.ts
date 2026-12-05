@@ -141,14 +141,39 @@ function refineTypeFromModel(
   return PREFIX_TYPE_MAP[prefix] || 'Resistor';
 }
 
+function extractParenFunctionArgs(input: string, names: string[]): string | null {
+  const upper = input.toUpperCase();
+  for (const name of names) {
+    let searchFrom = 0;
+    while (searchFrom < upper.length) {
+      const idx = upper.indexOf(name, searchFrom);
+      if (idx === -1) break;
+      const beforeOk = idx === 0 || !/[A-Z0-9_]/.test(upper[idx - 1]);
+      let cursor = idx + name.length;
+      while (cursor < input.length && (input[cursor] === ' ' || input[cursor] === '\t')) {
+        cursor++;
+      }
+      if (beforeOk && input[cursor] === '(') {
+        const closeIdx = input.indexOf(')', cursor + 1);
+        if (closeIdx !== -1) {
+          const inner = input.slice(cursor + 1, closeIdx);
+          if (inner.trim().length > 0) return inner;
+        }
+      }
+      searchFrom = idx + name.length;
+    }
+  }
+  return null;
+}
+
 function parseVoltageSource(valueTokens: string[]): { type: string; value: string } {
   const joined = valueTokens.join(' ');
   const upper = joined.toUpperCase();
 
-  const sinMatch = joined.match(/SINE?\s*\(\s*([^)]+)\s*\)/i);
-  if (sinMatch || upper.includes('SINE') || upper.includes('SIN(')) {
-    if (sinMatch) {
-      const args = sinMatch[1].trim().split(/[\s,]+/);
+  const sinArgs = extractParenFunctionArgs(joined, ['SINE', 'SIN']);
+  if (sinArgs !== null || upper.includes('SINE') || upper.includes('SIN(')) {
+    if (sinArgs !== null) {
+      const args = sinArgs.trim().split(/[\s,]+/);
       const amp = (args[1] || '1').replace(/V$/i, '');
       const freq = args[2] || '1kHz';
       const freqDisplay = /HZ$/i.test(freq) ? freq : `${freq}Hz`;
@@ -159,10 +184,10 @@ function parseVoltageSource(valueTokens: string[]): { type: string; value: strin
     return { type: 'ACSource', value: `${amp}Vpk 1kHz` };
   }
 
-  const pulseMatch = joined.match(/PULSE\s*\(\s*([^)]+)\s*\)/i);
-  if (pulseMatch || upper.includes('PULSE')) {
-    if (pulseMatch) {
-      return { type: 'PulseVoltage', value: pulseMatch[1].trim().replace(/,\s*/g, ' ') };
+  const pulseArgs = extractParenFunctionArgs(joined, ['PULSE']);
+  if (pulseArgs !== null || upper.includes('PULSE')) {
+    if (pulseArgs !== null) {
+      return { type: 'PulseVoltage', value: pulseArgs.trim().replace(/,\s*/g, ' ') };
     }
     return { type: 'ClockVoltage', value: '5V' };
   }
@@ -183,10 +208,10 @@ function parseVoltageSource(valueTokens: string[]): { type: string; value: strin
 function parseCurrentSource(valueTokens: string[]): { type: string; value: string } {
   const joined = valueTokens.join(' ');
   const upper = joined.toUpperCase();
-  const sinMatch = joined.match(/SINE?\s*\(\s*([^)]+)\s*\)/i);
-  if (sinMatch || upper.includes('SINE') || upper.includes('SIN(')) {
-    if (sinMatch) {
-      const args = sinMatch[1].trim().split(/[\s,]+/);
+  const sinArgs = extractParenFunctionArgs(joined, ['SINE', 'SIN']);
+  if (sinArgs !== null || upper.includes('SINE') || upper.includes('SIN(')) {
+    if (sinArgs !== null) {
+      const args = sinArgs.trim().split(/[\s,]+/);
       const amp = (args[1] || '1').replace(/A$/i, '');
       const freq = args[2] || '1kHz';
       const freqDisplay = /HZ$/i.test(freq) ? freq : `${freq}Hz`;

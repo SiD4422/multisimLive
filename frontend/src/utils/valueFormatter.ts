@@ -30,16 +30,16 @@ export function parseEngineeringValue(str: string): number {
   const s = str.trim().toUpperCase();
 
   // Pure number
-  const pure = parseFloat(s);
-  if (!isNaN(pure) && /^[\d.e+-]+$/i.test(s)) return pure;
+  const pure = Number.parseFloat(s);
+  if (!Number.isNaN(pure) && /^[\d.e+-]+$/i.test(s)) return pure;
 
   // Strip trailing unit letters (V, A, Ω, H, F) then parse suffix
   // Match: optional sign, digits, optional decimal, optional suffix
-  const match = s.match(/^([+-]?\d+\.?\d*)\s*(MEG|[TGKMUNPF]|µ)?(V|A|Ω|OHM|HZ|H)?$/i);
+  const match = s.match(/^([+-]?\d+(?:\.\d*)?)\s*(MEG|[TGKMUNPF]|µ)?(V|A|Ω|OHM|HZ|H)?$/i);
   if (!match) return NaN;
 
-  const num = parseFloat(match[1]);
-  if (isNaN(num)) return NaN;
+  const num = Number.parseFloat(match[1]);
+  if (Number.isNaN(num)) return NaN;
 
   const suffix = match[2]?.toUpperCase();
   if (!suffix) return num;

@@ -27,11 +27,11 @@ export function generateBOM(components: SchematicComponent[]): string {
   ];
 
   let itemNum = 1;
-  const sortedKeys = Object.keys(groups).sort();
+  const sortedKeys = Object.keys(groups).sort((a, b) => a.localeCompare(b));
 
   sortedKeys.forEach(k => {
     const g = groups[k];
-    const designatorStr = g.ids.sort().join(' ');
+    const designatorStr = g.ids.sort((a, b) => a.localeCompare(b)).join(' ');
     const sourcingQuery = `https://www.lcsc.com/search?q=${encodeURIComponent(`${g.type} ${g.value}`.trim())}`;
     rows.push([
       itemNum.toString(),

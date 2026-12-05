@@ -16,7 +16,7 @@ export function EmbedModal({ isOpen, onClose, circuitData }: EmbedModalProps) {
   const embedCode = `<iframe src="${url}" width="100%" height="600" frameBorder="0" style="border: 1px solid #e5e7eb; border-radius: 8px;"></iframe>`;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(embedCode);
+    void navigator.clipboard?.writeText(embedCode).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

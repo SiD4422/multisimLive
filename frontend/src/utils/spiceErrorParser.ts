@@ -38,7 +38,7 @@ const ERROR_PATTERNS: ErrorPattern[] = [
     ],
   },
   {
-    pattern: /node (\S+) is unconnected|floating node[:\s]+(\S+)|node[:\s]+(\S+) is floating/i,
+    pattern: /\bnode (\S+) is unconnected|\bfloating node(?::\s*|\s+)(\S+)|\bnode(?::\s*|\s+)(\S+) is floating/i,
     title: '⚠️ Floating Node — Unconnected Pin',
     message: 'A circuit node has no DC path to ground. SPICE needs every node to be reachable from GND.',
     hints: [

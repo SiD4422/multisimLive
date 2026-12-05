@@ -278,23 +278,28 @@ export function ltspiceAscToSpiceNetlist(ascText: string): {
         }
       }
     } else if (line.startsWith('SYMATTR ') && currentSymbol) {
-      const m = line.match(/^SYMATTR\s+(\S+)\s+(.*)$/);
-      if (m) {
-        const attrKey = m[1];
-        const attrVal = m[2].trim();
-        if (attrKey === 'InstName') currentSymbol.instName = attrVal;
-        else if (attrKey === 'Value') currentSymbol.value = attrVal;
-        else if (attrKey === 'Value2') currentSymbol.value2 = attrVal;
+      const rest = line.slice('SYMATTR '.length).trimStart();
+      const splitIdx = rest.search(/\s/);
+      if (splitIdx > 0) {
+        const attrKey = rest.slice(0, splitIdx);
+        const attrVal = rest.slice(splitIdx).trim();
+        if (attrVal) {
+          if (attrKey === 'InstName') currentSymbol.instName = attrVal;
+          else if (attrKey === 'Value') currentSymbol.value = attrVal;
+          else if (attrKey === 'Value2') currentSymbol.value2 = attrVal;
+        }
       }
     } else if (line.startsWith('TEXT ')) {
       currentSymbol = null;
       const bangIdx = line.indexOf('!');
       if (bangIdx !== -1) {
         const dirText = line.slice(bangIdx + 1).trim();
-        for (const sub of dirText.split(/\s*(?=;\s*\.)|\\n/)) {
-          const clean = sub.replace(/^;\s*/, '').trim();
-          if (clean.startsWith('.')) {
-            directives.push(clean);
+        for (const chunk of dirText.split('\\n')) {
+          for (const sub of chunk.split(/;\s*(?=\.)/)) {
+            const clean = sub.replace(/^;\s*/, '').trim();
+            if (clean.startsWith('.')) {
+              directives.push(clean);
+            }
           }
         }
       }

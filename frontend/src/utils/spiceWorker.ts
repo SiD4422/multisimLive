@@ -427,6 +427,11 @@ async function runNgspiceWithSweep(
 }
 
 self.addEventListener('message', async (e: MessageEvent<{ id?: number; type?: 'WARMUP' | 'RUN'; netlist?: string; sweep?: SweepMetadata }>) => {
+  // Dedicated Worker events have empty origin ("") in browsers; reject foreign non-empty origins.
+  if (typeof e.origin === 'string' && e.origin !== '' && e.origin !== self.location?.origin) {
+    return;
+  }
+  if (!e.data || typeof e.data !== 'object') return;
   const { id, type, netlist, sweep } = e.data;
   if (type === 'WARMUP') {
     ngspicePool.prewarm();

@@ -506,7 +506,7 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
             <textarea
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendChat(); } }}
+              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSendChat(); } }}
               placeholder="Ask about your circuit… (Enter to send)"
               rows={2}
               style={{ flex: 1, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 12, outline: 'none', resize: 'none', fontFamily: 'inherit', lineHeight: 1.5 }}
@@ -552,7 +552,7 @@ export default function AiExplainerPanel({ isOpen, onClose, onFocusNode }: Props
           </div>
           {explainText && !isExplaining && (
             <div style={{ padding: '8px 16px', borderTop: '1px solid #f1f5f9' }}>
-              <button onClick={() => { navigator.clipboard.writeText(explainText); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+              <button onClick={() => { void navigator.clipboard?.writeText(explainText).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                 style={{ width: '100%', padding: '8px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, cursor: 'pointer', fontSize: 12, color: '#374151', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 {copied ? (
                   <span key="copied" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
