@@ -49,6 +49,27 @@ const POPULAR_CIRCUITS = [
   { to: '/circuits/mosfet-switch', title: 'N-MOSFET Digital Switch', tag: 'Switching', desc: 'Test gate threshold Vgs, drain current saturation, and inductive switching.' },
 ];
 
+const MORE_CIRCUIT_TEMPLATES = [
+  { to: '/circuits/half-wave-rectifier', label: 'Half-Wave Rectifier' },
+  { to: '/circuits/voltage-divider', label: 'Voltage Divider' },
+  { to: '/circuits/zener-diode', label: 'Zener Diode Regulator' },
+  { to: '/circuits/hpf', label: 'RC High-Pass Filter' },
+  { to: '/circuits/rl_lp', label: 'RL Low-Pass Filter' },
+  { to: '/circuits/lc_bp', label: 'LC Bandpass Filter' },
+  { to: '/circuits/integrator', label: 'RC Integrator' },
+  { to: '/circuits/transformer', label: 'Step-Down Transformer' },
+  { to: '/circuits/npn_amp', label: 'NPN Transistor Bias' },
+  { to: '/circuits/comparator', label: 'Voltage Comparator' },
+  { to: '/circuits/schmitt', label: 'Schmitt Trigger Oscillator' },
+  { to: '/circuits/mosfet_inv', label: 'MOSFET Inverter (CMOS)' },
+  { to: '/circuits/wien', label: 'Wien Bridge Oscillator' },
+  { to: '/circuits/pnp_amp', label: 'PNP Transistor Amplifier' },
+  { to: '/circuits/cb_amp', label: 'Common-Base Amplifier' },
+  { to: '/circuits/vreg_5v', label: '5V Linear Voltage Regulator' },
+  { to: '/circuits/zener_reg', label: 'Zener Shunt Regulator' },
+  { to: '/circuits/series_resonant', label: 'Series Resonant Converter' },
+];
+
 const COMPARISON_ROWS = [
   { feature: 'Pricing', nodesim: '100% Free forever', multisim: 'Freemium / Paid license', ltspice: 'Free (Desktop only)', falstad: 'Free' },
   { feature: 'Runs in Browser', nodesim: 'Yes (Zero install)', multisim: 'Legacy / Discontinued', ltspice: 'No (Windows/macOS app)', falstad: 'Yes' },
@@ -442,6 +463,27 @@ export default function LandingPage() {
                     <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, background: 'var(--mint)', color: 'var(--green-dark)' }}>{item.tag}</span>
                   </div>
                   <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', lineHeight: 1.55 }}>{item.desc}</p>
+                </Link>
+              ))}
+            </div>
+
+            <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', marginRight: 4 }}>More interactive templates:</span>
+              {MORE_CIRCUIT_TEMPLATES.map(tpl => (
+                <Link
+                  key={tpl.to}
+                  to={tpl.to}
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    color: 'var(--green-dark)',
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: 999,
+                    padding: '5px 11px',
+                  }}
+                >
+                  {tpl.label}
                 </Link>
               ))}
             </div>

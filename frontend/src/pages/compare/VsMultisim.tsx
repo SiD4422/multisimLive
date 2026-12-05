@@ -4,9 +4,9 @@ import { CompareLayout, type ComparePageSpec } from '../../components/CompareLay
 const MULTISIM_SPEC: ComparePageSpec = {
   competitorName: 'NI Multisim Live',
   slug: 'multisim',
-  title: 'Free NI Multisim Alternative Online | NodeSim SPICE Simulator',
+  title: 'Free Multisim Live Alternative Online (No Login) | NodeSim',
   description:
-    'Looking for a free NI Multisim Live alternative? NodeSim runs real ngspice SPICE circuit simulation directly in your browser — zero login walls, AC/DC/Transient/Noise/Step sweeps, and PDF lab reports.',
+    'NI Multisim Live retired? Run free ngspice SPICE circuits in Chrome, macOS, or Chromebook—zero login walls, AC/DC/Step sweeps, and IEEE PDF reports.',
   h1: 'Free NI Multisim Alternative Online — NodeSim SPICE Simulator',
   updatedLabel: 'Updated November 2026 • Modern Replacement for Retired Multisim Live',
   introParagraph:

@@ -1,5 +1,5 @@
 import { Zap, Activity, Waves, LineChart, Layers, MousePointer2, Check, X as XIcon, Sparkles, Share2, Cpu, Users, FileCode } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useTheme } from '../contexts/useTheme';
 
@@ -26,7 +26,6 @@ const NEW_BADGES = [
 ];
 
 export default function FeaturesPage() {
-  const navigate = useNavigate();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -44,8 +43,8 @@ export default function FeaturesPage() {
   return (
     <>
       <SEO
-        title="Features | NodeSim — Free Browser SPICE Simulator"
-        description="Explore NodeSim features: real ngspice WASM engine for analog, power, and digital gate SPICE simulation, Gemini AI tutor, KiCad PCB export, animated current flow, 250+ SPICE models, oscilloscope grapher."
+        title="Online SPICE Simulator Features: ngspice, AI & PDF | NodeSim"
+        description="Run AC, DC, Transient, Noise, and Step sweeps free in Chrome with no signup. 250+ SPICE models, 60 FPS current flow, AI debugger, and IEEE PDF reports."
         url="https://www.nodesimapp.com/features"
         canonical="https://www.nodesimapp.com/features"
         keywords={['circuit simulator features', 'online SPICE simulator', 'ngspice browser', 'AI circuit tutor', 'KiCad netlist export', '250+ SPICE components library', 'interactive oscilloscope']}
@@ -135,7 +134,7 @@ export default function FeaturesPage() {
           {/* Component Library */}
           <div style={{ backgroundColor: C.bgCard, padding: '32px', borderRadius: 24, border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#fbbf24', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Layers size={24} /></div>
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>85+ Component Library</h3>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>250+ Component Library</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>
               Resistors, capacitors, BJTs, MOSFETs, IGBTs, op-amps, logic gates, flip-flops, 555 timer, optocouplers, SCR thyristors, LDR, varistors, TVS diodes, varactors, voltage regulators (7805, 7809, AMS1117), and more — growing every week.
             </p>
@@ -144,13 +143,12 @@ export default function FeaturesPage() {
                 <span key={cat} style={{ background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)', color: isDark ? '#e2e8f0' : '#334155', padding: '2px 10px', borderRadius: 999, fontSize: 11, fontWeight: 700 }}>{cat}</span>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/components')}
-              style={{ marginTop: 14, padding: 0, border: 'none', background: 'none', color: C.primary, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+            <Link
+              to="/components"
+              style={{ display: 'inline-block', marginTop: 14, color: C.primary, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}
             >
               Browse 250+ SPICE Components →
-            </button>
+            </Link>
           </div>
 
           {/* Community Gallery */}
@@ -160,13 +158,12 @@ export default function FeaturesPage() {
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>
               Build something cool? Publish it to the community gallery with one click. Browse circuits shared by other engineers and students, open any of them in the simulator instantly — no download, no account needed.
             </p>
-            <button
-              type="button"
-              onClick={() => navigate('/circuits')}
-              style={{ marginTop: 14, padding: 0, border: 'none', background: 'none', color: C.primary, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+            <Link
+              to="/circuits"
+              style={{ display: 'inline-block', marginTop: 14, color: C.primary, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}
             >
               Explore Shared Circuits →
-            </button>
+            </Link>
           </div>
 
           {/* Smart Wire Routing — wide card */}
@@ -176,15 +173,14 @@ export default function FeaturesPage() {
               <h3 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: 12 }}>Smart Wire Routing</h3>
               <p style={{ color: C.textSecondary, lineHeight: 1.7, fontSize: '1.05rem' }}>Wires snap to grid, auto-route cleanly around components, and visually encode voltage via color heatmaps. The animated current flow overlay makes SPICE data tangible for visual learners.</p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/simulator')}
-              style={{ flex: 1, minWidth: 220, background: 'linear-gradient(135deg, #071e12, #0d321d)', borderRadius: 16, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(74,222,128,0.3)', cursor: 'pointer', padding: 16 }}
+            <Link
+              to="/simulator"
+              style={{ flex: 1, minWidth: 220, background: 'linear-gradient(135deg, #071e12, #0d321d)', borderRadius: 16, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid rgba(74,222,128,0.3)', padding: 16, textDecoration: 'none' }}
             >
               <span style={{ fontSize: 36 }} aria-hidden="true">⚡</span>
               <span style={{ color: '#4ade80', fontWeight: 700, fontSize: 13 }}>Try Live Voltage + Current Animation →</span>
               <span style={{ color: '#94a3b8', fontSize: 11 }}>Opens Simulator (run &amp; toggle Flow mode)</span>
-            </button>
+            </Link>
           </div>
 
           {/* Share + SPICE */}
@@ -250,17 +246,54 @@ export default function FeaturesPage() {
           </div>
         </div>
 
+        {/* EXPLORE GUIDES & TEMPLATES (INTERNAL CRAWL LINKS) */}
+        <div style={{ marginTop: 56, padding: '24px 28px', borderRadius: 16, backgroundColor: C.bgCard, border: `1px solid ${C.border}`, maxWidth: 900, margin: '56px auto 0' }}>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: C.textPrimary }}>Explore Comparisons, Tutorials &amp; Ready Circuits</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {[
+              { to: '/compare/multisim', label: 'NI Multisim Live Alternative' },
+              { to: '/compare/ltspice', label: 'NodeSim vs LTspice' },
+              { to: '/compare/falstad', label: 'NodeSim vs Falstad' },
+              { to: '/tutorials', label: '21 SPICE Tutorials' },
+              { to: '/tools', label: 'Free Circuit Calculators' },
+              { to: '/educators', label: 'Educator Lab Worksheets' },
+              { to: '/circuits/rc-low-pass-filter', label: 'RC Low-Pass Filter' },
+              { to: '/circuits/inverting-op-amp', label: 'Inverting Op-Amp' },
+              { to: '/circuits/555-timer-astable', label: '555 Timer Astable' },
+              { to: '/circuits/buck-converter', label: 'PWM Buck Converter' },
+              { to: '/circuits/common-emitter-amplifier', label: 'Common-Emitter Amp' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                style={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: C.primary,
+                  background: C.primaryLight,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 999,
+                  padding: '6px 12px',
+                  textDecoration: 'none',
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
         {/* CTA */}
-        <div style={{ textAlign: 'center', marginTop: 80 }}>
+        <div style={{ textAlign: 'center', marginTop: 64 }}>
           <p style={{ color: '#64748b', fontSize: 14, marginBottom: 20 }}>No account. No download. No credit card.</p>
-          <button
-            onClick={() => navigate('/simulator')}
-            style={{ backgroundColor: C.primary, color: '#fff', padding: '16px 44px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 700, border: 'none', cursor: 'pointer', boxShadow: '0 10px 20px -5px rgba(22,163,74,0.4)', transition: 'transform 0.2s, box-shadow 0.2s' }}
+          <Link
+            to="/simulator"
+            style={{ display: 'inline-block', textDecoration: 'none', backgroundColor: C.primary, color: '#fff', padding: '16px 44px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 700, boxShadow: '0 10px 20px -5px rgba(22,163,74,0.4)', transition: 'transform 0.2s, box-shadow 0.2s' }}
             onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 15px 25px -5px rgba(22,163,74,0.5)'; }}
             onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 10px 20px -5px rgba(22,163,74,0.4)'; }}
           >
             Launch NodeSim Free →
-          </button>
+          </Link>
         </div>
 
       </div>

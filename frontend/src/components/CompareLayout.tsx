@@ -290,6 +290,13 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
         <Link to="/tutorials/op-amp">Op-Amp</Link>
         <Link to="/tutorials/555-timer">555 Timer</Link>
         <Link to="/tutorials/buck-converter">Buck Converter</Link>
+        <span style={{ color: '#94a3b8', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Circuits:</span>
+        <Link to="/circuits">All Templates</Link>
+        <Link to="/circuits/rc-low-pass-filter">RC Low-Pass</Link>
+        <Link to="/circuits/inverting-op-amp">Inverting Op-Amp</Link>
+        <Link to="/circuits/555-timer-astable">555 Astable</Link>
+        <Link to="/circuits/common-emitter-amplifier">Common-Emitter Amp</Link>
+        <Link to="/circuits/buck-converter">Buck Converter</Link>
       </div>
     </div>
   );

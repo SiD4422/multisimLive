@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from '../../entry-server';
 import {
   CHUNK_RELOAD_COOLDOWN_MS,
   CHUNK_RELOAD_STORAGE_KEY,
@@ -162,6 +163,29 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
 
       const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
       expect(simSrc).toContain("window.addEventListener('nodesim-focus-schematic'");
+    });
+
+    it('links every canonical /circuits/* sitemap route from the homepage and strengthens CTR/crawlability on /features and /compare/multisim', async () => {
+      const sitemapXml = readFileSync(resolve(FRONTEND_ROOT, 'public/sitemap.xml'), 'utf8');
+      const circuitLocs = [...sitemapXml.matchAll(/<loc>https:\/\/www\.nodesimapp\.com(\/circuits\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+      expect(circuitLocs.length).toBe(26);
+
+      const homeRes = await render('/');
+      for (const path of circuitLocs) {
+        expect(homeRes.html, `Homepage missing direct <Link> to ${path}`).toContain(`href="${path}"`);
+      }
+
+      const featuresRes = await render('/features');
+      expect(featuresRes.headTags).toContain('Online SPICE Simulator Features: ngspice, AI &amp; PDF | NodeSim');
+      expect(featuresRes.html).toContain('250+ Component Library');
+      expect(featuresRes.html).toContain('href="/compare/multisim"');
+      expect(featuresRes.html).toContain('href="/components"');
+      expect(featuresRes.html).toContain('href="/circuits"');
+
+      const multisimRes = await render('/compare/multisim');
+      expect(multisimRes.headTags).toContain('Free Multisim Live Alternative Online (No Login) | NodeSim');
+      const descMatch = multisimRes.headTags.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
+      expect(descMatch?.[1].length ?? 999).toBeLessThanOrEqual(160);
     });
   });
 });
