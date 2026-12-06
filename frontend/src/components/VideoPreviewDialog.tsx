@@ -1,7 +1,17 @@
+import React from 'react';
+
 interface VideoPreviewDialogProps {
   videoSrc: string | null;
   onClose: () => void;
 }
+
+/**
+ * Memoizes static showcase HTML so opening/closing dialogs never replaces or
+ * wipes revealed `.rv.in` classes or active category filter states.
+ */
+export const StaticHtmlContent = React.memo(function StaticHtmlContent({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+});
 
 export function VideoPreviewDialog({ videoSrc, onClose }: VideoPreviewDialogProps) {
   if (!videoSrc) return null;

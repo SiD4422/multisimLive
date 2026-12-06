@@ -10,6 +10,7 @@ export function useStaticVideoShowcase(): {
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
 
   useEffect(() => {
+    const revealEls = document.querySelectorAll('.msl-static-page .rv');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -19,10 +20,17 @@ export function useStaticVideoShowcase(): {
           }
         });
       },
-      { threshold: 0.12 },
+      { threshold: 0.05, rootMargin: '250px 0px' },
     );
 
-    document.querySelectorAll('.msl-static-page .rv').forEach((el) => observer.observe(el));
+    revealEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 250) {
+        el.classList.add('in');
+      } else {
+        observer.observe(el);
+      }
+    });
     return () => observer.disconnect();
   }, []);
 

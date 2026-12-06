@@ -183,12 +183,20 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/DemoBanner.tsx'), 'utf8');
       const paletteSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/ComponentPalette.tsx'), 'utf8');
       const routesSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/routes/marketingRoutes.tsx'), 'utf8');
+      const dialogSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/VideoPreviewDialog.tsx'), 'utf8');
+      const vercelCfg = readFileSync(resolve(FRONTEND_ROOT, 'vercel.json'), 'utf8');
       expect(grapherSrc).toContain("new CustomEvent('open-analysis-settings')");
       expect(demoSrc).toContain("new CustomEvent('open-examples')");
       expect(simSrc).toContain("window.addEventListener('open-analysis-settings'");
+      expect(simSrc).toContain("setConfigActiveTab('simulation')");
       expect(simSrc).toContain("window.addEventListener('open-examples'");
       expect(paletteSrc).toContain('searchInputRef.current?.focus()');
       expect(routesSrc).toContain("minHeight: '100vh'");
+      expect(dialogSrc).toContain('StaticHtmlContent = React.memo');
+      expect(aboutSrc).toContain('StaticHtmlContent');
+      expect(showcaseSrc).toContain('StaticHtmlContent');
+      expect(vercelCfg).toContain('"/videos/(.*)"');
+      expect(vercelCfg).toContain("frame-ancestors 'self'");
     });
 
     it('links every canonical /circuits/* sitemap route from the homepage and strengthens CTR/crawlability on /features and /compare/multisim', async () => {

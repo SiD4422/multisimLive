@@ -288,7 +288,10 @@ function Simulator() {
       showToast('Ground (GND) selected — click on the canvas to place it.', 'success');
     };
     window.addEventListener('nodesim-focus-schematic', handleFocusSchematicEvent);
-    const handleOpenAnalysisEvent = () => setIsConfigOpen(true);
+    const handleOpenAnalysisEvent = () => {
+      useSchematicStore.getState().setConfigActiveTab('simulation');
+      setIsConfigOpen(true);
+    };
     window.addEventListener('open-analysis-settings', handleOpenAnalysisEvent);
     const handleOpenExamplesEvent = () => setIsLibraryOpen(true);
     window.addEventListener('open-examples', handleOpenExamplesEvent);
@@ -651,8 +654,12 @@ function Simulator() {
     // Open immediately so users never experience a 2.5s freeze in schematic-only view
     setIsLabReportModalOpen(true);
 
-    captureReportSnapshot('export-schematic', 'schematic-exported', setSchematicSnapshot);
-    captureReportSnapshot('export-graph', 'graph-exported', setGraphSnapshot);
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        captureReportSnapshot('export-schematic', 'schematic-exported', setSchematicSnapshot);
+        captureReportSnapshot('export-graph', 'graph-exported', setGraphSnapshot);
+      }, 0);
+    });
   }, [captureReportSnapshot]);
 
   const toggleFullScreen = () => {
