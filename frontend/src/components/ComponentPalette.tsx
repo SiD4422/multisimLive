@@ -317,6 +317,7 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [longPressedKey, setLongPressedKey] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const touchGestureRef = useRef<{ x: number; y: number; timerId: ReturnType<typeof setTimeout> | null; handledLongPress: boolean }>({
     x: 0,
     y: 0,
@@ -419,9 +420,22 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
     >
       <div style={{ padding: '12px', borderBottom: '1px solid #e5e7eb', backgroundColor: '#f8fafc' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <div style={{ fontWeight: 600, fontSize: 14, color: '#1e293b' }}>
+          <button
+            type="button"
+            onClick={() => searchInputRef.current?.focus()}
+            title="Click to search components"
+            style={{
+              fontWeight: 600,
+              fontSize: 14,
+              color: '#1e293b',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+            }}
+          >
             Component Library
-          </div>
+          </button>
           <button
             type="button"
             onClick={onToggle}
@@ -450,7 +464,8 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
             aria-hidden="true"
             style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
           />
-          <input 
+          <input
+            ref={searchInputRef}
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}

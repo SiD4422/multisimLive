@@ -288,12 +288,18 @@ function Simulator() {
       showToast('Ground (GND) selected — click on the canvas to place it.', 'success');
     };
     window.addEventListener('nodesim-focus-schematic', handleFocusSchematicEvent);
+    const handleOpenAnalysisEvent = () => setIsConfigOpen(true);
+    window.addEventListener('open-analysis-settings', handleOpenAnalysisEvent);
+    const handleOpenExamplesEvent = () => setIsLibraryOpen(true);
+    window.addEventListener('open-examples', handleOpenExamplesEvent);
     return () => {
       window.removeEventListener('nodesim-toast', handleToastEvent);
       window.removeEventListener('run-simulation', handleRunSimEvent);
       window.removeEventListener('nodesim-focus-schematic', handleFocusSchematicEvent);
+      window.removeEventListener('open-analysis-settings', handleOpenAnalysisEvent);
+      window.removeEventListener('open-examples', handleOpenExamplesEvent);
     };
-  }, [handleRunSimulation, showToast]);
+  }, [handleRunSimulation, setIsConfigOpen, showToast]);
 
   // Load circuit from share URL hash: /simulator#circuit=<lz-encoded>
   useEffect(() => {

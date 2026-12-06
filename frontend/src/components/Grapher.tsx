@@ -898,14 +898,19 @@ export default function Grapher() {
       )}
 
       <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', borderBottom: '1px solid #e5e7eb', background: '#fff', zIndex: 5, overflowX: 'auto' }}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '3px 10px', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
-          background: plotType === 'ac' ? '#dbeafe' : plotType === 'dc' ? '#fef3c7' : plotType === 'noise' ? '#f3e8ff' : '#f0fdf4',
-          color: plotType === 'ac' ? '#1d4ed8' : plotType === 'dc' ? '#92400e' : plotType === 'noise' ? '#7e22ce' : '#166534',
-          border: `1px solid ${plotType === 'ac' ? '#bfdbfe' : plotType === 'dc' ? '#fde68a' : plotType === 'noise' ? '#e9d5ff' : '#bbf7d0'}`,
-        }}>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-analysis-settings'))}
+          title="Configure or switch analysis mode (Transient, AC Sweep, DC Sweep, Noise)"
+          style={{
+            display: 'flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '3px 10px', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
+            background: plotType === 'ac' ? '#dbeafe' : plotType === 'dc' ? '#fef3c7' : plotType === 'noise' ? '#f3e8ff' : '#f0fdf4',
+            color: plotType === 'ac' ? '#1d4ed8' : plotType === 'dc' ? '#92400e' : plotType === 'noise' ? '#7e22ce' : '#166534',
+            border: `1px solid ${plotType === 'ac' ? '#bfdbfe' : plotType === 'dc' ? '#fde68a' : plotType === 'noise' ? '#e9d5ff' : '#bbf7d0'}`,
+          }}
+        >
           {plotType === 'ac' ? '∿ AC Sweep' : plotType === 'dc' ? '⎓ DC Sweep' : plotType === 'noise' ? '🔊 Noise' : '⚡ Transient'}
-        </div>
+        </button>
 
         {plotType === 'transient' && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="FFT Spectrum Analyzer">

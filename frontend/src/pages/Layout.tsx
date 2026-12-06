@@ -260,7 +260,7 @@ export default function Layout() {
       </header>
 
       {/* PAGE CONTENT */}
-      <main style={{ minHeight: 'calc(100vh - 200px)' }}>
+      <main style={{ minHeight: '100vh' }}>
         <Outlet />
       </main>
 

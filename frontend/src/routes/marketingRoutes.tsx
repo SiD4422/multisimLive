@@ -5,8 +5,8 @@ import LandingPage from '../pages/LandingPage';
 import { ChunkErrorBoundary } from '../components/ChunkErrorBoundary';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
-const LOADING = <div style={{ padding: '2rem' }}>Loading...</div>;
-const LOADING_DARK = <div style={{ padding: '2rem', color: '#10b981' }}>Loading...</div>;
+const LOADING = <div style={{ padding: '2rem', minHeight: '100vh' }}>Loading...</div>;
+const LOADING_DARK = <div style={{ padding: '2rem', minHeight: '100vh', color: '#10b981' }}>Loading...</div>;
 
 type LazyModule = Record<string, ComponentType | undefined>;
 type LazyLoader = () => Promise<LazyModule>;

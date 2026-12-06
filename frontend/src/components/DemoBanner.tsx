@@ -38,13 +38,30 @@ export function DemoBanner({ show, onCleared }: DemoBannerProps) {
         fontSize: '12.5px',
       }}
     >
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#6ee7b7', fontWeight: 700 }}>
-        <Sparkles size={13} />
-        Starter Demo
-      </span>
-      <span style={{ color: '#cbd5e1' }}>
-        RC Low-Pass Filter — edit any value, drag wires, or start fresh.
-      </span>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent('open-examples'))}
+        title="Open Starter Circuit Templates"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          background: 'transparent',
+          border: 'none',
+          padding: '2px 4px',
+          borderRadius: 6,
+          cursor: 'pointer',
+          textAlign: 'left',
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#6ee7b7', fontWeight: 700 }}>
+          <Sparkles size={13} />
+          Starter Demo
+        </span>
+        <span style={{ color: '#cbd5e1' }}>
+          RC Low-Pass Filter — edit any value, drag wires, or start fresh.
+        </span>
+      </button>
       <button
         type="button"
         onClick={startBlankCircuit}

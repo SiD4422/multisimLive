@@ -170,6 +170,25 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(labHandlerIdx).toBeGreaterThan(-1);
       expect(labOpenIdx).toBeGreaterThan(labHandlerIdx);
       expect(labOpenIdx).toBeLessThan(captureIdx);
+
+      const aboutSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/AboutPage.tsx'), 'utf8');
+      const showcaseSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/ShowcasePage.tsx'), 'utf8');
+      const hookSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/hooks/useStaticVideoShowcase.ts'), 'utf8');
+      expect(aboutSrc).not.toContain('playVideo(');
+      expect(showcaseSrc).not.toContain('playVideo(');
+      expect(hookSrc).toContain('button[data-src]');
+      expect(hookSrc).toContain('button[data-k]');
+
+      const grapherSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/Grapher.tsx'), 'utf8');
+      const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/DemoBanner.tsx'), 'utf8');
+      const paletteSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/ComponentPalette.tsx'), 'utf8');
+      const routesSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/routes/marketingRoutes.tsx'), 'utf8');
+      expect(grapherSrc).toContain("new CustomEvent('open-analysis-settings')");
+      expect(demoSrc).toContain("new CustomEvent('open-examples')");
+      expect(simSrc).toContain("window.addEventListener('open-analysis-settings'");
+      expect(simSrc).toContain("window.addEventListener('open-examples'");
+      expect(paletteSrc).toContain('searchInputRef.current?.focus()');
+      expect(routesSrc).toContain("minHeight: '100vh'");
     });
 
     it('links every canonical /circuits/* sitemap route from the homepage and strengthens CTR/crawlability on /features and /compare/multisim', async () => {

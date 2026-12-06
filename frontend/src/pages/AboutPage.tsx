@@ -17,8 +17,7 @@ export function AboutPage() {
           { name: 'About', path: '/about' }
         ]}
       />
-      <div dangerouslySetInnerHTML={{ __html: `<main>
-<main id="main">
+      <div dangerouslySetInnerHTML={{ __html: `<main id="main">
 <section class="hero" style="padding-bottom:0"><svg class="traces" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 120H260V220H520V90H820V190H1200"/><path d="M0 420H180V340H430V470H700V380H1000V300H1200"/><path d="M300 700V560H620V620H900V520H1200"/></svg><div class="wrap" style="position:relative">
 <span class="pill up"><i></i>FREE · OPEN SOURCE · NO ACCOUNT NEEDED</span>
 <h1 class="up" style="--d:.08s">Making Circuit Simulation <em>Accessible</em> to Everyone.</h1>
@@ -49,12 +48,11 @@ export function AboutPage() {
 <div class="evid"><img src="assets/chip-status.jpg" width="640" height="64" alt="Status bar reading ngspice (WASM)" loading="lazy"><p class="cap" style="margin:0">From the live simulator: the status bar reports the engine as “ngspice (WASM)”.</p></div></div>
 <div class="cards"><article class="card spot rv"><span class="n">01</span><h3>ngspice</h3><p>Industry-standard SPICE simulation, compiled to WebAssembly for the web.</p></article><article class="card spot rv" style="--d:.08s"><span class="n">02</span><h3>WebAssembly</h3><p>High-performance simulation running directly in the browser.</p></article><article class="card spot rv" style="--d:.16s"><span class="n">03</span><h3>Modern Web Stack</h3><p>Built with React, TypeScript, and modern web technologies.</p></article></div></div></section>
 <section class="alt" id="demo"><div class="wrap"><div class="center rv"><p class="eyebrow">See NodeSim in action</p><h2>From Circuit to <em>Simulation.</em></h2><p class="sub">See how NodeSim takes a circuit from design to simulation and waveform analysis.</p></div>
-<div class="rv" style="margin-top:56px"><button class="vid" data-mode="dialog" data-src="videos/product-showcase.html" data-preview="__PV_SHOWCASE__" aria-label="Play the NodeSim product showcase" onclick="playVideo(this)"><img src="assets/poster-showcase.jpg" width="1280" height="720" alt="Frame from the NodeSim product showcase video" loading="lazy"><span class="play"></span><span class="meta"><span>Product showcase</span><span>Real NodeSim captures</span></span></button></div>
+<div class="rv" style="margin-top:56px"><button class="vid" data-mode="dialog" data-src="videos/product-showcase.html" data-preview="__PV_SHOWCASE__" aria-label="Play the NodeSim product showcase"><img src="assets/poster-showcase.jpg" width="1280" height="720" alt="Frame from the NodeSim product showcase video" loading="lazy"><span class="play"></span><span class="meta"><span>Product showcase</span><span>Real NodeSim captures</span></span></button></div>
 <div class="chaps rv"><span>Schematic</span><span>Simulation</span><span>Grapher</span><span>AI Debugger</span><span>Circuit Library</span><span>Publish</span></div>
 <div class="center rv" style="margin-top:44px"><a class="btn" href="https://youtu.be/JSuCJqfbF9E" target="_blank" rel="noopener noreferrer">Watch the Full Product Showcase <span class="ar">→</span></a></div></div></section>
 <section class="final gridbg"><div class="wrap rv" style="position:relative"><p class="eyebrow">Open &amp; improving</p><h2>Be Part of the <em>Journey.</em></h2><p class="sub" style="margin-inline:auto">NodeSim is an open project, and we are constantly improving. Explore, give feedback, contribute, or just spread the word.</p>
 <div class="cta"><a class="btn" href="/simulator">Open Simulator <span class="ar">→</span></a><a class="btn ghost" href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer">View on GitHub <span class="ar">→</span></a></div></div></section>
-</main>
 </main>` }} />
       
       <VideoPreviewDialog videoSrc={videoSrc} onClose={clearVideoSrc} />

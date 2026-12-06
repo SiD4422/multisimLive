@@ -46,17 +46,35 @@ export function useStaticVideoShowcase(): {
   }, []);
 
   useEffect(() => {
-    const handleVideoClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest('.vid');
-      if (target) {
+    const handleStaticPageClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+
+      const filterBtn = el.closest('.msl-static-page .seg button[data-k]') as HTMLElement | null;
+      if (filterBtn) {
+        const key = filterBtn.getAttribute('data-k') || 'all';
+        filterBtn
+          .closest('.seg')
+          ?.querySelectorAll('button[data-k]')
+          .forEach((btn) => btn.setAttribute('aria-pressed', btn === filterBtn ? 'true' : 'false'));
+        document.querySelectorAll('.msl-static-page .vgrid [data-k]').forEach((card) => {
+          const cardKeys = (card.getAttribute('data-k') || '').split(/\s+/);
+          const visible = key === 'all' || cardKeys.includes(key);
+          (card as HTMLElement).style.display = visible ? '' : 'none';
+          if (visible) card.classList.add('in');
+        });
+        return;
+      }
+
+      const trigger = el.closest('.msl-static-page .vid, .msl-static-page button[data-src]') as HTMLElement | null;
+      if (trigger) {
         e.preventDefault();
         e.stopPropagation();
-        const src = target.getAttribute('data-src');
-        if (src) setVideoSrc('/' + src);
+        const src = trigger.getAttribute('data-src');
+        if (src) setVideoSrc(src.startsWith('/') ? src : `/${src}`);
       }
     };
-    document.addEventListener('click', handleVideoClick);
-    return () => document.removeEventListener('click', handleVideoClick);
+    document.addEventListener('click', handleStaticPageClick);
+    return () => document.removeEventListener('click', handleStaticPageClick);
   }, []);
 
   return { videoSrc, clearVideoSrc: () => setVideoSrc(null) };
