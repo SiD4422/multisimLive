@@ -19,6 +19,7 @@ import {
 import SEO from '../components/SEO';
 import { useTheme } from '../contexts/useTheme';
 import { universityLabPacks } from '../data/universityLabPacks';
+import educatorCatalog from '../data/educatorCatalog.json';
 
 interface ExperimentItem {
   name: string;
@@ -30,62 +31,7 @@ interface ExperimentItem {
   route: string;
 }
 
-const EXPERIMENTS: ExperimentItem[] = [
-  {
-    name: 'RC Low-Pass Filter',
-    course: 'First Year / Basic Electronics',
-    difficulty: 'Beginner',
-    diffColor: '#10b981',
-    desc: 'Verify -3dB cutoff frequency (fc = 1 / 2πRC), frequency roll-off (-20 dB/decade), and transient pulse step response.',
-    tags: ['Frequency Response', 'Bode Plot', 'AC Sweep'],
-    route: '/circuits/rc-low-pass-filter',
-  },
-  {
-    name: 'Inverting Op-Amp (LM741)',
-    course: 'Second Year / Linear ICs Lab',
-    difficulty: 'Intermediate',
-    diffColor: '#f59e0b',
-    desc: 'Measure closed-loop voltage gain (Av = -Rf / R1), examine the virtual ground node, and observe 180° phase inversion.',
-    tags: ['Negative Feedback', 'Virtual Ground', 'Gain Analysis'],
-    route: '/circuits/inverting-op-amp',
-  },
-  {
-    name: 'BJT Common Emitter Amplifier',
-    course: 'Second Year / Electronic Devices Lab',
-    difficulty: 'Intermediate',
-    diffColor: '#f59e0b',
-    desc: 'Establish voltage divider Q-point, measure AC voltage gain, observe input/output phase shift, and extract bandwidth.',
-    tags: ['Biasing & Q-Point', 'Voltage Gain', 'h-Parameters'],
-    route: '/circuits/common-emitter-amplifier',
-  },
-  {
-    name: 'Full-Wave Bridge Rectifier',
-    course: 'First Year / Basic Electrical Lab',
-    difficulty: 'Beginner',
-    diffColor: '#10b981',
-    desc: 'Analyze AC-to-DC rectification, peak inverse voltage (PIV), and calculate ripple factor with and without capacitor filter.',
-    tags: ['AC-DC Conversion', 'Ripple Factor', 'Smoothing Filter'],
-    route: '/circuits/full-wave-rectifier',
-  },
-  {
-    name: '555 Timer Astable Multivibrator',
-    course: 'Second Year / Pulse & Digital Circuits Lab',
-    difficulty: 'Intermediate',
-    diffColor: '#f59e0b',
-    desc: 'Generate square waves, observe capacitor charging/discharging thresholds (1/3 Vcc and 2/3 Vcc), and calculate duty cycle.',
-    tags: ['Oscillator', 'Duty Cycle', 'Timing Analysis'],
-    route: '/circuits/555-timer-astable',
-  },
-  {
-    name: 'Colpitts Oscillator',
-    course: 'Third Year / Communication Circuits Lab',
-    difficulty: 'Advanced',
-    diffColor: '#ef4444',
-    desc: 'Verify Barkhausen oscillation criteria, examine LC capacitive feedback ratio, and measure RF carrier stability.',
-    tags: ['Barkhausen Criterion', 'LC Tank', 'RF Generation'],
-    route: '/tutorials/colpitts-oscillator',
-  },
-];
+const EXPERIMENTS = educatorCatalog.experiments as ExperimentItem[];
 
 interface WorksheetItem {
   id: string;
@@ -97,68 +43,8 @@ interface WorksheetItem {
   pages: string;
 }
 
-const WORKSHEETS: WorksheetItem[] = [
-  {
-    id: 'rc-circuit-analysis',
-    name: 'RC Circuit Analysis',
-    subtitle: 'Pre-lab + Post-lab (Transient & Frequency Response)',
-    course: 'First Year / Basic Electronics & Circuit Theory',
-    desc: 'Ready-to-print pre-lab formulas, time constant τ = RC transient measurement tables, AC frequency response log, and viva questions.',
-    topics: ['Cutoff Frequency fc', 'Time Constant τ = RC', 'Step Response', 'Bode Phase & Magnitude'],
-    pages: 'Complete A4 Lab Worksheet • 12 Sections',
-  },
-  {
-    id: 'op-amp-configurations',
-    name: 'Op-Amp Configurations',
-    subtitle: 'Inverting, Non-inverting, Summing, Difference Amplifier',
-    course: 'Second Year / Linear Integrated Circuits (LIC)',
-    desc: 'Step-by-step verification grids for 4 key operational amplifier circuits, virtual ground evaluation, closed-loop gain, and saturation limits.',
-    topics: ['Closed-Loop Gain Av', 'Virtual Ground Concept', 'Summing Node Equations', 'Slew Rate & Bandwidth'],
-    pages: 'Complete A4 Lab Worksheet • 12 Sections',
-  },
-  {
-    id: 'bjt-amplifier',
-    name: 'BJT Amplifier Characteristics',
-    subtitle: 'CE Configuration, Q-Point Stability & Frequency Response',
-    course: 'Second Year / Electronic Devices & Circuits (EDC)',
-    desc: 'DC bias Q-point determination, voltage divider stability, AC voltage gain tables, and lower/upper cutoff frequency extraction.',
-    topics: ['VDB Biasing & Stability', 'AC Voltage Gain Av', 'Input/Output Impedance', 'Midband Bandwidth'],
-    pages: 'Complete A4 Lab Worksheet • 12 Sections',
-  },
-  {
-    id: 'rectifier-and-filter',
-    name: 'Rectifier & Filter Design',
-    subtitle: 'HWR, FWR, Bridge with and without Filter Capacitor',
-    course: 'First Year / Basic Electrical & Electronics Lab',
-    desc: 'Comprehensive observation tables for half-wave and bridge rectifiers. Includes ripple factor γ, efficiency η, and PIV evaluation.',
-    topics: ['Peak Inverse Voltage', 'Ripple Factor γ', 'Capacitive Filtering', 'Diode Conduction Angle'],
-    pages: 'Complete A4 Lab Worksheet • 12 Sections',
-  },
-];
-
-const CLASSROOM_WORKFLOWS = [
-  {
-    badge: 'Zero-Install Lab Access',
-    title: 'Replace Retired NI Multisim Live in 5 Minutes',
-    body: 'Students open any pre-wired circuit link directly inside Chrome, Safari, or Chromebook—with compiled ngspice WebAssembly solving locally on their device, zero IT installer tickets, and zero login walls.',
-    actionLabel: 'See Multisim Migration Guide →',
-    to: '/compare/multisim',
-  },
-  {
-    badge: 'LMS & Syllabus Ready',
-    title: '1-Click Pre-Lab Templates & Printable A4 Sheets',
-    body: 'Drop canonical worksheet URLs or pre-loaded #circuit= links into Canvas, Moodle, or Google Classroom so students spend the lab period probing real waveforms rather than wrestling schematic UIs.',
-    actionLabel: 'Verify Solver Accuracy →',
-    to: '/benchmarks',
-  },
-  {
-    badge: 'Standardized Grading',
-    title: '4-Pillar Audited IEEE PDF Lab Reports',
-    body: 'Every circuit exports a print-ready engineering dossier bundling BOM component values, governing formulas, DC operating nodes, and plotted oscilloscope traces so TAs grade uniform submissions.',
-    actionLabel: 'Inspect Features & Exports →',
-    to: '/features',
-  },
-];
+const WORKSHEETS = educatorCatalog.worksheets as WorksheetItem[];
+const CLASSROOM_WORKFLOWS = educatorCatalog.classroomWorkflows;
 
 export function EducatorsPage() {
   const { theme } = useTheme();
@@ -1562,164 +1448,7 @@ interface WorksheetData {
 }
 
 const WORKSHEET_DETAILS: Record<string, WorksheetData> = {
-  'rc-circuit-analysis': {
-    title: 'RC Circuit Analysis - Transient and Frequency Response',
-    course: 'Basic Electronics / Circuit Theory Lab',
-    aim: 'To investigate the transient step response and frequency response characteristics of an RC low-pass network and determine its 3dB cutoff frequency.',
-    components: [
-      'Resistor: 1 kΩ (1/4 W)',
-      'Capacitor: 0.1 µF (Ceramic/Film)',
-      'Function Generator / Pulse Source (NodeSim or Hardware)',
-      'Dual Channel Oscilloscope',
-      'Connecting Probes and Breadboard',
-    ],
-    theory: [
-      'The cutoff frequency (half-power frequency) of an RC low-pass filter is given by fc = 1 / (2πRC).',
-      'For R = 1 kΩ and C = 0.1 µF, theoretical cutoff frequency is fc = 1 / (2π × 1000 × 0.1×10⁻⁶) ≈ 1.59 kHz.',
-      'The time constant τ = R × C = 100 µs. During charging, Vc(t) = Vin(1 - e^(-t/τ)). At t = τ, Vc reaches 63.2% of final value.',
-      'In the frequency domain, the voltage transfer function is H(jω) = 1 / (1 + jωRC), with a phase shift of φ = -arctan(ωRC). At fc, gain drops to -3dB and phase is -45°.',
-    ],
-    procedure: [
-      '1. Open NodeSim (or assemble the physical breadboard) with R = 1 kΩ in series with C = 0.1 µF connected to ground.',
-      '2. Transient Analysis: Apply a 1 kHz square wave (0V to 5V). Observe the charging curve on Channel 2.',
-      '3. Measure the rise time (10% to 90%) and determine the time constant τ from the waveform.',
-      '4. AC Frequency Sweep: Set input to a 2V peak-to-peak sinusoidal wave. Vary frequency from 100 Hz to 100 kHz.',
-      '5. Record the output peak-to-peak voltage and phase angle at each frequency in the observation table.',
-      '6. Plot Gain in dB vs. Frequency on semi-log graph paper and locate the -3dB cutoff point.',
-    ],
-    tableHeaders: ['Freq (Hz)', 'Vin (Vp-p)', 'Vout (Vp-p)', 'Gain (Vout/Vin)', 'Gain (dB = 20logAv)', 'Phase φ (deg)'],
-    sampleRows: [
-      ['100 Hz', '2.00 V', '1.99 V', '0.995', '-0.04 dB', '-3.6°'],
-      ['500 Hz', '2.00 V', '1.91 V', '0.954', '-0.41 dB', '-17.4°'],
-      ['1.00 kHz', '2.00 V', '1.69 V', '0.846', '-1.45 dB', '-32.1°'],
-      ['1.59 kHz (fc)', '2.00 V', '1.41 V', '0.707', '-3.01 dB', '-45.0°'],
-      ['5.00 kHz', '2.00 V', '0.61 V', '0.303', '-10.37 dB', '-72.3°'],
-      ['10.0 kHz', '2.00 V', '0.31 V', '0.157', '-16.08 dB', '-81.0°'],
-    ],
-    vivaQuestions: [
-      '1. Why is the RC circuit called a low-pass filter? Explain its behavior at ω = 0 and ω → ∞.',
-      '2. What is the relationship between the time constant τ and the 10%-90% rise time tr?',
-      '3. How does capacitor ESR affect the high-frequency attenuation of this filter?',
-      '4. What is the roll-off rate of a first-order RC filter in dB per decade and dB per octave?',
-    ],
-  },
-  'op-amp-configurations': {
-    title: 'Operational Amplifier Configurations - Inverting, Non-Inverting, and Summing',
-    course: 'Linear Integrated Circuits (LIC) Lab',
-    aim: 'To design, simulate, and verify inverting, non-inverting, and summing operational amplifier configurations using LM741 / ideal SPICE op-amp.',
-    components: [
-      'Operational Amplifier IC (LM741 or OP07)',
-      'Resistors: R1 = 10 kΩ, Rf = 100 kΩ, 47 kΩ, 22 kΩ (1/4 W)',
-      'Dual DC Power Supply (±15 V)',
-      'Audio / Function Signal Generator',
-      'Dual Channel Digital Storage Oscilloscope (DSO)',
-    ],
-    theory: [
-      'An ideal op-amp exhibits infinite open-loop gain (Aol → ∞), infinite input impedance (Rin → ∞), and zero output impedance (Rout = 0).',
-      'Inverting Amplifier: The non-inverting terminal is grounded. Due to negative feedback, node V- is maintained at virtual ground (V- ≈ 0 V). Voltage gain is Av = -Rf / R1.',
-      'Non-Inverting Amplifier: The input is applied directly to V+. The closed-loop gain is Av = 1 + (Rf / R1), with zero phase inversion.',
-      'Summing Amplifier: Multiple input currents are summed at the inverting virtual ground node: Vout = -Rf × (V1/R1 + V2/R2 + ...).',
-    ],
-    procedure: [
-      '1. Inverting Setup: Connect dual supplies ±15V to pins 7 and 4 of LM741. Connect R1 = 10 kΩ to inverting pin 2 and Rf = 100 kΩ across pins 2 and 6.',
-      '2. Ground pin 3 through a compensating resistor Rcomp = R1 || Rf ≈ 9.1 kΩ.',
-      '3. Apply a 1 kHz, 100 mVp-p sine wave at the input. Measure Vout and verify Av = -10.',
-      '4. Non-Inverting Setup: Connect input to pin 3. Connect R1 from pin 2 to ground and Rf from pin 2 to pin 6. Measure gain and phase.',
-      '5. Increase input amplitude until clipping occurs to observe the positive and negative output voltage saturation limits.',
-    ],
-    tableHeaders: ['Configuration', 'R1 (kΩ)', 'Rf (kΩ)', 'Theoretical Av', 'Vin (mVp-p)', 'Vout (Vp-p)', 'Measured Av', 'Phase Shift'],
-    sampleRows: [
-      ['Inverting (Gain 5)', '10 kΩ', '47 kΩ', '-4.7', '200 mV', '0.94 V', '-4.70', '180°'],
-      ['Inverting (Gain 10)', '10 kΩ', '100 kΩ', '-10.0', '100 mV', '1.00 V', '-10.0', '180°'],
-      ['Non-Inverting (Gain 5)', '10 kΩ', '39 kΩ', '+4.9', '200 mV', '0.98 V', '+4.90', '0°'],
-      ['Non-Inverting (Gain 11)', '10 kΩ', '100 kΩ', '+11.0', '100 mV', '1.10 V', '+11.0', '0°'],
-    ],
-    vivaQuestions: [
-      '1. What is the physical meaning of "Virtual Ground" and why does it not draw current?',
-      '2. Why is a compensating resistor placed at the non-inverting terminal in bipolar op-amps?',
-      '3. What defines the Slew Rate of an op-amp and how does it distort high-frequency square waves?',
-      '4. How do supply rails ±Vcc constrain the maximum undistorted peak-to-peak output swing?',
-    ],
-  },
-  'bjt-amplifier': {
-    title: 'BJT Common Emitter Amplifier - Biasing & Frequency Response',
-    course: 'Electronic Devices & Circuits (EDC) Lab',
-    aim: 'To design a voltage divider biased NPN Common Emitter (CE) amplifier, establish its Q-point, and evaluate its frequency response and midband voltage gain.',
-    components: [
-      'NPN Transistor: 2N2222 or BC547B',
-      'Resistors: R1 = 47 kΩ, R2 = 10 kΩ, Rc = 2.2 kΩ, Re = 1 kΩ, RL = 10 kΩ',
-      'Capacitors: Cin = 10 µF, Cout = 10 µF, Bypass Ce = 100 µF',
-      'DC Power Supply: +12 V',
-      'Function Generator & Digital Oscilloscope',
-    ],
-    theory: [
-      'Voltage divider biasing provides stable operating point (Q-point) against transistor temperature drift and β variation.',
-      'Base voltage VB = Vcc × R2 / (R1 + R2). Emitter voltage VE = VB - VBE (where VBE ≈ 0.7 V). Collector current IC ≈ IE = VE / Re.',
-      'The bypass capacitor Ce shorts the AC emitter degeneration, providing high midband voltage gain Av ≈ -gm(Rc || RL) = -(IC / 26mV) × (Rc || RL).',
-      'At low frequencies, coupling capacitors Cin and Cout and bypass capacitor Ce roll off gain (fL). At high frequencies, internal parasitic capacitances Cbe and Cbc reduce gain (fH).',
-    ],
-    procedure: [
-      '1. DC Q-Point Check: Apply Vcc = +12V without AC signal. Measure DC voltages VB, VE, VC with DMM or NodeSim operating point probe.',
-      '2. Calculate collector-emitter voltage VCE = VC - VE and collector current IC = (Vcc - VC) / Rc.',
-      '3. AC Gain Measurement: Inject a 1 kHz, 20 mVp-p sine wave into Cin. Observe Vout at RL and compute Av = Vout / Vin.',
-      '4. Frequency Response: Sweep input frequency from 20 Hz to 2 MHz. Maintain constant Vin = 20 mVp-p.',
-      '5. Record Vout at each decade, identify lower cutoff fL and upper cutoff fH, and determine bandwidth BW = fH - fL.',
-    ],
-    tableHeaders: ['Frequency', 'Vin (mVp-p)', 'Vout (Vp-p)', 'Voltage Gain Av', 'Gain in dB (20logAv)', 'Remarks'],
-    sampleRows: [
-      ['50 Hz', '20 mV', '0.22 V', '11.0', '20.8 dB', 'Low Freq Roll-off'],
-      ['200 Hz', '20 mV', '0.98 V', '49.0', '33.8 dB', 'Lower 3dB Cutoff (fL)'],
-      ['1.0 kHz', '20 mV', '1.40 V', '70.0', '36.9 dB', 'Midband Region'],
-      ['10.0 kHz', '20 mV', '1.40 V', '70.0', '36.9 dB', 'Midband Region'],
-      ['100 kHz', '20 mV', '1.38 V', '69.0', '36.8 dB', 'Midband Region'],
-      ['500 kHz', '20 mV', '0.99 V', '49.5', '33.9 dB', 'Upper 3dB Cutoff (fH)'],
-    ],
-    vivaQuestions: [
-      '1. Why is the Common Emitter amplifier the most widely used configuration for voltage amplification?',
-      '2. What happens to voltage gain and stability if the emitter bypass capacitor Ce is removed?',
-      '3. Explain the Miller effect on capacitor Cbc and its influence on upper cutoff frequency fH.',
-      '4. What conditions must be satisfied for a transistor to operate in the linear active region?',
-    ],
-  },
-  'rectifier-and-filter': {
-    title: 'Diode Rectifiers & Capacitor Smoothing Filter Design',
-    course: 'Basic Electrical & Electronics Engineering Lab',
-    aim: 'To compare the rectification efficiency, ripple factor, and peak inverse voltage of Half-Wave and Full-Wave Bridge Rectifiers with and without C-filter.',
-    components: [
-      'Silicon Diodes: 4× 1N4007 (1A, 1000V PIV)',
-      'Step-Down Center-Tapped Transformer: 230V to 12-0-12V AC (or AC source in NodeSim)',
-      'Load Resistors: 1 kΩ, 2.2 kΩ (2 W)',
-      'Filter Capacitors: 47 µF, 470 µF, 1000 µF (25V Electrolytic)',
-      'DSO and True-RMS Digital Multimeter',
-    ],
-    theory: [
-      'A rectifier converts alternating current (AC) into pulsating direct current (DC).',
-      'Half-Wave Rectifier: Conduction occurs for only 180° of the input AC cycle. Theoretical ripple factor γ = 1.21, maximum efficiency η = 40.6%. PIV = Vm.',
-      'Full-Wave Bridge Rectifier: Conduction occurs during both half cycles through alternating diode pairs (D1-D2 and D3-D4). Theoretical ripple factor γ = 0.482, efficiency η = 81.2%. PIV = Vm.',
-      'Capacitor Smoothing Filter: The capacitor charges to peak voltage Vm and discharges slowly into RL during diode non-conduction. Ripple factor with filter: γ ≈ 1 / (4√3 × f × C × RL) for full-wave.',
-    ],
-    procedure: [
-      '1. Half-Wave Circuit: Connect a 12V RMS 50Hz AC source through 1N4007 diode into RL = 1 kΩ.',
-      '2. Measure DC output voltage Vdc and AC ripple voltage Vac using True-RMS multimeter and DSO.',
-      '3. Full-Wave Bridge: Assemble 4 diodes in bridge formation. Measure Vdc, Vac ripple, and observe the 100Hz ripple frequency.',
-      '4. Connect filter capacitor C = 470 µF in parallel with RL. Note reduction in ripple voltage and increase in average Vdc.',
-      '5. Calculate practical ripple factor γ = Vac(rms) / Vdc and compare with theoretical predictions.',
-    ],
-    tableHeaders: ['Rectifier Type', 'Filter Cap', 'Vin (Vrms)', 'Vdc (V)', 'Vac Ripple (Vrms)', 'Ripple Factor γ', 'Efficiency η (%)'],
-    sampleRows: [
-      ['Half-Wave', 'None', '12.0 V', '5.20 V', '6.30 V', '1.21', '38.5%'],
-      ['Half-Wave', '470 µF', '12.0 V', '14.8 V', '0.85 V', '0.057', '82.0%'],
-      ['Full-Wave Bridge', 'None', '12.0 V', '10.5 V', '5.10 V', '0.485', '78.2%'],
-      ['Full-Wave Bridge', '47 µF', '12.0 V', '15.1 V', '1.10 V', '0.073', '88.5%'],
-      ['Full-Wave Bridge', '470 µF', '12.0 V', '15.8 V', '0.22 V', '0.014', '94.2%'],
-    ],
-    vivaQuestions: [
-      '1. Why is the ripple factor of a full-wave rectifier significantly lower than a half-wave rectifier?',
-      '2. Why is the Peak Inverse Voltage (PIV) rating of bridge rectifier diodes half that of center-tapped transformers?',
-      '3. Explain the relationship between load current, filter capacitance, and ripple voltage.',
-      '4. What causes the high initial surge current when the filter capacitor is energized at peak AC voltage?',
-    ],
-  },
+  ...(educatorCatalog.worksheetDetails as Record<string, WorksheetData>),
 };
 
 // Aliases to handle alternate slug formats (e.g. opamp vs op-amp, rectifier-filter vs rectifier-and-filter)

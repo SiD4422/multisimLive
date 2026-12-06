@@ -99,14 +99,16 @@ describe('Verified SPICE Benchmarks & Authority Quality Gates', () => {
 
   it('keeps EducatorsPage free of corrupted asterisk math and unverified named-institution testimonials, and upgrades EmbedModal', () => {
     const edSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/EducatorsPage.tsx'), 'utf8');
-    expect(edSrc).not.toContain('NIT Trichy');
-    expect(edSrc).not.toContain('VIT Vellore');
-    expect(edSrc).not.toContain('Illustrative use cases');
-    expect(edSrc).not.toContain('1 k*');
-    expect(edSrc).not.toContain('0.1 *F');
-    expect(edSrc).not.toContain('100 *s');
-    expect(edSrc).not.toContain('efficiency *');
-    expect(edSrc).not.toContain('Simulate *');
+    const edCatalog = readFileSync(resolve(FRONTEND_ROOT, 'src/data/educatorCatalog.json'), 'utf8');
+    const combinedEd = edSrc + '\n' + edCatalog;
+    expect(combinedEd).not.toContain('NIT Trichy');
+    expect(combinedEd).not.toContain('VIT Vellore');
+    expect(combinedEd).not.toContain('Illustrative use cases');
+    expect(combinedEd).not.toContain('1 k*');
+    expect(combinedEd).not.toContain('0.1 *F');
+    expect(combinedEd).not.toContain('100 *s');
+    expect(combinedEd).not.toContain('efficiency *');
+    expect(combinedEd).not.toContain('Simulate *');
     expect(edSrc).toContain('Copy Lab Link');
 
     const embedSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/EmbedModal.tsx'), 'utf8');

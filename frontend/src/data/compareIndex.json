@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/compare/ltspice",
+    "title": "NodeSim vs LTspice",
+    "desc": "Browser-based vs desktop. No install, cross-platform (Linux/Chromebook/Mac/Windows), free — vs the industry standard for desktop SPICE.",
+    "badge": "Most Searched"
+  },
+  {
+    "path": "/compare/multisim",
+    "title": "Multisim Alternative (NodeSim vs NI Multisim)",
+    "desc": "NI Multisim Live was retired and desktop Multisim costs thousands. NodeSim is the 100% free, modern in-browser ngspice replacement.",
+    "badge": "Top Alternative"
+  },
+  {
+    "path": "/compare/circuitlab",
+    "title": "NodeSim vs CircuitLab",
+    "desc": "CircuitLab caps free Micro schematics at 10 items (non-commercial) and charges $79–$399/yr for full access. NodeSim gives unlimited real ngspice simulation free forever.",
+    "badge": "Save $79–$399/yr"
+  },
+  {
+    "path": "/compare/easyeda",
+    "title": "NodeSim vs EasyEDA",
+    "desc": "EasyEDA excels at PCB layout and JLCPCB manufacturing, while NodeSim focuses on friction-free ngspice simulation with zero login.",
+    "badge": "New Comparison"
+  },
+  {
+    "path": "/compare/tinkercad",
+    "title": "NodeSim vs Tinkercad",
+    "desc": "Tinkercad focuses on 3D breadboards and Arduino blocks. NodeSim runs real ngspice for accurate transient, AC Bode, and DC analysis.",
+    "badge": "Real SPICE"
+  },
+  {
+    "path": "/compare/falstad",
+    "title": "NodeSim vs Falstad",
+    "desc": "SPICE-accurate ngspice simulation + animated current flow vs Falstad visual applet solver. See when each tool wins.",
+    "badge": "SPICE Math"
+  },
+  {
+    "path": "/compare/wokwi",
+    "title": "NodeSim vs Wokwi",
+    "desc": "Wokwi emulates Arduino/ESP32 firmware. NodeSim runs real SPICE for analog front-ends. Different tools — learn when to use each.",
+    "badge": "Makers"
+  }
+]
