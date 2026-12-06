@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../contexts/useTheme';
 import { AccountMenu } from '../components/AccountMenu';
+import { SiteFooter } from '../components/SiteFooter';
 import './LandingPage.css';
 
 // Inline styles for the Learn dropdown
@@ -140,6 +141,7 @@ export default function Layout() {
                 <Link to="/compare/falstad" className={`dd-item ${pathname === '/compare/falstad' ? 'active' : ''}`}>NodeSim vs Falstad</Link>
                 <Link to="/compare/multisim" className={`dd-item ${pathname === '/compare/multisim' ? 'active' : ''}`}>NodeSim vs Multisim</Link>
                 <Link to="/compare/easyeda" className={`dd-item ${pathname === '/compare/easyeda' ? 'active' : ''}`}>NodeSim vs EasyEDA</Link>
+                <Link to="/benchmarks" className={`dd-item ${pathname === '/benchmarks' ? 'active' : ''}`}>SPICE Benchmarks</Link>
                 <hr className="dd-divider"/>
                 {/* Free Calculators */}
                 <div className="dd-section-head">
@@ -264,41 +266,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      {/* ─── FOOTER: matches LandingPage exactly ─── */}
-      <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true">
-        <defs>
-          <linearGradient id="nGradL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#3FCB8C"/>
-            <stop offset="1" stopColor="#08794B"/>
-          </linearGradient>
-        </defs>
-      </svg>
-
-      <footer className="msl-site-footer">
-        <div className="msl-container msl-footer-row">
-          <div className="msl-footer-brand">
-            <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 27 L8 7 L26 27 L26 7" fill="none" stroke="url(#nGradL)" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/><circle cx="8" cy="7" r="2.5" fill="url(#nGradL)"/><circle cx="8" cy="27" r="2.5" fill="url(#nGradL)"/><circle cx="26" cy="7" r="2.5" fill="url(#nGradL)"/><circle cx="26" cy="27" r="2.5" fill="url(#nGradL)"/></svg>
-            NodeSim
-          </div>
-          <ul className="msl-footer-links">
-            <li><Link to="/features">Features</Link></li>
-            <li><Link to="/educators">Educators</Link></li>
-            <li><Link to="/about">About</Link></li>
-            <li><Link to="/circuits">Circuits</Link></li>
-            <li><Link to="/showcase">Video Showcase</Link></li>
-            <li><Link to="/tutorials">Tutorials</Link></li>
-            <li><Link to="/components">Components</Link></li>
-            <li><Link to="/compare">Comparisons</Link></li>
-            <li><Link to="/resources">Resources</Link></li>
-            <li><Link to="/procedure">How to Use</Link></li>
-            <li><Link to="/privacy">Privacy</Link></li>
-            <li><Link to="/terms">Terms</Link></li>
-            <li><a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-            <li><a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer">YouTube</a></li>
-          </ul>
-          <p>&copy; {new Date().getFullYear()} NodeSim. Open source under the MIT License.</p>
-        </div>
-      </footer>
+      <SiteFooter />
 
     </div>
   );

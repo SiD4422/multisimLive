@@ -7,9 +7,12 @@ interface EmbedModalProps {
   circuitData: string; // compressed state
 }
 
+type EmbedMode = 'blog-html' | 'lms-iframe' | 'markdown';
+
 export function EmbedModal({ isOpen, onClose, circuitData }: EmbedModalProps) {
   const [copied, setCopied] = useState(false);
   const [showLivePreview, setShowLivePreview] = useState(false);
+  const [embedMode, setEmbedMode] = useState<EmbedMode>('blog-html');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,7 +26,14 @@ export function EmbedModal({ isOpen, onClose, circuitData }: EmbedModalProps) {
   if (!isOpen) return null;
 
   const url = `${window.location.origin}/simulator?embed=true#circuit=${circuitData}`;
-  const embedCode = `<iframe src="${url}" width="100%" height="600" frameBorder="0" style="border: 1px solid #e5e7eb; border-radius: 8px;"></iframe>`;
+  const fullOpenUrl = `${window.location.origin}/simulator#circuit=${circuitData}`;
+  const iframeTag = `<iframe src="${url}" width="100%" height="600" frameBorder="0" style="border: 1px solid #e5e7eb; border-radius: 8px;" loading="lazy"></iframe>`;
+  const embedCode =
+    embedMode === 'blog-html'
+      ? `${iframeTag}\n<p style="font-size: 12px; color: #64748b; margin-top: 6px;">Interactive schematic simulated with <a href="https://www.nodesimapp.com/" target="_blank" rel="noopener">NodeSim Free Online SPICE Circuit Simulator</a> (<a href="${fullOpenUrl}" target="_blank" rel="noopener">Open in full editor</a>).</p>`
+      : embedMode === 'markdown'
+        ? `[![Simulate Live in NodeSim](https://img.shields.io/badge/Simulate_Live-NodeSim_SPICE-16a34a?style=flat-square)](${fullOpenUrl})`
+        : iframeTag;
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(embedCode).catch(() => {});
@@ -58,9 +68,38 @@ export function EmbedModal({ isOpen, onClose, circuitData }: EmbedModalProps) {
             Copy this HTML code to embed your interactive circuit directly into a website, blog post, or learning management system (like Canvas/Blackboard).
           </p>
 
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+            {([
+              { id: 'blog-html', label: 'Blog / Docs HTML' },
+              { id: 'lms-iframe', label: 'LMS Clean Iframe' },
+              { id: 'markdown', label: 'GitHub Markdown' },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setEmbedMode(tab.id);
+                  setCopied(false);
+                }}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: embedMode === tab.id ? '1px solid #16a34a' : '1px solid #d1d5db',
+                  background: embedMode === tab.id ? '#dcfce7' : '#ffffff',
+                  color: embedMode === tab.id ? '#15803d' : '#475569',
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <div style={{ position: 'relative' }}>
             <label htmlFor="embed-html-code" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>
-              Iframe Embed HTML
+              {embedMode === 'markdown' ? 'Markdown Badge Snippet' : 'Iframe Embed HTML'}
             </label>
             <div style={{ position: 'relative' }}>
               <textarea

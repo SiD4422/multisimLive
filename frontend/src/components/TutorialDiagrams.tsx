@@ -3,10 +3,13 @@ import type { TutorialSlug } from '../data/tutorialSimLinks';
 
 const SVG_BASE: React.SVGProps<SVGSVGElement> = {
   viewBox: '0 0 640 230',
+  width: 640,
+  height: 230,
   role: 'img',
   style: {
     width: '100%',
     height: 'auto',
+    aspectRatio: '640 / 230',
     display: 'block',
     background: '#08101c',
     borderRadius: 10,

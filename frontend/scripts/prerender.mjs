@@ -41,6 +41,7 @@ const SSR_ROUTES = [
   '/educators/worksheets/bjt-amplifier',
   '/educators/worksheets/rectifier-and-filter',
   '/procedure',
+  '/benchmarks',
   '/showcase',
   '/resources',
   '/privacy',
@@ -159,15 +160,42 @@ function assemblePageHtml(cleanTemplate, headTags, bodyHtml) {
  * during build and avoids flashing homepage content on SPA fallback.
  */
 function writeSimulatorShell(cleanTemplate) {
+  const simAppSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'NodeSim Online SPICE Circuit Simulator',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (Web Browser)',
+    url: 'https://www.nodesimapp.com/simulator',
+    description:
+      'Free browser-based SPICE circuit simulator powered by ngspice WebAssembly. Run transient, AC Bode, DC sweep, operating point, noise, and parametric simulations with zero install.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    license: 'https://opensource.org/licenses/MIT',
+  });
+
   const simHead = [
     '<title>NodeSim Simulator | Free Online SPICE Circuit Simulator</title>',
     '<meta name="title" content="NodeSim Simulator | Free Online SPICE Circuit Simulator" />',
     '<meta name="description" content="Launch the interactive NodeSim SPICE schematic editor and real-time waveform grapher directly in your browser. Analog, power, digital logic, and IC SPICE simulation with zero install." />',
     '<meta name="robots" content="index, follow" />',
     '<link rel="canonical" href="https://www.nodesimapp.com/simulator" />',
+    `<script type="application/ld+json">${simAppSchema}</script>`,
   ].join('\n    ');
 
-  const simBody = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background-color:#0f172a;color:#10b981;font-family:monospace"><h2>Loading SPICE Engine &amp; Editor...</h2></div>';
+  const simBody = `<main style="display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;gap:14px;padding:32px 24px;background-color:#0f172a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;text-align:center">
+  <h1 style="margin:0;font-size:1.75rem;font-weight:800;color:#f8fafc">Free Online SPICE Circuit Simulator — NodeSim</h1>
+  <p style="margin:0;max-width:620px;font-size:0.98rem;color:#94a3b8;line-height:1.6">Client-side ngspice WebAssembly schematic editor with transient waveforms, AC Bode sweeps, noise analysis, parametric steps, LTspice .asc import, and IEEE PDF lab reports.</p>
+  <p style="margin:6px 0 0;color:#10b981;font-family:ui-monospace,monospace;font-size:0.95rem">Loading SPICE Engine &amp; Editor...</p>
+  <nav aria-label="Simulator quick links" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:14px;font-size:0.85rem">
+    <a href="/circuits" style="color:#4ade80">Circuit Templates</a>
+    <a href="/benchmarks" style="color:#4ade80">SPICE Benchmarks</a>
+    <a href="/compare/multisim" style="color:#4ade80">Multisim Alternative</a>
+    <a href="/compare/ltspice" style="color:#4ade80">LTspice Online</a>
+    <a href="/tutorials" style="color:#4ade80">21 Tutorials</a>
+    <a href="/tools" style="color:#4ade80">Free Calculators</a>
+    <a href="/educators" style="color:#4ade80">For Educators</a>
+  </nav>
+</main>`;
   const html = assemblePageHtml(cleanTemplate, simHead, simBody);
   const dir = path.join(DIST_DIR, 'simulator');
   fs.mkdirSync(dir, { recursive: true });

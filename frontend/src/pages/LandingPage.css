@@ -305,12 +305,21 @@
   .feature-item p{font-size:13.5px;color:#93A99F !important;line-height:1.5;}
 
   /* ---------- Footer ---------- */
-  .msl-site-footer{background:var(--forest-950);border-top:1px solid rgba(255,255,255,.08);padding:36px 0;color:#7E958B;font-size:13px;}
+  .msl-site-footer{background:var(--forest-950);border-top:1px solid rgba(255,255,255,.08);padding:44px 0 32px;color:#7E958B;font-size:13px;}
+  .msl-footer-columns{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:24px 28px;margin-bottom:26px;}
+  @media(max-width:860px){.msl-footer-columns{grid-template-columns:repeat(2,minmax(150px,1fr));}}
+  @media(max-width:480px){.msl-footer-columns{grid-template-columns:1fr;}}
+  .msl-footer-col-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4ade80;margin-bottom:10px;}
+  .msl-footer-col-list{display:flex;flex-direction:column;gap:7px;}
+  .msl-footer-col-list a{color:#93A99F;font-size:13px;transition:color .15s ease;}
+  .msl-footer-col-list a:hover{color:#fff;}
+  .msl-footer-tutorials{padding:18px 0 22px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:22px;}
+  .msl-footer-tutorial-links{gap:10px 18px;}
   .msl-footer-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;}
   @media(max-width:640px){.msl-footer-row{flex-direction:column;align-items:flex-start;}}
   .msl-footer-brand{display:flex;align-items:center;gap:8px;color:#EAF6EF;font-family:var(--font-display);font-weight:700;font-size:14.5px;}
   .msl-footer-brand svg{width:20px;height:20px;}
-  .msl-footer-links{display:flex;gap:22px;flex-wrap:wrap;}
+  .msl-footer-links{display:flex;gap:18px;flex-wrap:wrap;}
   .msl-footer-links a{color:#93A99F;transition:color .15s ease;}
   .msl-footer-links a:hover{color:#fff;}
 
@@ -503,14 +512,24 @@
   color: #64748b !important;
 }
 
+:root[data-theme='light'] .msl-footer-col-title {
+  color: #15803d !important;
+}
+
+:root[data-theme='light'] .msl-footer-tutorials {
+  border-color: #e2e8f0 !important;
+}
+
 :root[data-theme='light'] .msl-footer-brand {
   color: #0f172a !important;
 }
 
+:root[data-theme='light'] .msl-footer-col-list a,
 :root[data-theme='light'] .msl-footer-links a {
   color: #475569 !important;
 }
 
+:root[data-theme='light'] .msl-footer-col-list a:hover,
 :root[data-theme='light'] .msl-footer-links a:hover {
   color: #0f172a !important;
 }

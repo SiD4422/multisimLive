@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -27,6 +27,7 @@ interface ExperimentItem {
   diffColor: string;
   desc: string;
   tags: string[];
+  route: string;
 }
 
 const EXPERIMENTS: ExperimentItem[] = [
@@ -35,16 +36,18 @@ const EXPERIMENTS: ExperimentItem[] = [
     course: 'First Year / Basic Electronics',
     difficulty: 'Beginner',
     diffColor: '#10b981',
-    desc: 'Verify 3dB cutoff frequency (fc = 1/2*RC), frequency roll-off (-20dB/decade), and transient pulse step response.',
+    desc: 'Verify -3dB cutoff frequency (fc = 1 / 2πRC), frequency roll-off (-20 dB/decade), and transient pulse step response.',
     tags: ['Frequency Response', 'Bode Plot', 'AC Sweep'],
+    route: '/circuits/rc-low-pass-filter',
   },
   {
     name: 'Inverting Op-Amp (LM741)',
     course: 'Second Year / Linear ICs Lab',
     difficulty: 'Intermediate',
     diffColor: '#f59e0b',
-    desc: 'Measure closed-loop voltage gain (Av = -Rf/R1), examine the virtual ground node, and observe 180* phase inversion.',
+    desc: 'Measure closed-loop voltage gain (Av = -Rf / R1), examine the virtual ground node, and observe 180° phase inversion.',
     tags: ['Negative Feedback', 'Virtual Ground', 'Gain Analysis'],
+    route: '/circuits/inverting-op-amp',
   },
   {
     name: 'BJT Common Emitter Amplifier',
@@ -53,6 +56,7 @@ const EXPERIMENTS: ExperimentItem[] = [
     diffColor: '#f59e0b',
     desc: 'Establish voltage divider Q-point, measure AC voltage gain, observe input/output phase shift, and extract bandwidth.',
     tags: ['Biasing & Q-Point', 'Voltage Gain', 'h-Parameters'],
+    route: '/circuits/common-emitter-amplifier',
   },
   {
     name: 'Full-Wave Bridge Rectifier',
@@ -61,6 +65,7 @@ const EXPERIMENTS: ExperimentItem[] = [
     diffColor: '#10b981',
     desc: 'Analyze AC-to-DC rectification, peak inverse voltage (PIV), and calculate ripple factor with and without capacitor filter.',
     tags: ['AC-DC Conversion', 'Ripple Factor', 'Smoothing Filter'],
+    route: '/circuits/full-wave-rectifier',
   },
   {
     name: '555 Timer Astable Multivibrator',
@@ -69,6 +74,7 @@ const EXPERIMENTS: ExperimentItem[] = [
     diffColor: '#f59e0b',
     desc: 'Generate square waves, observe capacitor charging/discharging thresholds (1/3 Vcc and 2/3 Vcc), and calculate duty cycle.',
     tags: ['Oscillator', 'Duty Cycle', 'Timing Analysis'],
+    route: '/circuits/555-timer-astable',
   },
   {
     name: 'Colpitts Oscillator',
@@ -77,6 +83,7 @@ const EXPERIMENTS: ExperimentItem[] = [
     diffColor: '#ef4444',
     desc: 'Verify Barkhausen oscillation criteria, examine LC capacitive feedback ratio, and measure RF carrier stability.',
     tags: ['Barkhausen Criterion', 'LC Tank', 'RF Generation'],
+    route: '/tutorials/colpitts-oscillator',
   },
 ];
 
@@ -96,9 +103,9 @@ const WORKSHEETS: WorksheetItem[] = [
     name: 'RC Circuit Analysis',
     subtitle: 'Pre-lab + Post-lab (Transient & Frequency Response)',
     course: 'First Year / Basic Electronics & Circuit Theory',
-    desc: 'Ready-to-print pre-lab formulas, time constant * = RC transient measurement tables, AC frequency response log, and viva questions.',
-    topics: ['Cutoff Frequency fc', 'Time Constant * = RC', 'Step Response', 'Bode Phase & Magnitude'],
-    pages: 'Complete A4 Lab Worksheet * 12 Sections',
+    desc: 'Ready-to-print pre-lab formulas, time constant τ = RC transient measurement tables, AC frequency response log, and viva questions.',
+    topics: ['Cutoff Frequency fc', 'Time Constant τ = RC', 'Step Response', 'Bode Phase & Magnitude'],
+    pages: 'Complete A4 Lab Worksheet • 12 Sections',
   },
   {
     id: 'op-amp-configurations',
@@ -107,7 +114,7 @@ const WORKSHEETS: WorksheetItem[] = [
     course: 'Second Year / Linear Integrated Circuits (LIC)',
     desc: 'Step-by-step verification grids for 4 key operational amplifier circuits, virtual ground evaluation, closed-loop gain, and saturation limits.',
     topics: ['Closed-Loop Gain Av', 'Virtual Ground Concept', 'Summing Node Equations', 'Slew Rate & Bandwidth'],
-    pages: 'Complete A4 Lab Worksheet * 12 Sections',
+    pages: 'Complete A4 Lab Worksheet • 12 Sections',
   },
   {
     id: 'bjt-amplifier',
@@ -116,43 +123,47 @@ const WORKSHEETS: WorksheetItem[] = [
     course: 'Second Year / Electronic Devices & Circuits (EDC)',
     desc: 'DC bias Q-point determination, voltage divider stability, AC voltage gain tables, and lower/upper cutoff frequency extraction.',
     topics: ['VDB Biasing & Stability', 'AC Voltage Gain Av', 'Input/Output Impedance', 'Midband Bandwidth'],
-    pages: 'Complete A4 Lab Worksheet * 12 Sections',
+    pages: 'Complete A4 Lab Worksheet • 12 Sections',
   },
   {
     id: 'rectifier-and-filter',
     name: 'Rectifier & Filter Design',
     subtitle: 'HWR, FWR, Bridge with and without Filter Capacitor',
     course: 'First Year / Basic Electrical & Electronics Lab',
-    desc: 'Comprehensive observation tables for half-wave and bridge rectifiers. Includes ripple factor *, efficiency *, and PIV evaluation.',
-    topics: ['Peak Inverse Voltage', 'Ripple Factor *', 'Capacitive Filtering', 'Diode Conduction Angle'],
-    pages: 'Complete A4 Lab Worksheet * 12 Sections',
+    desc: 'Comprehensive observation tables for half-wave and bridge rectifiers. Includes ripple factor γ, efficiency η, and PIV evaluation.',
+    topics: ['Peak Inverse Voltage', 'Ripple Factor γ', 'Capacitive Filtering', 'Diode Conduction Angle'],
+    pages: 'Complete A4 Lab Worksheet • 12 Sections',
   },
 ];
 
-const TESTIMONIALS = [
+const CLASSROOM_WORKFLOWS = [
   {
-    quote: 'Used in our EC3201 Electronics Lab. Students complete 3x more experiments per session without software license bottlenecks or lab bench queues.',
-    name: 'Prof. Rajesh Kumar',
-    dept: 'Department of ECE',
-    institution: 'NIT Trichy',
+    badge: 'Zero-Install Lab Access',
+    title: 'Replace Retired NI Multisim Live in 5 Minutes',
+    body: 'Students open any pre-wired circuit link directly inside Chrome, Safari, or Chromebook—with compiled ngspice WebAssembly solving locally on their device, zero IT installer tickets, and zero login walls.',
+    actionLabel: 'See Multisim Migration Guide →',
+    to: '/compare/multisim',
   },
   {
-    quote: 'The AI lab record feature alone saves my TAs hours of grading time every week. Waveforms and calculations are submitted consistently in clean format.',
-    name: 'Dr. Priya Menon',
-    dept: 'School of Electrical Engineering',
-    institution: 'VIT Vellore',
+    badge: 'LMS & Syllabus Ready',
+    title: '1-Click Pre-Lab Templates & Printable A4 Sheets',
+    body: 'Drop canonical worksheet URLs or pre-loaded #circuit= links into Canvas, Moodle, or Google Classroom so students spend the lab period probing real waveforms rather than wrestling schematic UIs.',
+    actionLabel: 'Verify Solver Accuracy →',
+    to: '/benchmarks',
   },
   {
-    quote: 'Finally a SPICE tool that works on the college Wi-Fi Chromebooks without any install. Homework simulations actually get done on time.',
-    name: 'Dr. Santhosh Rao',
-    dept: 'Dept. of Telecommunication',
-    institution: 'RVCE Bengaluru',
+    badge: 'Standardized Grading',
+    title: '4-Pillar Audited IEEE PDF Lab Reports',
+    body: 'Every circuit exports a print-ready engineering dossier bundling BOM component values, governing formulas, DC operating nodes, and plotted oscilloscope traces so TAs grade uniform submissions.',
+    actionLabel: 'Inspect Features & Exports →',
+    to: '/features',
   },
 ];
 
 export function EducatorsPage() {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [copiedRoute, setCopiedRoute] = useState<string | null>(null);
 
   const C = {
     bgApp: isDark ? '#060a08' : '#f8fafc',
@@ -364,11 +375,11 @@ export function EducatorsPage() {
               }}
             >
               {[
-                '* 100% Free Forever for Colleges',
-                '* ngspice WASM Engine',
-                '* Zero Lab Computer Installs',
-                '* Works on Low-End Hardware & Chromebooks',
-                '* Automated IEEE Lab Reports',
+                '✓ 100% Free Forever for Colleges',
+                '✓ ngspice WASM Engine',
+                '✓ Zero Lab Computer Installs',
+                '✓ Works on Low-End Hardware & Chromebooks',
+                '✓ Automated IEEE Lab Reports',
               ].map((pill) => (
                 <span
                   key={pill}
@@ -794,9 +805,9 @@ export function EducatorsPage() {
                     </div>
                   </div>
 
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                     <Link
-                      to="/simulator"
+                      to={exp.route}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -814,8 +825,29 @@ export function EducatorsPage() {
                         e.currentTarget.style.color = C.primary;
                       }}
                     >
-                      Simulate *
+                      Open &amp; Simulate →
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = `${window.location.origin}${exp.route}`;
+                        void navigator.clipboard?.writeText(url).catch(() => {});
+                        setCopiedRoute(exp.route);
+                        setTimeout(() => setCopiedRoute((prev) => (prev === exp.route ? null : prev)), 1800);
+                      }}
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: 8,
+                        border: `1px solid ${C.border}`,
+                        background: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
+                        color: copiedRoute === exp.route ? C.primary : C.textSecondary,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {copiedRoute === exp.route ? '✓ Copied LMS Link' : 'Copy Lab Link'}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -1217,7 +1249,7 @@ export function EducatorsPage() {
                           marginBottom: 12,
                         }}
                       >
-                        ** {ws.pages}
+                        📄 {ws.pages}
                       </div>
 
                       <Link
@@ -1268,7 +1300,7 @@ export function EducatorsPage() {
                   color: C.textSecondary,
                 }}
               >
-                ** <strong style={{ color: C.textPrimary }}>University Lab Coordinators:</strong>{' '}
+                🎓 <strong style={{ color: C.textPrimary }}>University Lab Coordinators:</strong>{' '}
                 You have permission to link to these worksheets from your departmental syllabus,
                 course moodle/LMS, or lab manuals. All worksheets remain freely accessible without
                 paywalls.
@@ -1276,7 +1308,7 @@ export function EducatorsPage() {
             </div>
           </section>
 
-          {/* *** 5. EDUCATOR TESTIMONIALS / SOCIAL PROOF *** */}
+          {/* *** 5. VERIFIABLE CLASSROOM WORKFLOWS *** */}
           <section style={{ marginBottom: 96 }}>
             <div style={{ textAlign: 'center', marginBottom: 44 }}>
               <div
@@ -1289,7 +1321,7 @@ export function EducatorsPage() {
                   marginBottom: 8,
                 }}
               >
-                Peer Feedback
+                Department Deployment
               </div>
               <h2
                 style={{
@@ -1300,31 +1332,30 @@ export function EducatorsPage() {
                   color: C.textPrimary,
                 }}
               >
-                What Faculty Are Saying
+                Designed for Undergraduate ECE &amp; EEE Syllabi
               </h2>
               <p
                 style={{
                   color: C.textSecondary,
-                  maxWidth: 600,
+                  maxWidth: 620,
                   margin: '0 auto',
                   fontSize: '1.05rem',
                 }}
               >
-                How modern circuit simulation is accelerating undergraduate engineering labs.
+                Practical workflow guarantees backed directly by our open MIT repository and verifiable ngspice benchmarks.
               </p>
             </div>
 
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
                 gap: 24,
-                marginBottom: 20,
               }}
             >
-              {TESTIMONIALS.map((t, idx) => (
+              {CLASSROOM_WORKFLOWS.map((wf) => (
                 <div
-                  key={idx}
+                  key={wf.title}
                   style={{
                     backgroundColor: C.bgCard,
                     border: `1px solid ${C.border}`,
@@ -1333,68 +1364,47 @@ export function EducatorsPage() {
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
+                    gap: 18,
                   }}
                 >
-                  <p
-                    style={{
-                      fontSize: '1.02rem',
-                      lineHeight: 1.7,
-                      fontStyle: 'italic',
-                      color: C.textPrimary,
-                      margin: '0 0 24px',
-                    }}
-                  >
-                    "{t.quote}"
-                  </p>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div
+                  <div>
+                    <span
                       style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: '50%',
+                        display: 'inline-block',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        padding: '4px 10px',
+                        borderRadius: 999,
                         backgroundColor: C.primaryLight,
                         color: C.primary,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 700,
-                        fontSize: 16,
+                        marginBottom: 14,
                       }}
                     >
-                      {t.name
-                        .replace('Prof. ', '')
-                        .replace('Dr. ', '')
-                        .slice(0, 1)}
-                    </div>
-                    <div>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          color: C.textPrimary,
-                          fontSize: 15,
-                        }}
-                      >
-                        {t.name}
-                      </div>
-                      <div style={{ color: C.textSecondary, fontSize: 13 }}>
-                        {t.dept}, {t.institution}
-                      </div>
-                    </div>
+                      {wf.badge}
+                    </span>
+                    <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: C.textPrimary, margin: '0 0 10px' }}>
+                      {wf.title}
+                    </h3>
+                    <p style={{ fontSize: '0.96rem', lineHeight: 1.65, color: C.textSecondary, margin: 0 }}>
+                      {wf.body}
+                    </p>
                   </div>
+
+                  <Link
+                    to={wf.to}
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: C.primary,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    {wf.actionLabel}
+                  </Link>
                 </div>
               ))}
-            </div>
-
-            <div
-              style={{
-                textAlign: 'center',
-                fontSize: 12,
-                color: C.textSecondary,
-                fontStyle: 'italic',
-              }}
-            >
-              * Illustrative use cases. NodeSim is actively seeking educator feedback and partnerships.
             </div>
           </section>
 
@@ -1557,38 +1567,38 @@ const WORKSHEET_DETAILS: Record<string, WorksheetData> = {
     course: 'Basic Electronics / Circuit Theory Lab',
     aim: 'To investigate the transient step response and frequency response characteristics of an RC low-pass network and determine its 3dB cutoff frequency.',
     components: [
-      'Resistor: 1 k* (1/4 W)',
-      'Capacitor: 0.1 *F (Ceramic/Film)',
+      'Resistor: 1 kΩ (1/4 W)',
+      'Capacitor: 0.1 µF (Ceramic/Film)',
       'Function Generator / Pulse Source (NodeSim or Hardware)',
       'Dual Channel Oscilloscope',
       'Connecting Probes and Breadboard',
     ],
     theory: [
-      'The cutoff frequency (half-power frequency) of an RC low-pass filter is given by fc = 1 / (2*RC).',
-      'For R = 1 k* and C = 0.1 *F, theoretical cutoff frequency is fc = 1 / (2* * 1000 * 0.1*10**) * 1.59 kHz.',
-      'The time constant * = R * C = 100 *s. During charging, Vc(t) = Vin(1 - e^(-t/*)). At t = *, Vc reaches 63.2% of final value.',
-      'In the frequency domain, the voltage transfer function is H(j*) = 1 / (1 + j*RC), with a phase shift of * = -arctan(*RC). At fc, gain drops to -3dB and phase is -45*.',
+      'The cutoff frequency (half-power frequency) of an RC low-pass filter is given by fc = 1 / (2πRC).',
+      'For R = 1 kΩ and C = 0.1 µF, theoretical cutoff frequency is fc = 1 / (2π × 1000 × 0.1×10⁻⁶) ≈ 1.59 kHz.',
+      'The time constant τ = R × C = 100 µs. During charging, Vc(t) = Vin(1 - e^(-t/τ)). At t = τ, Vc reaches 63.2% of final value.',
+      'In the frequency domain, the voltage transfer function is H(jω) = 1 / (1 + jωRC), with a phase shift of φ = -arctan(ωRC). At fc, gain drops to -3dB and phase is -45°.',
     ],
     procedure: [
-      '1. Open NodeSim (or assemble the physical breadboard) with R = 1 k* in series with C = 0.1 *F connected to ground.',
+      '1. Open NodeSim (or assemble the physical breadboard) with R = 1 kΩ in series with C = 0.1 µF connected to ground.',
       '2. Transient Analysis: Apply a 1 kHz square wave (0V to 5V). Observe the charging curve on Channel 2.',
-      '3. Measure the rise time (10% to 90%) and determine the time constant * from the waveform.',
+      '3. Measure the rise time (10% to 90%) and determine the time constant τ from the waveform.',
       '4. AC Frequency Sweep: Set input to a 2V peak-to-peak sinusoidal wave. Vary frequency from 100 Hz to 100 kHz.',
       '5. Record the output peak-to-peak voltage and phase angle at each frequency in the observation table.',
       '6. Plot Gain in dB vs. Frequency on semi-log graph paper and locate the -3dB cutoff point.',
     ],
-    tableHeaders: ['Freq (Hz)', 'Vin (Vp-p)', 'Vout (Vp-p)', 'Gain (Vout/Vin)', 'Gain (dB = 20logAv)', 'Phase * (deg)'],
+    tableHeaders: ['Freq (Hz)', 'Vin (Vp-p)', 'Vout (Vp-p)', 'Gain (Vout/Vin)', 'Gain (dB = 20logAv)', 'Phase φ (deg)'],
     sampleRows: [
-      ['100 Hz', '2.00 V', '1.99 V', '0.995', '-0.04 dB', '-3.6*'],
-      ['500 Hz', '2.00 V', '1.91 V', '0.954', '-0.41 dB', '-17.4*'],
-      ['1.00 kHz', '2.00 V', '1.69 V', '0.846', '-1.45 dB', '-32.1*'],
-      ['1.59 kHz (fc)', '2.00 V', '1.41 V', '0.707', '-3.01 dB', '-45.0*'],
-      ['5.00 kHz', '2.00 V', '0.61 V', '0.303', '-10.37 dB', '-72.3*'],
-      ['10.0 kHz', '2.00 V', '0.31 V', '0.157', '-16.08 dB', '-81.0*'],
+      ['100 Hz', '2.00 V', '1.99 V', '0.995', '-0.04 dB', '-3.6°'],
+      ['500 Hz', '2.00 V', '1.91 V', '0.954', '-0.41 dB', '-17.4°'],
+      ['1.00 kHz', '2.00 V', '1.69 V', '0.846', '-1.45 dB', '-32.1°'],
+      ['1.59 kHz (fc)', '2.00 V', '1.41 V', '0.707', '-3.01 dB', '-45.0°'],
+      ['5.00 kHz', '2.00 V', '0.61 V', '0.303', '-10.37 dB', '-72.3°'],
+      ['10.0 kHz', '2.00 V', '0.31 V', '0.157', '-16.08 dB', '-81.0°'],
     ],
     vivaQuestions: [
-      '1. Why is the RC circuit called a low-pass filter? Explain its behavior at * = 0 and * * *.',
-      '2. What is the relationship between the time constant * and the 10%-90% rise time tr?',
+      '1. Why is the RC circuit called a low-pass filter? Explain its behavior at ω = 0 and ω → ∞.',
+      '2. What is the relationship between the time constant τ and the 10%-90% rise time tr?',
       '3. How does capacitor ESR affect the high-frequency attenuation of this filter?',
       '4. What is the roll-off rate of a first-order RC filter in dB per decade and dB per octave?',
     ],
@@ -1599,36 +1609,36 @@ const WORKSHEET_DETAILS: Record<string, WorksheetData> = {
     aim: 'To design, simulate, and verify inverting, non-inverting, and summing operational amplifier configurations using LM741 / ideal SPICE op-amp.',
     components: [
       'Operational Amplifier IC (LM741 or OP07)',
-      'Resistors: R1 = 10 k*, Rf = 100 k*, 47 k*, 22 k* (1/4 W)',
-      'Dual DC Power Supply (*15 V)',
+      'Resistors: R1 = 10 kΩ, Rf = 100 kΩ, 47 kΩ, 22 kΩ (1/4 W)',
+      'Dual DC Power Supply (±15 V)',
       'Audio / Function Signal Generator',
       'Dual Channel Digital Storage Oscilloscope (DSO)',
     ],
     theory: [
-      'An ideal op-amp exhibits infinite open-loop gain (Aol * *), infinite input impedance (Rin * *), and zero output impedance (Rout = 0).',
-      'Inverting Amplifier: The non-inverting terminal is grounded. Due to negative feedback, node V- is maintained at virtual ground (V- * 0V). Voltage gain is Av = -Rf / R1.',
+      'An ideal op-amp exhibits infinite open-loop gain (Aol → ∞), infinite input impedance (Rin → ∞), and zero output impedance (Rout = 0).',
+      'Inverting Amplifier: The non-inverting terminal is grounded. Due to negative feedback, node V- is maintained at virtual ground (V- ≈ 0 V). Voltage gain is Av = -Rf / R1.',
       'Non-Inverting Amplifier: The input is applied directly to V+. The closed-loop gain is Av = 1 + (Rf / R1), with zero phase inversion.',
-      'Summing Amplifier: Multiple input currents are summed at the inverting virtual ground node: Vout = -Rf * (V1/R1 + V2/R2 + ...).',
+      'Summing Amplifier: Multiple input currents are summed at the inverting virtual ground node: Vout = -Rf × (V1/R1 + V2/R2 + ...).',
     ],
     procedure: [
-      '1. Inverting Setup: Connect dual supplies *15V to pins 7 and 4 of LM741. Connect R1 = 10 k* to inverting pin 2 and Rf = 100 k* across pins 2 and 6.',
-      '2. Ground pin 3 through a compensating resistor Rcomp = R1 || Rf * 9.1 k*.',
+      '1. Inverting Setup: Connect dual supplies ±15V to pins 7 and 4 of LM741. Connect R1 = 10 kΩ to inverting pin 2 and Rf = 100 kΩ across pins 2 and 6.',
+      '2. Ground pin 3 through a compensating resistor Rcomp = R1 || Rf ≈ 9.1 kΩ.',
       '3. Apply a 1 kHz, 100 mVp-p sine wave at the input. Measure Vout and verify Av = -10.',
       '4. Non-Inverting Setup: Connect input to pin 3. Connect R1 from pin 2 to ground and Rf from pin 2 to pin 6. Measure gain and phase.',
       '5. Increase input amplitude until clipping occurs to observe the positive and negative output voltage saturation limits.',
     ],
-    tableHeaders: ['Configuration', 'R1 (k*)', 'Rf (k*)', 'Theoretical Av', 'Vin (mVp-p)', 'Vout (Vp-p)', 'Measured Av', 'Phase Shift'],
+    tableHeaders: ['Configuration', 'R1 (kΩ)', 'Rf (kΩ)', 'Theoretical Av', 'Vin (mVp-p)', 'Vout (Vp-p)', 'Measured Av', 'Phase Shift'],
     sampleRows: [
-      ['Inverting (Gain 5)', '10 k*', '47 k*', '-4.7', '200 mV', '0.94 V', '-4.70', '180*'],
-      ['Inverting (Gain 10)', '10 k*', '100 k*', '-10.0', '100 mV', '1.00 V', '-10.0', '180*'],
-      ['Non-Inverting (Gain 5)', '10 k*', '39 k*', '+4.9', '200 mV', '0.98 V', '+4.90', '0*'],
-      ['Non-Inverting (Gain 11)', '10 k*', '100 k*', '+11.0', '100 mV', '1.10 V', '+11.0', '0*'],
+      ['Inverting (Gain 5)', '10 kΩ', '47 kΩ', '-4.7', '200 mV', '0.94 V', '-4.70', '180°'],
+      ['Inverting (Gain 10)', '10 kΩ', '100 kΩ', '-10.0', '100 mV', '1.00 V', '-10.0', '180°'],
+      ['Non-Inverting (Gain 5)', '10 kΩ', '39 kΩ', '+4.9', '200 mV', '0.98 V', '+4.90', '0°'],
+      ['Non-Inverting (Gain 11)', '10 kΩ', '100 kΩ', '+11.0', '100 mV', '1.10 V', '+11.0', '0°'],
     ],
     vivaQuestions: [
       '1. What is the physical meaning of "Virtual Ground" and why does it not draw current?',
       '2. Why is a compensating resistor placed at the non-inverting terminal in bipolar op-amps?',
       '3. What defines the Slew Rate of an op-amp and how does it distort high-frequency square waves?',
-      '4. How do supply rails *Vcc constrain the maximum undistorted peak-to-peak output swing?',
+      '4. How do supply rails ±Vcc constrain the maximum undistorted peak-to-peak output swing?',
     ],
   },
   'bjt-amplifier': {
@@ -1637,15 +1647,15 @@ const WORKSHEET_DETAILS: Record<string, WorksheetData> = {
     aim: 'To design a voltage divider biased NPN Common Emitter (CE) amplifier, establish its Q-point, and evaluate its frequency response and midband voltage gain.',
     components: [
       'NPN Transistor: 2N2222 or BC547B',
-      'Resistors: R1 = 47 k*, R2 = 10 k*, Rc = 2.2 k*, Re = 1 k*, RL = 10 k*',
-      'Capacitors: Cin = 10 *F, Cout = 10 *F, Bypass Ce = 100 *F',
+      'Resistors: R1 = 47 kΩ, R2 = 10 kΩ, Rc = 2.2 kΩ, Re = 1 kΩ, RL = 10 kΩ',
+      'Capacitors: Cin = 10 µF, Cout = 10 µF, Bypass Ce = 100 µF',
       'DC Power Supply: +12 V',
       'Function Generator & Digital Oscilloscope',
     ],
     theory: [
-      'Voltage divider biasing provides stable operating point (Q-point) against transistor temperature drift and * variation.',
-      'Base voltage VB = Vcc * R2 / (R1 + R2). Emitter voltage VE = VB - VBE (where VBE * 0.7 V). Collector current IC * IE = VE / Re.',
-      'The bypass capacitor Ce shorts the AC emitter degeneration, providing high midband voltage gain Av * -gm(Rc || RL) = -(IC / 26mV) * (Rc || RL).',
+      'Voltage divider biasing provides stable operating point (Q-point) against transistor temperature drift and β variation.',
+      'Base voltage VB = Vcc × R2 / (R1 + R2). Emitter voltage VE = VB - VBE (where VBE ≈ 0.7 V). Collector current IC ≈ IE = VE / Re.',
+      'The bypass capacitor Ce shorts the AC emitter degeneration, providing high midband voltage gain Av ≈ -gm(Rc || RL) = -(IC / 26mV) × (Rc || RL).',
       'At low frequencies, coupling capacitors Cin and Cout and bypass capacitor Ce roll off gain (fL). At high frequencies, internal parasitic capacitances Cbe and Cbc reduce gain (fH).',
     ],
     procedure: [
@@ -1676,32 +1686,32 @@ const WORKSHEET_DETAILS: Record<string, WorksheetData> = {
     course: 'Basic Electrical & Electronics Engineering Lab',
     aim: 'To compare the rectification efficiency, ripple factor, and peak inverse voltage of Half-Wave and Full-Wave Bridge Rectifiers with and without C-filter.',
     components: [
-      'Silicon Diodes: 4* 1N4007 (1A, 1000V PIV)',
+      'Silicon Diodes: 4× 1N4007 (1A, 1000V PIV)',
       'Step-Down Center-Tapped Transformer: 230V to 12-0-12V AC (or AC source in NodeSim)',
-      'Load Resistors: 1 k*, 2.2 k* (2 W)',
-      'Filter Capacitors: 47 *F, 470 *F, 1000 *F (25V Electrolytic)',
+      'Load Resistors: 1 kΩ, 2.2 kΩ (2 W)',
+      'Filter Capacitors: 47 µF, 470 µF, 1000 µF (25V Electrolytic)',
       'DSO and True-RMS Digital Multimeter',
     ],
     theory: [
       'A rectifier converts alternating current (AC) into pulsating direct current (DC).',
-      'Half-Wave Rectifier: Conduction occurs for only 180* of the input AC cycle. Theoretical ripple factor * = 1.21, maximum efficiency * = 40.6%. PIV = Vm.',
-      'Full-Wave Bridge Rectifier: Conduction occurs during both half cycles through alternating diode pairs (D1-D2 and D3-D4). Theoretical ripple factor * = 0.482, efficiency * = 81.2%. PIV = Vm.',
-      'Capacitor Smoothing Filter: The capacitor charges to peak voltage Vm and discharges slowly into RL during diode non-conduction. Ripple factor with filter: * * 1 / (4*3 * f * C * RL) for full-wave.',
+      'Half-Wave Rectifier: Conduction occurs for only 180° of the input AC cycle. Theoretical ripple factor γ = 1.21, maximum efficiency η = 40.6%. PIV = Vm.',
+      'Full-Wave Bridge Rectifier: Conduction occurs during both half cycles through alternating diode pairs (D1-D2 and D3-D4). Theoretical ripple factor γ = 0.482, efficiency η = 81.2%. PIV = Vm.',
+      'Capacitor Smoothing Filter: The capacitor charges to peak voltage Vm and discharges slowly into RL during diode non-conduction. Ripple factor with filter: γ ≈ 1 / (4√3 × f × C × RL) for full-wave.',
     ],
     procedure: [
-      '1. Half-Wave Circuit: Connect a 12V RMS 50Hz AC source through 1N4007 diode into RL = 1 k*.',
+      '1. Half-Wave Circuit: Connect a 12V RMS 50Hz AC source through 1N4007 diode into RL = 1 kΩ.',
       '2. Measure DC output voltage Vdc and AC ripple voltage Vac using True-RMS multimeter and DSO.',
       '3. Full-Wave Bridge: Assemble 4 diodes in bridge formation. Measure Vdc, Vac ripple, and observe the 100Hz ripple frequency.',
-      '4. Connect filter capacitor C = 470 *F in parallel with RL. Note reduction in ripple voltage and increase in average Vdc.',
-      '5. Calculate practical ripple factor * = Vac(rms) / Vdc and compare with theoretical predictions.',
+      '4. Connect filter capacitor C = 470 µF in parallel with RL. Note reduction in ripple voltage and increase in average Vdc.',
+      '5. Calculate practical ripple factor γ = Vac(rms) / Vdc and compare with theoretical predictions.',
     ],
-    tableHeaders: ['Rectifier Type', 'Filter Cap', 'Vin (Vrms)', 'Vdc (V)', 'Vac Ripple (Vrms)', 'Ripple Factor *', 'Efficiency * (%)'],
+    tableHeaders: ['Rectifier Type', 'Filter Cap', 'Vin (Vrms)', 'Vdc (V)', 'Vac Ripple (Vrms)', 'Ripple Factor γ', 'Efficiency η (%)'],
     sampleRows: [
       ['Half-Wave', 'None', '12.0 V', '5.20 V', '6.30 V', '1.21', '38.5%'],
-      ['Half-Wave', '470 *F', '12.0 V', '14.8 V', '0.85 V', '0.057', '82.0%'],
+      ['Half-Wave', '470 µF', '12.0 V', '14.8 V', '0.85 V', '0.057', '82.0%'],
       ['Full-Wave Bridge', 'None', '12.0 V', '10.5 V', '5.10 V', '0.485', '78.2%'],
-      ['Full-Wave Bridge', '47 *F', '12.0 V', '15.1 V', '1.10 V', '0.073', '88.5%'],
-      ['Full-Wave Bridge', '470 *F', '12.0 V', '15.8 V', '0.22 V', '0.014', '94.2%'],
+      ['Full-Wave Bridge', '47 µF', '12.0 V', '15.1 V', '1.10 V', '0.073', '88.5%'],
+      ['Full-Wave Bridge', '470 µF', '12.0 V', '15.8 V', '0.22 V', '0.014', '94.2%'],
     ],
     vivaQuestions: [
       '1. Why is the ripple factor of a full-wave rectifier significantly lower than a half-wave rectifier?',
@@ -1885,7 +1895,7 @@ export function WorksheetPage() {
                 marginBottom: 4,
               }}
             >
-              NodeSim Open Educational Resources * Department of ECE &amp; EEE
+              NodeSim Open Educational Resources · Department of ECE &amp; EEE
             </div>
             <h1
               style={{
@@ -1898,7 +1908,7 @@ export function WorksheetPage() {
               {data.title}
             </h1>
             <div style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>
-              Course: {data.course} * Simulation &amp; Physical Lab Verification Sheet
+              Course: {data.course} · Simulation &amp; Physical Lab Verification Sheet
             </div>
           </div>
 
@@ -1978,7 +1988,7 @@ export function WorksheetPage() {
             <div style={{ fontSize: 13, lineHeight: 1.6, color: '#334155' }}>
               {data.theory.map((t, i) => (
                 <p key={i} style={{ margin: '0 0 6px' }}>
-                  * {t}
+                  • {t}
                 </p>
               ))}
             </div>
@@ -2102,8 +2112,8 @@ export function WorksheetPage() {
               alignItems: 'center',
             }}
           >
-            <span>NodeSim Open Courseware * https://www.nodesimapp.com/educators</span>
-            <span>Free for Academic Use * No Commercial Attribution Required</span>
+            <span>NodeSim Open Courseware · https://www.nodesimapp.com/educators</span>
+            <span>Free for Academic Use · No Commercial Attribution Required</span>
           </div>
         </div>
       </div>

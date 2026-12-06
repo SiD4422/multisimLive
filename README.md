@@ -7,7 +7,7 @@
 
 **NodeSim** runs real **`ngspice` WebAssembly** SPICE circuit simulation directly inside Chrome, Firefox, Edge, and Safari — built as an MIT-licensed, zero-install successor to retired NI Multisim Live for students, hobbyists, and engineers on Windows, macOS, Linux, and Chromebooks.
 
-**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Features](https://www.nodesimapp.com/features)** · **[250+ Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
+**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks)** · **[Features](https://www.nodesimapp.com/features)** · **[277+ Simulated Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
 
 <table>
   <tr>
@@ -51,6 +51,24 @@
 - **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
 - **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
 - **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **430+ automated tests** (`ngspice-wasm` real solver checks)
+
+---
+
+## Verified SPICE Benchmarks (`ngspice` WASM vs Closed-Form Theory)
+
+Executed directly in CI ([`benchmarks.test.ts`](frontend/src/utils/__tests__/benchmarks.test.ts)):
+
+| Circuit | Analysis | Closed-Form / Reference SPICE | Measured NodeSim (`ngspice` WASM) |
+|---|---|---|---|
+| RC Low-Pass (`1 kΩ`, `0.1 µF`) | `.ac` | `fc = 1591.55 Hz`, `-3.01 dB`, `-45.00°` | `-45.000°` (`-0.7854 rad`) at `1591.55 Hz` |
+| RC Step Response (`5 V`, `τ = 100 µs`) | `.tran` | `Vc(τ) = 3.1606 V`, `Vc(5τ) = 4.9663 V` | `3.1625 V` @ `100.1 µs`; `4.9663 V` @ `500 µs` |
+| Inverting Op-Amp (`Rf/Rin = 10`) | `.tran` | `Av = -10.000 V/V` | `Av = -9.9999 V/V` (`0.001%` error) |
+| Series RLC (`10 mH`, `1 µF`, `100 Ω`) | `.ac` | `f0 = 1591.55 Hz`, `\|Vout\| = 1.0000` | Peak `0.99998 V/V` near `1597 Hz` |
+| 2N3904 Common-Emitter Bias (`12 V`) | `.dc / .op` | Active forward mode (`VBE ≈ 0.7 V`) | `VB = 2.051 V`, `VE = 1.359 V`, `VC = 5.652 V` |
+| 1N4007 Bridge Rectifier (`470 µF`) | `.tran` | `Vdc ≈ 15.8 V`, `ΔVpp ≈ 0.30 V` | `Vavg = 15.776 V`, `ΔVpp = 0.291 V` |
+| 50 kHz Buck Converter (`24 V -> D=0.5`) | `.tran` | Ideal `12.0 V` (`~11.4–11.7 V` w/ loss) | `Vavg = 11.445 V`, `ΔVpp = 0.609 V` |
+
+See interactive `.cir` decks and live circuits at **[nodesimapp.com/benchmarks](https://www.nodesimapp.com/benchmarks)**.
 
 ---
 

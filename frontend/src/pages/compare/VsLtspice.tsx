@@ -66,7 +66,7 @@ const LTSPICE_SPEC: ComparePageSpec = {
     },
     {
       feature: 'Vendor IC Library',
-      nodesim: '85+ standard SPICE models + custom .MODEL / netlist support',
+      nodesim: '277 simulated SPICE & behavioral models (344 catalog entries) + custom .MODEL / .LIB support',
       competitor: '2,000+ proprietary Analog Devices / Linear Tech IC macromodels',
       nodesimTone: 'neutral',
       competitorTone: 'good',
@@ -108,7 +108,7 @@ const LTSPICE_SPEC: ComparePageSpec = {
       heading: '1. Comparing SPICE Math: ngspice WASM vs LTspice Engine',
       paragraphs: [
         'A common concern among analog engineers evaluating a browser simulator is whether results will hold up next to desktop LTspice. Unlike toy JavaScript circuit visualizers, NodeSim runs actual ngspice—the flagship open-source successor to UC Berkeley SPICE3f5—compiled natively to WebAssembly.',
-        'Under the hood, ngspice and LTspice share the same mathematical lineage: Modified Nodal Analysis (MNA) stamps for resistors, capacitors, inductors, controlled sources, coupled magnetics, and differential equations integrated via Trapezoidal or Gear methods with adaptive timestep control. For RLC resonance, RC/RL time constants, Sallen-Key or active filters, ideal and standard BJT/MOSFET amplifiers (such as 2N2222, 2N3904, 2N7000, IRF540), rectifier ripples, and Zener clamps, NodeSim produces voltage and current curves that align cleanly with desktop LTspice runs.',
+        'In our automated CI verification suite (/benchmarks), ngspice WebAssembly matches closed-form theory to within < 0.01 dB and < 0.1%: RC low-pass cutoff (1 kΩ, 0.1 µF) hits -45.000° at 1591.55 Hz in ~72 ms, an inverting op-amp (Rf/Rin = 10) yields Av = -9.9999, a 2N3904 voltage-divider BJT settles to VB = 2.051 V / VE = 1.359 V / VC = 5.652 V, and a 50 kHz synchronous buck converter regulates 24 V to 11.445 V realistic steady-state.',
         'Where LTspice pulls ahead mathematically is large-scale proprietary IC optimization: Analog Devices engineers customized LTspice\'s solver heuristics specifically to converge rapidly on encrypted multi-hundred-transistor switching-regulator macromodels (such as LT3045 or LTC3891) across dozens of desktop CPU threads.',
       ],
     },

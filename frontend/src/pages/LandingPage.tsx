@@ -6,6 +6,7 @@ import { useTheme } from '../contexts/useTheme';
 import { Sun, Moon, Sliders, Play, Activity, Check, Minus } from 'lucide-react';
 import LandingInteractiveDemo from '../components/LandingInteractiveDemo';
 import { AccountMenu } from '../components/AccountMenu';
+import { SiteFooter } from '../components/SiteFooter';
 
 const LANDING_FAQS = [
   {
@@ -71,11 +72,11 @@ const MORE_CIRCUIT_TEMPLATES = [
 ];
 
 const COMPARISON_ROWS = [
-  { feature: 'Pricing', nodesim: '100% Free forever', multisim: 'Freemium / Paid license', ltspice: 'Free (Desktop only)', falstad: 'Free' },
+  { feature: 'Pricing', nodesim: '100% Free forever (MIT)', multisim: 'Freemium / Paid license', ltspice: 'Free (Desktop only)', falstad: 'Free' },
   { feature: 'Runs in Browser', nodesim: 'Yes (Zero install)', multisim: 'Legacy / Discontinued', ltspice: 'No (Windows/macOS app)', falstad: 'Yes' },
   { feature: 'Account Required', nodesim: 'No', multisim: 'Yes (Required)', ltspice: 'No', falstad: 'No' },
   { feature: 'Simulation Engine', nodesim: 'Real ngspice (WASM)', multisim: 'SPICE (Server)', ltspice: 'Proprietary SPICE', falstad: 'Simplified solver' },
-  { feature: 'Component Library', nodesim: '250+ SPICE & Behavioral ICs', multisim: 'Limited on free tier', ltspice: 'Analog Devices focused', falstad: '~150 basic parts' },
+  { feature: 'Component Library', nodesim: '277 simulated models (344 catalog)', multisim: 'Limited on free tier', ltspice: 'Analog Devices focused', falstad: '~150 basic parts' },
   { feature: 'AI Debugging & PDF Lab Reports', nodesim: 'Built-in + IEEE PDF export', multisim: 'None', ltspice: 'None', falstad: 'None' },
 ];
 
@@ -533,9 +534,11 @@ export default function LandingPage() {
             <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 24 }}>
               <Link to="/compare/multisim" className="msl-btn btn-ghost">NodeSim vs Multisim</Link>
               <Link to="/compare/ltspice" className="msl-btn btn-ghost">NodeSim vs LTspice</Link>
+              <Link to="/benchmarks" className="msl-btn btn-ghost">Verified SPICE Benchmarks</Link>
               <Link to="/compare/falstad" className="msl-btn btn-ghost">NodeSim vs Falstad</Link>
               <Link to="/compare/circuitlab" className="msl-btn btn-ghost">NodeSim vs CircuitLab</Link>
               <Link to="/compare/easyeda" className="msl-btn btn-ghost">NodeSim vs EasyEDA</Link>
+              <Link to="/compare/wokwi" className="msl-btn btn-ghost">NodeSim vs Wokwi</Link>
             </div>
           </div>
         </section>
@@ -573,38 +576,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="msl-site-footer">
-        <div className="msl-container msl-footer-row">
-          <div className="msl-footer-brand">
-            <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 27 L8 7 L26 27 L26 7" fill="none" stroke="url(#nGrad)" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="8" cy="7" r="2.5" fill="url(#nGrad)" /><circle cx="8" cy="27" r="2.5" fill="url(#nGrad)" /><circle cx="26" cy="7" r="2.5" fill="url(#nGrad)" /><circle cx="26" cy="27" r="2.5" fill="url(#nGrad)" /></svg>
-            NodeSim
-          </div>
-          <ul className="msl-footer-links">
-            <li><Link to="/features">Features</Link></li>
-            <li><Link to="/educators">Educators</Link></li>
-            <li><Link to="/about">About</Link></li>
-            <li><Link to="/circuits">Circuits</Link></li>
-            <li><Link to="/showcase">Video Showcase</Link></li>
-            <li><Link to="/tutorials">Tutorials</Link></li>
-            <li><Link to="/tools">Calculators</Link></li>
-            <li><Link to="/components">Components</Link></li>
-            <li><Link to="/compare">Comparisons</Link></li>
-            <li style={{ marginTop: 4 }}><span style={{ fontSize: 11, color: '#4ade80', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Alternatives</span></li>
-            <li><Link to="/compare/multisim">Multisim Alternative</Link></li>
-            <li><Link to="/compare/ltspice">LTspice Online</Link></li>
-            <li><Link to="/compare/falstad">Falstad Alternative</Link></li>
-            <li><Link to="/compare/circuitlab">CircuitLab Alternative</Link></li>
-            <li><Link to="/compare/tinkercad">Tinkercad Alternative</Link></li>
-            <li><Link to="/resources">Resources</Link></li>
-            <li><Link to="/procedure">How to Use</Link></li>
-            <li><Link to="/privacy">Privacy</Link></li>
-            <li><Link to="/terms">Terms</Link></li>
-            <li><a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-            <li><a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer">YouTube</a></li>
-          </ul>
-          <p>© {new Date().getFullYear()} NodeSim. Open source under the MIT License.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

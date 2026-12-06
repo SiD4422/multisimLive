@@ -95,7 +95,7 @@ const MULTISIM_SPEC: ComparePageSpec = {
         },
         {
           lead: 'Verified Undergraduate Component Coverage: ',
-          body: 'Over 85+ standard SPICE devices—including 2N3904/2N2222/2N3906 BJTs, IRF540/2N7000 MOSFETs, 1N4148/1N4007/1N5819 diodes, 7805 regulators, NE555 timers, transformers, and op-amp macromodels—cover standard Circuit Theory, Analog Electronics, and Power Electronics syllabi cleanly.',
+          body: 'Over 277 simulated SPICE & behavioral models (344 catalog entries)—including 2N3904/2N2222/2N3906 BJTs, IRF540/2N7000 MOSFETs, 1N4148/1N4007/1N5819 diodes, 7805 regulators, NE555 timers, transformers, and op-amp macromodels—cover standard Circuit Theory, Analog Electronics, and Power Electronics syllabi cleanly.',
         },
         {
           lead: 'Clean Lab Documentation & AI Study Companion: ',

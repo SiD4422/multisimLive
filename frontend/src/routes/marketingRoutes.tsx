@@ -62,6 +62,7 @@ export function renderMarketingRoutes(eagerModules?: Record<string, LazyModule>)
         <Route path="/educators/worksheets" element={el('../pages/EducatorsPage.tsx', () => import('../pages/EducatorsPage'), LOADING, 'WorksheetPage')} />
         <Route path="/educators/worksheets/:slug" element={el('../pages/EducatorsPage.tsx', () => import('../pages/EducatorsPage'), LOADING, 'WorksheetPage')} />
         <Route path="/about" element={el('../pages/AboutPage.tsx', () => import('../pages/AboutPage'), LOADING, 'AboutPage')} />
+        <Route path="/benchmarks" element={el('../pages/BenchmarksPage.tsx', () => import('../pages/BenchmarksPage'), LOADING_DARK)} />
         <Route path="/showcase" element={el('../pages/ShowcasePage.tsx', () => import('../pages/ShowcasePage'), LOADING, 'ShowcasePage')} />
         <Route path="/circuits" element={el('../pages/CircuitsPage.tsx', () => import('../pages/CircuitsPage'))} />
         <Route path="/circuits/:id" element={el('../pages/CircuitTemplatePage.tsx', () => import('../pages/CircuitTemplatePage'))} />

@@ -285,7 +285,8 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
             {link.label}
           </Link>
         ))}
-        <span style={{ color: '#94a3b8', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Tutorials:</span>
+        <span style={{ color: '#94a3b8', fontSize: 12, alignSelf: 'center', marginLeft: 8, marginRight: 4 }}>Proof &amp; Tutorials:</span>
+        <Link to="/benchmarks">Verified SPICE Benchmarks</Link>
         <Link to="/tutorials/rc-circuit">RC Circuit</Link>
         <Link to="/tutorials/op-amp">Op-Amp</Link>
         <Link to="/tutorials/555-timer">555 Timer</Link>

@@ -18,8 +18,8 @@ const COMPARISONS = [
   {
     path: '/compare/circuitlab',
     title: 'NodeSim vs CircuitLab',
-    desc: 'CircuitLab charges $24/month after brief previews. NodeSim gives you real ngspice SPICE simulation in the browser for free, forever.',
-    badge: 'Save $24/mo',
+    desc: 'CircuitLab caps free Micro schematics at 10 items (non-commercial) and charges $79–$399/yr for full access. NodeSim gives unlimited real ngspice simulation free forever.',
+    badge: 'Save $79–$399/yr',
   },
   {
     path: '/compare/easyeda',

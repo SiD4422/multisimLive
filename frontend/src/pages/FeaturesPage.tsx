@@ -4,18 +4,39 @@ import SEO from '../components/SEO';
 import { useTheme } from '../contexts/useTheme';
 
 const COMPARISON = [
-  { feature: 'Price',                   us: 'Free forever',                     them: '~$79/yr (CircuitLab)',      usWin: true },
-  { feature: 'Account Required',        us: 'No — open instantly',              them: 'Yes (mandatory signup)',    usWin: true },
-  { feature: 'Simulation Engine',       us: 'ngspice WASM (real SPICE)',        them: 'Simplified non-SPICE',      usWin: true },
-  { feature: 'Works Offline',           us: 'Yes — runs in browser',            them: 'No — server dependent',     usWin: true },
-  { feature: 'AI Circuit Tutor',        us: '✅ Built-in Gemini AI',            them: 'None',                      usWin: true },
-  { feature: 'Animated Current Flow',   us: '✅ Falstad-style moving dots',     them: 'Static wires only',         usWin: true },
-  { feature: 'KiCad PCB Export',        us: '✅ .net netlist with footprints',  them: 'No PCB pipeline',           usWin: true },
-  { feature: 'Community Gallery',       us: '✅ Firebase-powered gallery',      them: 'No sharing',                usWin: true },
-  { feature: 'SPICE Import / Export',   us: '✅ .cir + custom .lib models',     them: 'Limited',                   usWin: true },
-  { feature: 'Component Library',       us: '250+ SPICE & behavioral models', them: '~150 (Falstad)',            usWin: true },
-  { feature: 'IEEE PDF Lab Reports',    us: '✅ Included with 4-pillar audit',  them: 'None',                      usWin: true },
+  { feature: 'Price',                   us: 'Free forever (MIT Open Source)', them: 'Free Micro (10-item cap); $79–$399/yr', usWin: true },
+  { feature: 'Account Required',        us: 'No — open instantly',              them: 'Yes (mandatory signup)',               usWin: true },
+  { feature: 'Simulation Engine',       us: 'ngspice WASM (real SPICE)',        them: 'Simplified solver (Falstad)',          usWin: true },
+  { feature: 'Works Offline',           us: 'Yes — runs in browser',            them: 'No / Limited',                         usWin: true },
+  { feature: 'AI Circuit Tutor',        us: 'Built-in Gemini AI',               them: 'Paid / None',                          usWin: true },
+  { feature: 'Animated Current Flow',   us: '60 FPS SPICE wire animation',      them: 'Static / Legacy canvas',               usWin: true },
+  { feature: 'LTspice & KiCad Interop', us: 'Import .asc/.cir + export .net',   them: 'Proprietary / Limited',                usWin: true },
+  { feature: 'Community Gallery',       us: 'Firebase-powered sharing + /c/',   them: 'Gated or minimal',                     usWin: true },
+  { feature: 'SPICE Import / Export',   us: '.cir netlists + custom .lib',      them: 'Paywalled / Limited',                  usWin: true },
+  { feature: 'Component Library',       us: '277 simulated models (344 catalog)', them: '~150 basic (Falstad)',               usWin: true },
+  { feature: 'IEEE PDF Lab Reports',    us: 'Included free (4-pillar audit)',   them: 'None',                                 usWin: true },
 ];
+
+const FEATURE_FAQS = [
+  {
+    question: 'What SPICE simulation modes does NodeSim include for free?',
+    answer: 'NodeSim runs Transient (.tran), AC Frequency Bode Sweeps (.ac), DC Sweeps (.dc), Operating Point (.op), Spectral Noise (.noise), Parametric Sweeps (.step), and Temperature Sweeps (.step temp) directly in your browser using compiled ngspice WebAssembly.',
+  },
+  {
+    question: 'Does NodeSim have a 10-component limit or signup gate?',
+    answer: 'No. Unlike freemium browser simulators that cap free schematics at 10 items or lock sweeps behind paid tiers, NodeSim has zero part limits and requires no account.',
+  },
+];
+
+const FEATURES_APP_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'NodeSim Online SPICE Circuit Simulator',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any (Web Browser)',
+  url: 'https://www.nodesimapp.com/features',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
 
 const NEW_BADGES = [
   { label: '🆕 KiCad PCB Export', color: '#7c3aed' },
@@ -44,10 +65,12 @@ export default function FeaturesPage() {
     <>
       <SEO
         title="Online SPICE Simulator Features: ngspice, AI & PDF | NodeSim"
-        description="Run AC, DC, Transient, Noise, and Step sweeps free in Chrome with no signup. 250+ SPICE models, 60 FPS current flow, AI debugger, and IEEE PDF reports."
+        description="Run AC, DC, Transient, Noise, and Step sweeps free in Chrome with no signup. 277 simulated SPICE models, 60 FPS current flow, AI debugger, and IEEE PDF reports."
         url="https://www.nodesimapp.com/features"
         canonical="https://www.nodesimapp.com/features"
         keywords={['circuit simulator features', 'online SPICE simulator', 'ngspice browser', 'AI circuit tutor', 'KiCad netlist export', '250+ SPICE components library', 'interactive oscilloscope']}
+        faqs={FEATURE_FAQS}
+        schema={FEATURES_APP_SCHEMA}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Features', path: '/features' }
@@ -61,8 +84,8 @@ export default function FeaturesPage() {
           <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, borderRadius: 16, background: C.primaryLight, color: C.primary, marginBottom: 24 }}>
             <Zap size={32} />
           </div>
-          <h1 style={{ fontSize: '3.5rem', fontWeight: 800, margin: '0 0 20px', letterSpacing: '-1.5px', color: C.textPrimary }}>
-            Everything you need to<br />simulate, learn & build
+          <h1 style={{ fontSize: 'clamp(2.1rem, 4.4vw, 3.4rem)', fontWeight: 800, margin: '0 0 20px', letterSpacing: '-1.2px', color: C.textPrimary }}>
+            Free Online SPICE Simulator Features:<br />Schematic, Waveforms, AI &amp; PDF
           </h1>
           <p style={{ fontSize: '1.2rem', color: C.textSecondary, maxWidth: 680, margin: '0 auto 32px', lineHeight: 1.7 }}>
             NodeSim is the only browser-based circuit simulator with a real SPICE engine, built-in AI tutor, and direct KiCad PCB export — all 100% free, no account needed.
@@ -251,6 +274,7 @@ export default function FeaturesPage() {
           <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 12px', color: C.textPrimary }}>Explore Comparisons, Tutorials &amp; Ready Circuits</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {[
+              { to: '/benchmarks', label: 'Verified SPICE Benchmarks' },
               { to: '/compare/multisim', label: 'NI Multisim Live Alternative' },
               { to: '/compare/ltspice', label: 'NodeSim vs LTspice' },
               { to: '/compare/falstad', label: 'NodeSim vs Falstad' },
