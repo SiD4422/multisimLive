@@ -1,15 +1,44 @@
 # NodeSim — Free Online SPICE Circuit Simulator & Multisim Alternative
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Live](https://img.shields.io/badge/Live-nodesimapp.com-blue)](https://www.nodesimapp.com)
+[![Live](https://img.shields.io/badge/Launch-nodesimapp.com%2Fsimulator-16a34a)](https://www.nodesimapp.com/simulator)
 [![Tests](https://github.com/SiD4422/multisimLive/actions/workflows/test.yml/badge.svg)](https://github.com/SiD4422/multisimLive/actions)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=SiD4422_multisimLive&metric=alert_status)](https://sonarcloud.io/summary/overall?id=SiD4422_multisimLive)
 
-**NodeSim** is a free online SPICE circuit simulator and modern browser-based alternative to NI Multisim Live. Powered by **ngspice compiled to WebAssembly**, it runs full analog and mixed-signal simulations 100% client-side with zero installation and no account required.
+**NodeSim** runs real **`ngspice` WebAssembly** SPICE circuit simulation directly inside Chrome, Firefox, Edge, and Safari — built as an MIT-licensed, zero-install successor to retired NI Multisim Live for students, hobbyists, and engineers on Windows, macOS, Linux, and Chromebooks.
 
-🔗 **Live site:** [nodesimapp.com](https://www.nodesimapp.com)  
-🔗 **Simulator:** [nodesimapp.com/simulator](https://www.nodesimapp.com/simulator)  
-🔗 **Compare vs Multisim:** [nodesimapp.com/compare/multisim](https://www.nodesimapp.com/compare/multisim)  
-🔗 **Circuit Library & Tools:** [nodesimapp.com/circuits](https://www.nodesimapp.com/circuits) · [nodesimapp.com/tools](https://www.nodesimapp.com/tools)
+**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Features](https://www.nodesimapp.com/features)** · **[250+ Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://www.nodesimapp.com/simulator">
+        <img src="frontend/public/docs/step2_canvas.png" alt="NodeSim Schematic Capture Canvas" width="100%" />
+      </a>
+      <sub><b>Interactive Schematic Canvas &amp; 250+ SPICE Models</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://www.nodesimapp.com/simulator">
+        <img src="frontend/public/docs/step5_grapher.png" alt="NodeSim Oscilloscope Waveform Grapher" width="100%" />
+      </a>
+      <sub><b>Canvas uPlot Waveform Viewer, Bode Plots, FFT &amp; Cursors</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Why NodeSim vs. Alternatives
+
+| Capability | NodeSim (Web) | NI Multisim Live | LTspice (Desktop) | Falstad |
+|---|---|---|---|---|
+| **Availability** | Any modern browser | Retired / desktop paid | Windows / macOS install | Any modern browser |
+| **Account Required** | **None** | Yes | None | None |
+| **Solver Engine** | **Real `ngspice` (WASM)** | NI SPICE | Proprietary SPICE | Simplified solver |
+| **Analyses** | `.tran`, `.ac`, `.dc`, `.op`, `.noise`, `.step`, `.step temp` | Limited on legacy web | Full SPICE | Transient / basic AC |
+| **File Interop** | **LTspice `.asc`**, `.cir`/`.lib`, **KiCad `.net`**, CSV, **IEEE PDF** | Proprietary `.ms14` | `.asc` / `.cir` | Text export |
+| **Visual Intuition** | **60 FPS current flow + click-to-edit sliders + ghost traces** | Static | Static traces | Animated dots |
+| **License** | **MIT Open Source** | Commercial | Freeware (Closed) | GPL-2.0 |
 
 ---
 
@@ -21,7 +50,7 @@
 - **LTspice `.asc`, raw `.cir` & custom `.lib` import** — Open LTspice `.asc` schematics, import SPICE `.cir`/`.sp`/`.net` netlists, paste vendor `.subckt` models, or export to KiCad `.net`
 - **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
 - **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
-- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **423 automated tests** (`ngspice-wasm` real solver checks)
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **430+ automated tests** (`ngspice-wasm` real solver checks)
 
 ---
 
@@ -170,7 +199,9 @@ The file `frontend/api/gemini.ts` implements a Vercel Edge Function that proxies
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions, `.subckt` model fixes, and bug reports are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If NodeSim saves you a Windows VM or paid lab seat, please consider starring the repository (`SiD4422/multisimLive`)!
 
 ## Acknowledgements
 

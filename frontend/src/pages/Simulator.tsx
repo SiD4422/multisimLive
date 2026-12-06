@@ -42,6 +42,39 @@ const CustomModelPanel = lazyWithRetry(() => import('../components/CustomModelPa
 const SavedCircuitsModal = lazyWithRetry(() => import('../components/SavedCircuitsModal').then(m => ({ default: m.SavedCircuitsModal })));
 import '../index.css';
 
+const MODAL_LOADING_FALLBACK = (
+  <div
+    role="status"
+    aria-live="polite"
+    style={{
+      position: 'fixed',
+      inset: 0,
+      zIndex: 9998,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'rgba(15, 23, 42, 0.45)',
+      backdropFilter: 'blur(3px)',
+      pointerEvents: 'none',
+    }}
+  >
+    <div
+      style={{
+        background: '#0f172a',
+        color: '#e2e8f0',
+        border: '1px solid rgba(148, 163, 184, 0.3)',
+        borderRadius: 10,
+        padding: '10px 18px',
+        fontSize: 13,
+        fontWeight: 600,
+        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)',
+      }}
+    >
+      Opening workspace tool...
+    </div>
+  </div>
+);
+
 // Error boundary to prevent Grapher crashes from blanking the whole screen
 class GrapherErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: string}> {
   constructor(props: { children: React.ReactNode }) {
@@ -579,35 +612,42 @@ function Simulator() {
     setIsShareModalOpen(true);
   };
 
-  const handleLabReport = useCallback(async () => {
-    // 1. Capture schematic PNG via existing export-schematic event
-    const schematicPromise = new Promise<string | undefined>((resolve) => {
+  const captureReportSnapshot = useCallback(
+    (
+      requestEvent: string,
+      responseEvent: string,
+      onCapture: (dataUrl: string | undefined) => void,
+    ) => {
+      let settled = false;
+      let timer = 0;
       const handler = (e: Event) => {
-        window.removeEventListener('schematic-exported', handler);
-        resolve((e as CustomEvent).detail?.dataUrl);
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.removeEventListener(responseEvent, handler);
+        onCapture((e as CustomEvent).detail?.dataUrl);
       };
-      window.addEventListener('schematic-exported', handler);
-      window.dispatchEvent(new CustomEvent('export-schematic', { detail: { returnDataUrl: true } }));
-      setTimeout(() => { window.removeEventListener('schematic-exported', handler); resolve(undefined); }, 2500);
-    });
+      timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener(responseEvent, handler);
+      }, 1500);
+      window.addEventListener(responseEvent, handler);
+      window.dispatchEvent(new CustomEvent(requestEvent, { detail: { returnDataUrl: true } }));
+    },
+    [],
+  );
 
-    // 2. Capture graph PNG via export-graph event (if Grapher is mounted)
-    const graphPromise = new Promise<string | undefined>((resolve) => {
-      const handler = (e: Event) => {
-        window.removeEventListener('graph-exported', handler);
-        resolve((e as CustomEvent).detail?.dataUrl);
-      };
-      window.addEventListener('graph-exported', handler);
-      window.dispatchEvent(new CustomEvent('export-graph', { detail: { returnDataUrl: true } }));
-      setTimeout(() => { window.removeEventListener('graph-exported', handler); resolve(undefined); }, 2500);
-    });
-
-    const [schematic, graph] = await Promise.all([schematicPromise, graphPromise]);
-    setSchematicSnapshot(schematic);
-    setGraphSnapshot(graph);
+  const handleLabReport = useCallback(() => {
+    setSchematicSnapshot(undefined);
+    setGraphSnapshot(undefined);
     track('Export_Clicked', { format: 'lab_report', componentCount: useSchematicStore.getState().components.length });
+    // Open immediately so users never experience a 2.5s freeze in schematic-only view
     setIsLabReportModalOpen(true);
-  }, []);
+
+    captureReportSnapshot('export-schematic', 'schematic-exported', setSchematicSnapshot);
+    captureReportSnapshot('export-graph', 'graph-exported', setGraphSnapshot);
+  }, [captureReportSnapshot]);
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
@@ -728,27 +768,27 @@ function Simulator() {
       {/* Example Library Modal */}
       <ChunkErrorBoundary compact><React.Suspense fallback={null}><WelcomeTour /></React.Suspense></ChunkErrorBoundary>
       {isEmbedModalOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsEmbedModalOpen(false)}><React.Suspense fallback={null}><EmbedModal
+        <ChunkErrorBoundary compact onDismiss={() => setIsEmbedModalOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><EmbedModal
           isOpen={isEmbedModalOpen} 
           onClose={() => setIsEmbedModalOpen(false)} 
           circuitData={LZString.compressToEncodedURIComponent(exportState())}
         /></React.Suspense></ChunkErrorBoundary>
       )}
       {isLibraryOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsLibraryOpen(false)}><React.Suspense fallback={null}><ExampleLibraryModal
+        <ChunkErrorBoundary compact onDismiss={() => setIsLibraryOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><ExampleLibraryModal
           isOpen={isLibraryOpen}
           onClose={() => setIsLibraryOpen(false)}
         /></React.Suspense></ChunkErrorBoundary>
       )}
       {isAiPanelOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsAiPanelOpen(false)}><React.Suspense fallback={null}><AiExplainerPanel
+        <ChunkErrorBoundary compact onDismiss={() => setIsAiPanelOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><AiExplainerPanel
           isOpen={isAiPanelOpen}
           onClose={() => setIsAiPanelOpen(false)}
           onFocusNode={(_node) => { setActiveView('grapher'); }}
         /></React.Suspense></ChunkErrorBoundary>
       )}
       {isCustomModelOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsCustomModelOpen(false)}><React.Suspense fallback={null}><CustomModelPanel
+        <ChunkErrorBoundary compact onDismiss={() => setIsCustomModelOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><CustomModelPanel
           isOpen={isCustomModelOpen}
           onClose={() => setIsCustomModelOpen(false)}
         /></React.Suspense></ChunkErrorBoundary>
@@ -756,7 +796,7 @@ function Simulator() {
 
       {/* My Circuit Library (localStorage) */}
       {isMyCktOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsMyCktOpen(false)}><React.Suspense fallback={null}><CircuitLibrary
+        <ChunkErrorBoundary compact onDismiss={() => setIsMyCktOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><CircuitLibrary
           isOpen={isMyCktOpen}
           onClose={() => setIsMyCktOpen(false)}
           onSaveRequest={() => {
@@ -1354,7 +1394,7 @@ function Simulator() {
         </div>
       )}
       {isLabReportModalOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsLabReportModalOpen(false)}><React.Suspense fallback={null}><LabReportModal
+        <ChunkErrorBoundary compact onDismiss={() => setIsLabReportModalOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><LabReportModal
           isOpen={isLabReportModalOpen}
           onClose={() => setIsLabReportModalOpen(false)}
           schematicDataUrl={schematicSnapshot}
@@ -1362,13 +1402,13 @@ function Simulator() {
         /></React.Suspense></ChunkErrorBoundary>
       )}
       {isShareModalOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsShareModalOpen(false)}><React.Suspense fallback={null}><ShareModal isOpen={isShareModalOpen} onClose={() => setIsShareModalOpen(false)} circuitName={circuitName} /></React.Suspense></ChunkErrorBoundary>
+        <ChunkErrorBoundary compact onDismiss={() => setIsShareModalOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><ShareModal isOpen={isShareModalOpen} onClose={() => setIsShareModalOpen(false)} circuitName={circuitName} /></React.Suspense></ChunkErrorBoundary>
       )}
       {isPublishModalOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsPublishModalOpen(false)}><React.Suspense fallback={null}><PublishModal isOpen={isPublishModalOpen} onClose={() => setIsPublishModalOpen(false)} /></React.Suspense></ChunkErrorBoundary>
+        <ChunkErrorBoundary compact onDismiss={() => setIsPublishModalOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><PublishModal isOpen={isPublishModalOpen} onClose={() => setIsPublishModalOpen(false)} /></React.Suspense></ChunkErrorBoundary>
       )}
       {isSavesOpen && (
-        <ChunkErrorBoundary compact onDismiss={() => setIsSavesOpen(false)}><React.Suspense fallback={null}><SavedCircuitsModal isOpen={isSavesOpen} onClose={() => setIsSavesOpen(false)} circuitName={circuitName} onNameChange={setCircuitName} /></React.Suspense></ChunkErrorBoundary>
+        <ChunkErrorBoundary compact onDismiss={() => setIsSavesOpen(false)}><React.Suspense fallback={MODAL_LOADING_FALLBACK}><SavedCircuitsModal isOpen={isSavesOpen} onClose={() => setIsSavesOpen(false)} circuitName={circuitName} onNameChange={setCircuitName} /></React.Suspense></ChunkErrorBoundary>
       )}
       {/* Viral Embed Badge — shows only in embedded iframe mode */}
       {isEmbed && (

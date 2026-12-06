@@ -163,6 +163,13 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
 
       const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
       expect(simSrc).toContain("window.addEventListener('nodesim-focus-schematic'");
+      expect(simSrc).toContain('MODAL_LOADING_FALLBACK');
+      const labHandlerIdx = simSrc.indexOf('const handleLabReport = useCallback(');
+      const labOpenIdx = simSrc.indexOf('setIsLabReportModalOpen(true)', labHandlerIdx);
+      const captureIdx = simSrc.indexOf("captureReportSnapshot('export-schematic'", labHandlerIdx);
+      expect(labHandlerIdx).toBeGreaterThan(-1);
+      expect(labOpenIdx).toBeGreaterThan(labHandlerIdx);
+      expect(labOpenIdx).toBeLessThan(captureIdx);
     });
 
     it('links every canonical /circuits/* sitemap route from the homepage and strengthens CTR/crawlability on /features and /compare/multisim', async () => {
