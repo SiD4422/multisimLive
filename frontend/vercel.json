@@ -35,7 +35,7 @@
       "destination": "/api/share?id=:id"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|videos/|docs/).*)",
       "destination": "/index.html"
     }
   ],

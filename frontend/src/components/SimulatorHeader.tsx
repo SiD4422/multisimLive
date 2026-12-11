@@ -173,6 +173,14 @@ export function SimulatorHeader({
     { id: 'export-bom', icon: <Layers size={16} />, label: 'Export BOM (.csv)', action: handleExportBOM, color: '#38bdf8' },
   ];
 
+  const triggerHeaderAction = (item: Pick<HeaderActionItem, 'action' | 'disabled' | 'label'>) => {
+    if (item.disabled) {
+      window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: item.label, type: 'warning' } }));
+      return;
+    }
+    item.action();
+  };
+
   const renderIconBtn = ({ id, icon, label, action, color, disabled }: HeaderActionItem, extraClass = '') => (
     <button
       key={id}
@@ -180,8 +188,8 @@ export function SimulatorHeader({
       className={extraClass || undefined}
       title={label}
       aria-label={label}
-      disabled={disabled}
-      onClick={action}
+      aria-disabled={disabled ? true : undefined}
+      onClick={() => triggerHeaderAction({ action, disabled, label })}
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         width: '32px', height: '32px',
@@ -418,10 +426,10 @@ export function SimulatorHeader({
               key={item.id}
               type="button"
               role="menuitem"
-              disabled={item.disabled}
+              aria-disabled={item.disabled ? true : undefined}
               onClick={() => {
                 setMoreAnchor(null);
-                item.action();
+                triggerHeaderAction(item);
               }}
               style={{
                 width: '100%',

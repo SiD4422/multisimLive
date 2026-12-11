@@ -7,9 +7,13 @@ import { getCloudSyncLabel, useCloudSync } from '../utils/cloudSync';
 export const StatusBar = React.memo(function StatusBar({
   onShare,
   onOpenSaves,
+  onRun,
+  onOpenGrapher,
 }: {
   onShare?: () => void;
   onOpenSaves?: () => void;
+  onRun?: () => void;
+  onOpenGrapher?: () => void;
 }) {
   const { componentCount, wireCount, isSimulating, simulationProgress, simulationError, hasSimulationData } =
     useSchematicStore(
@@ -48,8 +52,37 @@ export const StatusBar = React.memo(function StatusBar({
     }}>
       {/* Left */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: '#64748b' }}>
-        {/* Status dot */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {/* Status pill (clickable so mobile/desktop taps run or open waveforms) */}
+        <button
+          type="button"
+          onClick={() => {
+            if (isSimulating) return;
+            if (status === 'done' && onOpenGrapher) {
+              onOpenGrapher();
+              return;
+            }
+            onRun?.();
+          }}
+          title={
+            status === 'done'
+              ? 'Open waveform Grapher'
+              : status === 'error'
+                ? simulationError || 'Re-run simulation'
+                : 'Run SPICE simulation'
+          }
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            background: 'none',
+            border: 'none',
+            padding: '2px 4px',
+            borderRadius: 4,
+            cursor: isSimulating ? 'wait' : 'pointer',
+            fontSize: 11,
+            fontFamily: 'monospace',
+          }}
+        >
           {status === 'running' && <Loader2 size={10} style={{ color: '#facc15', animation: 'spin 1s linear infinite' }} />}
           {status === 'done' && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />}
           {status === 'error' && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />}
@@ -83,7 +116,7 @@ export const StatusBar = React.memo(function StatusBar({
               />
             </span>
           )}
-        </div>
+        </button>
         <span className="statusbar-desktop-only" style={{ color: '#1e293b' }}>|</span>
         <div className="statusbar-desktop-only" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Zap size={10} style={{ color: '#4ade80' }} />

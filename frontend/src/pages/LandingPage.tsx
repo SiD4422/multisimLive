@@ -104,8 +104,6 @@ export default function LandingPage() {
         </defs>
       </svg>
 
-      <a className="skip-link" href="#main">Skip to content</a>
-
       {/* ─── NAVBAR: ORIGINAL DESIGN WITH HIGH-CONTRAST LOGO ─── */}
       <header className="msl-site-header">
         <div className="msl-container msl-nav-row">

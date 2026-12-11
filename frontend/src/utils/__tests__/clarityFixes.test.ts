@@ -220,6 +220,41 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(multisimRes.headTags).toContain('Free Multisim Live Alternative Online (No Login) | NodeSim');
       const descMatch = multisimRes.headTags.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
       expect(descMatch?.[1].length ?? 999).toBeLessThanOrEqual(160);
+
+      const ltspiceRes = await render('/compare/ltspice');
+      expect(ltspiceRes.headTags).toContain('LTspice Online Alternative for Linux, Web &amp; Mac | NodeSim');
+      const ltDesc = ltspiceRes.headTags.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
+      expect(ltDesc?.[1].length ?? 999).toBeLessThanOrEqual(160);
+    });
+
+    it('eliminates asset rewrite HTML fallback, pre-initializes theme before paint, and removes Clarity dead-click traps', () => {
+      const vercelCfg = readFileSync(resolve(FRONTEND_ROOT, 'vercel.json'), 'utf8');
+      expect(vercelCfg).toContain('/((?!api/|assets/|videos/|docs/).*)');
+
+      const indexHtml = readFileSync(resolve(FRONTEND_ROOT, 'index.html'), 'utf8');
+      expect(indexHtml).toContain("document.documentElement.setAttribute('data-theme'");
+
+      const landingSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/LandingPage.tsx'), 'utf8');
+      expect(landingSrc).not.toContain('className="skip-link"');
+
+      const cssSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/index.css'), 'utf8');
+      expect(cssSrc).toContain('button svg');
+      expect(cssSrc).toContain('pointer-events: none');
+
+      const headerSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulatorHeader.tsx'), 'utf8');
+      expect(headerSrc).toContain('aria-disabled={disabled ? true : undefined}');
+      expect(headerSrc).toContain('triggerHeaderAction');
+
+      const paletteSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/ComponentPalette.tsx'), 'utf8');
+      expect(paletteSrc).toContain('palette-active-placement');
+      expect(paletteSrc).toContain('aria-pressed={isSelected}');
+
+      const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
+      expect(editorSrc).toContain("⚡ Flow: ON");
+
+      const statusSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/StatusBar.tsx'), 'utf8');
+      expect(statusSrc).toContain('onOpenGrapher');
+      expect(statusSrc).toContain('<button');
     });
   });
 });

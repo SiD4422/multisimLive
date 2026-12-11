@@ -23,10 +23,18 @@ export function WelcomeTour() {
   if (!isOpen) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Welcome to NodeSim"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeTour();
+      }}
+      style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }}
+    >
       <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 500, overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)', position: 'relative' }}>
         
-        <button onClick={closeTour} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}><X size={24} /></button>
+        <button type="button" aria-label="Close welcome tour" onClick={closeTour} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}><X size={24} /></button>
 
         <div style={{ padding: '40px 32px 32px', textAlign: 'center' }}>
           
@@ -87,7 +95,21 @@ export function WelcomeTour() {
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 24 }}>
             {[1, 2, 3].map(i => (
-              <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: step === i ? '#16a34a' : '#e5e7eb' }} />
+              <button
+                key={i}
+                type="button"
+                aria-label={`Go to tour step ${i}`}
+                onClick={() => setStep(i)}
+                style={{
+                  width: 10,
+                  height: 10,
+                  padding: 0,
+                  border: 'none',
+                  borderRadius: '50%',
+                  cursor: 'pointer',
+                  background: step === i ? '#16a34a' : '#e5e7eb',
+                }}
+              />
             ))}
           </div>
 

@@ -79,8 +79,20 @@ export function useAuth() {
   useEffect(() => {
     const listener = () => setVersion((v) => v + 1);
     listeners.add(listener);
-    ensureAuthSubscription();
+
+    // Defer eager Firebase SDK hydration off critical landing-page render/INP path
+    // while still resolving persisted sign-in sessions cleanly on idle.
+    const schedule = () => ensureAuthSubscription();
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(schedule, { timeout: 1200 });
+      return () => {
+        window.cancelIdleCallback(idleId);
+        listeners.delete(listener);
+      };
+    }
+    const timer = globalThis.setTimeout(schedule, 300);
     return () => {
+      globalThis.clearTimeout(timer);
       listeners.delete(listener);
     };
   }, []);

@@ -1638,6 +1638,7 @@ export default function SchematicEditor() {
             <div className="floating-flow-btn">
               <button
                 type="button"
+                data-flow-active={isFlowMode ? 'true' : 'false'}
                 onClick={() => {
                   if (!hasSimData) {
                     const state = useSchematicStore.getState();
@@ -1648,10 +1649,22 @@ export default function SchematicEditor() {
                       return;
                     }
                     setIsFlowMode(true);
+                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                      detail: { message: 'Simulating circuit with animated current flow...', type: 'success' },
+                    }));
                     void state.runSimulation();
                     return;
                   }
-                  setIsFlowMode(f => !f);
+                  setIsFlowMode(prev => {
+                    const next = !prev;
+                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                      detail: {
+                        message: next ? 'Animated current flow ON — particles show current direction.' : 'Animated current flow OFF.',
+                        type: 'success',
+                      },
+                    }));
+                    return next;
+                  });
                 }}
                 aria-pressed={isFlowMode}
                 title={
@@ -1682,7 +1695,7 @@ export default function SchematicEditor() {
                   <circle cx="19" cy="12" r="2.5" opacity="0.3"/>
                   <path d="M7.5 12 H9.5 M14.5 12 H16.5" stroke="currentColor" strokeWidth="1.5"/>
                 </svg>
-                <span>⚡ Flow</span>
+                <span>{isFlowMode ? '⚡ Flow: ON' : '⚡ Flow'}</span>
               </button>
             </div>
           );

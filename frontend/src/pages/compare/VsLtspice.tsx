@@ -4,11 +4,11 @@ import { CompareLayout, type ComparePageSpec } from '../../components/CompareLay
 const LTSPICE_SPEC: ComparePageSpec = {
   competitorName: 'LTspice',
   slug: 'ltspice',
-  title: 'LTspice Online Alternative — Free Browser SPICE Simulator | NodeSim',
+  title: 'LTspice Online Alternative for Linux, Web & Mac | NodeSim',
   description:
-    'Looking for LTspice online? Compare NodeSim vs LTspice XVII/24. NodeSim runs real ngspice WASM free in any browser (Mac, Linux, Chromebook, Windows) with zero install, modern UI, AI tutor, and 1-click PDF lab reports.',
-  h1: 'LTspice Online Alternative — NodeSim vs LTspice',
-  updatedLabel: 'Last updated November 2026',
+    'Run LTspice circuits free in any browser—no Wine or install needed. True ngspice WASM alternative for Linux, Chromebook, Mac & Windows. Zero login.',
+  h1: 'LTspice Online Alternative — NodeSim vs LTspice (Linux, Web & Mac)',
+  updatedLabel: 'Last updated December 2026',
   introParagraph:
     'Analog Devices LTspice has rightly earned its reputation as the workhorse desktop SPICE simulator for switching regulator design and vendor IC verification. Yet there is one glaring gap engineers, Linux developers, and students constantly search for: LTspice has no official online or browser version. Installing LTspice requires native binaries, leaves Linux users relying on Wine workarounds, blocks Chromebook users entirely, and greets newcomers with a spartan 1990s Win32 schematic UI. NodeSim delivers an authentic, zero-install LTspice online alternative powered by ngspice WebAssembly—opening in under five seconds on Windows, macOS, Linux, ChromeOS, or tablets with zero login, animated current flow, an AI circuit tutor, and formatted lab reports.',
   quickVerdictTitle: 'Quick Verdict: Desktop Vendor Powerhouse vs Zero-Install Browser SPICE',

@@ -1264,6 +1264,12 @@ body {
   }
 }
 
+/* Ensure decorative icons inside buttons never steal pointer targets from the control */
+button svg,
+[role="button"] svg {
+  pointer-events: none;
+}
+
 /* -- Theme CSS Variables ---------------------------------------- */
 :root[data-theme='light'] {
   --bg-primary: #ffffff;

@@ -16,6 +16,7 @@ import {
   IconThermistor, IconLDR, IconVaristor, IconVaractor, IconTVSDiode
 } from './icons/MultisimIcons';
 import { getPinoutStubNote, isPinoutStubComponent, PINOUT_STUB_CATEGORY, standardICLibrary } from '../data/components';
+import { useSchematicStore } from '../store/useSchematicStore';
 
 export interface ComponentPaletteProps {
   isOpen: boolean;
@@ -317,6 +318,8 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [longPressedKey, setLongPressedKey] = useState<string | null>(null);
+  const pendingComponent = useSchematicStore(s => s.pendingComponent);
+  const setPendingComponent = useSchematicStore(s => s.setPendingComponent);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const touchGestureRef = useRef<{ x: number; y: number; timerId: ReturnType<typeof setTimeout> | null; handledLongPress: boolean }>({
     x: 0,
@@ -488,6 +491,7 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
             {TABS.map(tab => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveTab(tab)}
                 style={{
                   padding: '4px 8px',
@@ -504,6 +508,48 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                 {tab}
               </button>
             ))}
+          </div>
+        )}
+
+        {pendingComponent && (
+          <div
+            data-testid="palette-active-placement"
+            style={{
+              marginTop: 8,
+              padding: '6px 8px',
+              borderRadius: 6,
+              background: '#ecfdf5',
+              border: '1px solid #86efac',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 6,
+              fontSize: 11.5,
+              color: '#166534',
+              fontWeight: 600,
+            }}
+          >
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              Placing: {pendingComponent.type} — tap canvas
+            </span>
+            <button
+              type="button"
+              onClick={() => setPendingComponent(null)}
+              aria-label="Cancel component placement"
+              style={{
+                background: '#dcfce7',
+                border: '1px solid #86efac',
+                borderRadius: 4,
+                color: '#166534',
+                fontSize: 10.5,
+                fontWeight: 700,
+                padding: '1px 6px',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              Esc
+            </button>
           </div>
         )}
       </div>
@@ -538,7 +584,8 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                   size={12} 
                   style={{ 
                     transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)', 
-                    transition: '0.15s' 
+                    transition: '0.15s',
+                    pointerEvents: 'none',
                   }} 
                 />
                 {section.category === PINOUT_STUB_CATEGORY ? `⚠️ ${section.category}` : section.category}
@@ -573,11 +620,14 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                     const baseBorder = isStub ? '#fde68a' : '#e2e8f0';
                     const cardKey = comp.type + comp.label;
                     const isLongPressed = longPressedKey === cardKey;
+                    const isSelected = pendingComponent?.type === comp.type && (!comp.value || pendingComponent?.value === comp.value);
+                    const isActiveCard = isLongPressed || isSelected;
                     return (
                     <div
                       key={cardKey}
                       role="button"
                       tabIndex={0}
+                      aria-pressed={isSelected}
                       draggable
                       onDragStart={(e) => handleDragStart(e, comp.type, comp.value)}
                       onKeyDown={(e) => {
@@ -631,8 +681,8 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                         gap: 5,
                         padding: '10px 4px 8px',
                         borderRadius: 8,
-                        background: isLongPressed ? '#dcfce7' : baseBg,
-                        border: `1px solid ${isLongPressed ? '#16a34a' : baseBorder}`,
+                        background: isActiveCard ? '#dcfce7' : baseBg,
+                        border: isActiveCard ? '1.5px solid #16a34a' : `1px solid ${baseBorder}`,
                         cursor: 'pointer',
                         fontSize: 11,
                         textAlign: 'center',
@@ -642,6 +692,7 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                         minHeight: '78px',
                       }}
                       onMouseEnter={e => {
+                        if (isActiveCard) return;
                         e.currentTarget.style.background = isStub ? '#fef3c7' : '#ecfdf5';
                         e.currentTarget.style.borderColor = isStub ? '#f59e0b' : '#34d399';
                         e.currentTarget.style.boxShadow = isStub
@@ -649,8 +700,8 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                           : '0 2px 8px rgba(52,211,153,0.15)';
                       }}
                       onMouseLeave={e => {
-                        e.currentTarget.style.background = baseBg;
-                        e.currentTarget.style.borderColor = baseBorder;
+                        e.currentTarget.style.background = isActiveCard ? '#dcfce7' : baseBg;
+                        e.currentTarget.style.borderColor = isActiveCard ? '#16a34a' : baseBorder;
                         e.currentTarget.style.boxShadow = 'none';
                       }}
                       title={stubNote ? `${comp.label} — Pin layout only (no SPICE model): ${stubNote}` : comp.label}
@@ -667,14 +718,15 @@ export const ComponentPalette = React.memo(function ComponentPalette({ isOpen, o
                           background: '#fde68a',
                           padding: '1px 4px',
                           borderRadius: 4,
+                          pointerEvents: 'none',
                         }}>
                           PINOUT
                         </span>
                       )}
-                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36 }}>
+                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, pointerEvents: 'none' }}>
                         {renderIcon(comp.type, { width: 32, height: 32 })}
                       </span>
-                      <span style={{ color: '#374151', lineHeight: 1.2, fontSize: 10.5, fontWeight: 500, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                      <span style={{ color: '#374151', lineHeight: 1.2, fontSize: 10.5, fontWeight: 500, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', pointerEvents: 'none' }}>
                         {comp.label}
                       </span>
                     </div>

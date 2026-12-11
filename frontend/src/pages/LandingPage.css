@@ -2,10 +2,10 @@
   @font-face{
     font-family:'Space Grotesk Fallback';
     src:local('Segoe UI'),local('Arial');
-    ascent-override:98%;
+    ascent-override:96%;
     descent-override:24%;
     line-gap-override:0%;
-    size-adjust:101%;
+    size-adjust:104%;
   }
   @font-face{
     font-family:'Inter Fallback';

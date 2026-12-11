@@ -266,6 +266,10 @@ function Simulator() {
       showToast('Add components to the canvas before running simulation.', 'warning');
       return;
     }
+    setActiveView((prev) => {
+      if (prev !== 'schematic') return prev;
+      return typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'split' : 'grapher';
+    });
     runSimulation();
   }, [runSimulation, showToast]);
 
@@ -1260,7 +1264,12 @@ function Simulator() {
       {/* AnalysisSettings is shown as a modal via the gear icon — no bottom panel */}
 
       {/* Status Bar */}
-      <StatusBar onShare={handleShare} onOpenSaves={() => setIsSavesOpen(true)} />
+      <StatusBar
+        onShare={handleShare}
+        onOpenSaves={() => setIsSavesOpen(true)}
+        onRun={handleRunSimulation}
+        onOpenGrapher={() => setActiveView(window.innerWidth >= 1024 ? 'split' : 'grapher')}
+      />
 
       {/* Mobile Bottom Action Toolbar (≤ 768px) */}
       <nav className="mobile-bottom-bar" aria-label="Mobile Simulator Actions">
@@ -1334,9 +1343,9 @@ function Simulator() {
           type="button"
           className="mobile-bar-btn"
           aria-label="Undo last action"
-          disabled={!canUndo}
-          style={{ opacity: canUndo ? 1 : 0.4 }}
-          onClick={undo}
+          aria-disabled={!canUndo ? true : undefined}
+          style={{ opacity: canUndo ? 1 : 0.4, cursor: canUndo ? 'pointer' : 'not-allowed' }}
+          onClick={() => (canUndo ? undo() : showToast('Nothing to undo yet', 'warning'))}
         >
           <Undo size={18} />
           <span>Undo</span>
