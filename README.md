@@ -4,10 +4,11 @@
 [![Live](https://img.shields.io/badge/Launch-nodesimapp.com%2Fsimulator-16a34a)](https://www.nodesimapp.com/simulator)
 [![Tests](https://github.com/SiD4422/multisimLive/actions/workflows/test.yml/badge.svg)](https://github.com/SiD4422/multisimLive/actions)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=SiD4422_multisimLive&metric=alert_status)](https://sonarcloud.io/summary/overall?id=SiD4422_multisimLive)
+[![GitHub stars](https://img.shields.io/github/stars/SiD4422/multisimLive?style=social)](https://github.com/SiD4422/multisimLive/stargazers)
 
 **NodeSim** runs real **`ngspice` WebAssembly** SPICE circuit simulation directly inside Chrome, Firefox, Edge, and Safari — built as an MIT-licensed, zero-install successor to retired NI Multisim Live for students, hobbyists, and engineers on Windows, macOS, Linux, and Chromebooks.
 
-**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks)** · **[Features](https://www.nodesimapp.com/features)** · **[277+ Simulated Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
+**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks)** · **[LTspice Online Alternative](https://www.nodesimapp.com/compare/ltspice)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[For Educators](https://www.nodesimapp.com/educators)** · **[277+ Simulated Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
 
 <table>
   <tr>
@@ -50,7 +51,7 @@
 - **LTspice `.asc`, raw `.cir` & custom `.lib` import** — Open LTspice `.asc` schematics, import SPICE `.cir`/`.sp`/`.net` netlists, paste vendor `.subckt` models, or export to KiCad `.net`
 - **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
 - **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
-- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **430+ automated tests** (`ngspice-wasm` real solver checks)
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **434 automated tests** (`ngspice-wasm` real solver checks)
 
 ---
 
