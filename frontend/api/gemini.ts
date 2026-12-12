@@ -35,6 +35,7 @@ const ALLOWED_BODY_KEYS = new Set([
 ]);
 
 const MAX_BODY_BYTES = 200 * 1024; // 200 KB
+const MAX_PROMPT_CHARS = 50_000;
 const MAX_OUTPUT_TOKENS = 4096;
 const UPSTREAM_TIMEOUT_MS = 60_000;
 const RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -64,8 +65,24 @@ function allowedOrigins(): Set<string> {
 
 function isOriginAllowed(origin: string): boolean {
   if (allowedOrigins().has(origin)) return true;
-  // Local development
+  if (env('VERCEL_ENV') === 'production') return false;
+  // Local development & non-production preview debugging
   return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
+function isCallerAuthorized(req: Request, origin: string | null): boolean {
+  if (origin) return isOriginAllowed(origin);
+
+  const referer = req.headers.get('referer');
+  if (referer) {
+    try {
+      return isOriginAllowed(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+
+  return req.headers.get('sec-fetch-site') === 'same-origin';
 }
 
 function corsHeaders(origin: string | null): Record<string, string> {
@@ -169,8 +186,8 @@ export default async function handler(req: Request): Promise<Response> {
     return json({ error: 'Method Not Allowed' }, 405, { ...cors, Allow: 'POST, OPTIONS' });
   }
 
-  // Reject unauthorized origins
-  if (origin && !isOriginAllowed(origin)) {
+  // Reject missing or unauthorized origins / cross-site callers
+  if (!isCallerAuthorized(req, origin)) {
     return json({ error: 'Origin not allowed' }, 403);
   }
 
@@ -210,8 +227,12 @@ export default async function handler(req: Request): Promise<Response> {
 
   if (isSimplePromptMode) {
     // Mode 1: Simple prompt caller (LabReportModal, Grapher)
-    if (!(input.prompt as string).trim()) {
+    const promptText = input.prompt as string;
+    if (!promptText.trim()) {
       return json({ error: 'Prompt must not be empty' }, 400, cors);
+    }
+    if (promptText.length > MAX_PROMPT_CHARS) {
+      return json({ error: 'Prompt exceeds maximum length' }, 413, cors);
     }
 
     targetModel = url.searchParams.get('model') || 'gemini-3.5-flash-lite';

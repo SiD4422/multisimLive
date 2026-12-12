@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '../../entry-server';
@@ -229,7 +229,12 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
 
     it('eliminates asset rewrite HTML fallback, pre-initializes theme before paint, and removes Clarity dead-click traps', () => {
       const vercelCfg = readFileSync(resolve(FRONTEND_ROOT, 'vercel.json'), 'utf8');
-      expect(vercelCfg).toContain('/((?!api/|assets/|videos/|docs/).*)');
+      expect(vercelCfg).toContain('/((?!api/|assets/|videos/|docs/|\\\\.well-known/).*)');
+      expect(vercelCfg).toContain('"/.well-known/security.txt"');
+
+      const securityTxt = readFileSync(resolve(FRONTEND_ROOT, 'public/.well-known/security.txt'), 'utf8');
+      expect(securityTxt).toContain('Canonical: https://www.nodesimapp.com/.well-known/security.txt');
+      expect(existsSync(resolve(REPO_ROOT, 'SECURITY.md'))).toBe(true);
 
       const indexHtml = readFileSync(resolve(FRONTEND_ROOT, 'index.html'), 'utf8');
       expect(indexHtml).toContain("document.documentElement.setAttribute('data-theme'");

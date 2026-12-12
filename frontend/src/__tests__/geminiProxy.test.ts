@@ -31,12 +31,14 @@ describe('api/gemini proxy', () => {
   beforeEach(() => {
     process.env.GEMINI_API_KEY = 'test-key';
     delete process.env.RATE_LIMIT_MAX;
+    delete process.env.VERCEL_ENV;
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.KV_REST_API_URL;
     upstream = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
     globalThis.fetch = upstream as unknown as typeof fetch;
   });
   afterEach(() => {
+    delete process.env.VERCEL_ENV;
     globalThis.fetch = realFetch;
   });
 
@@ -49,10 +51,36 @@ describe('api/gemini proxy', () => {
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 
-  it('rejects other origins', async () => {
+  it('rejects other origins, requests missing origin/same-origin headers, and localhost in production', async () => {
     const res = await call({ origin: 'https://evil.example' });
     expect(res.status).toBe(403);
-    expect(upstream).not.toHaveBeenCalled();
+
+    const noOriginRes = await call({ origin: null });
+    expect(noOriginRes.status).toBe(403);
+
+    // Local dev accepts localhost, but Vercel production must reject localhost origins
+    const localDevRes = await call({ origin: 'http://localhost:5173' });
+    expect(localDevRes.status).toBe(200);
+
+    process.env.VERCEL_ENV = 'production';
+    const localProdRes = await call({ origin: 'http://localhost:5173' });
+    expect(localProdRes.status).toBe(403);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows missing Origin only when same-origin Referer matches an allowed host', async () => {
+    const res = await handler(
+      new Request('https://www.nodesimapp.com/api/gemini', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          referer: 'https://www.nodesimapp.com/simulator',
+          'x-real-ip': '10.0.0.155',
+        },
+        body: JSON.stringify({ prompt: 'Explain voltage divider' }),
+      }),
+    );
+    expect(res.status).toBe(200);
   });
 
   it('rejects models that are not allowlisted', async () => {
