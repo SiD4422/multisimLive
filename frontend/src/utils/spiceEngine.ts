@@ -1,5 +1,6 @@
 // spiceEngine.ts
 import type { NoiseSummary, SpiceJob, SpiceProgress, SpiceResult, SweepMetadata } from './spiceTypes';
+import { extractSpiceErrorMessage } from './spiceError';
 
 let currentJobId = 0;
 let pendingJob: SpiceJob | null = null;
@@ -56,7 +57,7 @@ function handleWorkerMessage(e: MessageEvent): void {
 
     completedJob.resolve(data);
   } else {
-    completedJob.reject(new Error(error));
+    completedJob.reject(new Error(extractSpiceErrorMessage(error)));
   }
 }
 

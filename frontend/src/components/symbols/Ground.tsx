@@ -34,7 +34,7 @@ export default function Ground({ component, selected, onSelect, onDragMove, onDr
       <Circle 
         x={0} y={0} radius={4} fill="#fff" stroke={strokeColor} strokeWidth={1.5} hitStrokeWidth={isTouch ? 56 : 15}
         onPointerDown={(e) => { e.cancelBubble = true; onNodeClick(e, { x: component.position.x, y: component.position.y }); }}
-        onMouseDown={(e) => { e.cancelBubble = true; onNodeClick(e, { x: component.position.x, y: component.position.y }); }}
+        onMouseDown={(e) => { e.cancelBubble = true; }}
         onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = 'crosshair'; (e.target as Konva.Circle).fill('#e5e7eb'); }}
         onMouseLeave={(e) => { e.target.getStage()!.container().style.cursor = 'default'; (e.target as Konva.Circle).fill('#fff'); }}
       />

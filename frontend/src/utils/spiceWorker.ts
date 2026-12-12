@@ -19,6 +19,7 @@ import type { NgspiceModule, NoiseSummary, OpDataPoint, SpiceDataRow, SpiceParse
 import { createNgspiceInstancePool, type ProgressReporter } from './spiceInstancePool';
 import { mergeParametricSweepOutputs } from './parametricSweep';
 import { parseIntegratedNoiseRaw } from './noiseAnalysis';
+import { extractSpiceErrorMessage } from './spiceError';
 
 interface RawParserRow extends SpiceDataRow {
   __parsedVars?: number;
@@ -256,7 +257,7 @@ function translateSpiceError(raw: string): string {
       '• Checking that capacitors and inductors are correctly connected\n' +
       '• Ensuring no component values are zero';
   }
-  if (msg.includes('fatal error') || msg.includes('exit(1)') || msg.includes('exitstatus')) {
+  if (msg.includes('fatal error') || msg.includes('exit(1)') || msg.includes('exitstatus') || msg.includes('[object object]')) {
     return '⚠️ The simulation engine crashed. Common causes:\n' +
       '• A component has an invalid value (e.g. 0Ω resistor)\n' +
       '• Two voltage sources are wired in parallel\n' +
@@ -474,7 +475,7 @@ self.addEventListener('message', async (e: MessageEvent<{ id?: number; type?: 'W
       });
       return;
     } catch (err1: unknown) {
-      originalError = err1 instanceof Error ? err1.message : String(err1);
+      originalError = extractSpiceErrorMessage(err1);
       // Only retry on convergence-class errors
       if (!isConvergenceError(originalError)) {
         throw err1;
@@ -509,7 +510,7 @@ self.addEventListener('message', async (e: MessageEvent<{ id?: number; type?: 'W
       self.postMessage({ id, type: 'ERROR', error: translateSpiceError(originalError) + hint });
     }
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
+    const msg = extractSpiceErrorMessage(error);
     self.postMessage({ id, type: 'ERROR', error: translateSpiceError(msg) });
   } finally {
     // Yield a macrotask so the main thread processes SUCCESS/ERROR first, then pre-warm a fresh WASM instance

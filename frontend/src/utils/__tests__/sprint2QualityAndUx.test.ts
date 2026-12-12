@@ -6,6 +6,7 @@ import { SUBCKT_DEFINITIONS as REEXPORTED_SUBCKTS } from '../netlister/getCompon
 import { SUBCKT_DEFINITIONS as DIRECT_SUBCKTS } from '../netlister/subcktDefinitions';
 import { getPassiveSliderSpec, getAcFrequencyLogSlider } from '../liveSimulation';
 import { validateValue, normalizeValue } from '../valueFormatter';
+import { extractSpiceErrorMessage } from '../spiceError';
 
 const FRONTEND_ROOT = resolve(__dirname, '../../..');
 
@@ -74,5 +75,39 @@ describe('Sprint 2 quality, worker MIME, mobile layout, and inline quick-edit gu
     const acSlider = getAcFrequencyLogSlider('1kHz');
     expect(acSlider.currentHz).toBe(1000);
     expect(acSlider.hzFromPos(50).spiceStr).toContain('k');
+  });
+
+  it('extracts readable SPICE error messages from Emscripten ExitStatus and non-Error objects', () => {
+    const workerSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/utils/spiceWorker.ts'), 'utf8');
+    const storeSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/store/useSchematicStore.ts'), 'utf8');
+    const engineSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/utils/spiceEngine.ts'), 'utf8');
+
+    expect(workerSrc).toContain('extractSpiceErrorMessage');
+    expect(storeSrc).toContain('extractSpiceErrorMessage');
+    expect(engineSrc).toContain('extractSpiceErrorMessage');
+
+    expect(extractSpiceErrorMessage({ name: 'ExitStatus', status: 1 })).toBe('SPICE solver exited with ExitStatus 1');
+    expect(extractSpiceErrorMessage({ name: 'ExitStatus', message: 'Program terminated with exit(1)', status: 1 })).toBe('Program terminated with exit(1)');
+    expect(extractSpiceErrorMessage({ error: 'Singular matrix at node n2' })).toBe('Singular matrix at node n2');
+    expect(extractSpiceErrorMessage({})).not.toContain('[object Object]');
+    expect(extractSpiceErrorMessage(null)).toBe('Simulation failed.');
+    expect(extractSpiceErrorMessage(new Error('No Ground found'))).toBe('No Ground found');
+  });
+
+  it('allows pending Probe and Component placement directly on wires and component pins', () => {
+    const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8').replace(/\r\n/g, '\n');
+    const groundSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/symbols/Ground.tsx'), 'utf8').replace(/\r\n/g, '\n');
+    const symbolSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/symbols/MultisimSymbol.tsx'), 'utf8').replace(/\r\n/g, '\n');
+    const wireMouseDownIdx = editorSrc.indexOf('const wireClickPos = resolveSnappedStagePoint(e, false)?.point ?? mousePos;');
+    expect(wireMouseDownIdx).toBeGreaterThan(-1);
+    const wireBlock = editorSrc.slice(wireMouseDownIdx, wireMouseDownIdx + 480);
+    expect(wireBlock).toContain('useSchematicStore.getState().pendingComponent');
+    expect(wireBlock).toContain('placePendingComponentAt(wireClickPos)');
+    expect(wireBlock).toContain('!wirePoints && isWireMode && wireClickPos');
+    expect(editorSrc).toContain('if (useSchematicStore.getState().pendingComponent) {\n      placePendingComponentAt(pos);');
+    // Pin clicks must not invoke onNodeClick twice across pointerdown + mousedown or bubble to Stage
+    expect(groundSrc).toContain('onMouseDown={(e) => { e.cancelBubble = true; }}');
+    expect(groundSrc).not.toContain('onMouseDown={(e) => { e.cancelBubble = true; onNodeClick');
+    expect(symbolSrc).toContain('onMouseDown={(e) => { e.cancelBubble = true; }}');
   });
 });

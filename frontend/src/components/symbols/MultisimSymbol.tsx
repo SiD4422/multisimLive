@@ -193,6 +193,7 @@ export default function MultisimSymbol({
               key={`pin${i}`}
               x={scaledX} y={scaledY} radius={5} fill="#fff" stroke={strokeColor} strokeWidth={2} hitStrokeWidth={isTouch ? 56 : 15}
               onPointerDown={handlePinHit}
+              onMouseDown={(e) => { e.cancelBubble = true; }}
               onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = 'crosshair'; (e.target as Konva.Circle).fill('#e5e7eb'); }}
               onMouseLeave={(e) => { e.target.getStage()!.container().style.cursor = 'default'; (e.target as Konva.Circle).fill('#fff'); }}
             />

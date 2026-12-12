@@ -20,6 +20,7 @@ import {
   type NoiseSettings,
 } from '../utils/noiseAnalysis';
 import { sanitizeForkAttribution, type ForkAttribution } from '../utils/forkAttribution';
+import { extractSpiceErrorMessage } from '../utils/spiceError';
 
 function stripTrailingDigits(value: string): string {
   let end = value.length;
@@ -747,7 +748,7 @@ export const useSchematicStore = create<SchematicState>()(
         };
       });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
+      const msg = extractSpiceErrorMessage(e);
       if (msg === "CANCELLED_BY_NEW_JOB" || msg === "ALREADY_SIMULATING") {
         return; // Silently ignore superseded live runs or double-clicks
       }

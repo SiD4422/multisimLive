@@ -33,8 +33,11 @@ const isTouchDevice = () => {
 
 type CanvasInputEvent = Konva.KonvaEventObject<MouseEvent | TouchEvent | PointerEvent | DragEvent>;
 
+let wireIdSequence = 0;
+
 function nextWireId(): string {
-  return `W${Date.now()}`;
+  wireIdSequence += 1;
+  return `W${Date.now()}_${wireIdSequence}`;
 }
 
 const isTouchInteraction = (e?: CanvasInputEvent): boolean => {
@@ -396,7 +399,7 @@ export default function SchematicEditor() {
 
       if (e.key === 'Escape') {
         if (wirePoints && wirePoints.length > 1) {
-          addWire({ id: `W${Date.now()}`, points: wirePoints });
+          addWire({ id: nextWireId(), points: wirePoints });
         }
         setWirePoints(null);
         setTouchWireStart(null);
@@ -548,6 +551,7 @@ export default function SchematicEditor() {
         position: placePos,
       });
       setPendingComponent(null);
+      setMousePos(null);
       return true;
     }
 
@@ -598,6 +602,7 @@ export default function SchematicEditor() {
       }));
     }
     setPendingComponent(null);
+    setMousePos(null);
     return true;
   }, [components, addComponent, setPendingComponent]);
 
@@ -616,7 +621,8 @@ export default function SchematicEditor() {
       return;
     }
 
-    if (mousePos && placePendingComponentAt(mousePos)) {
+    const pendingTarget = mousePos ?? resolveSnappedStagePoint(e, false)?.point ?? null;
+    if (pendingTarget && placePendingComponentAt(pendingTarget)) {
       return;
     }
 
@@ -788,7 +794,7 @@ export default function SchematicEditor() {
 
       if (cleaned.length >= 2) {
         addWire({
-          id: `W${Date.now()}`,
+          id: nextWireId(),
           points: cleaned
         });
       }
@@ -920,7 +926,10 @@ export default function SchematicEditor() {
   }, [handleStageMouseUp, touchWireStart, scale, findNearestPin, handleTouchTap]);
 
   const handleNodeClick = useCallback((e: Konva.KonvaEventObject<MouseEvent | PointerEvent>, pos: Point) => {
-    if (pendingComponent) return; // don't start wiring if placing
+    if (useSchematicStore.getState().pendingComponent) {
+      placePendingComponentAt(pos);
+      return;
+    }
 
     // Touch tap-to-connect mode
     if (isTouchInteraction(e)) {
@@ -953,7 +962,7 @@ export default function SchematicEditor() {
       setWirePoints(null);
       setMousePos(null);
     }
-  }, [pendingComponent, wirePoints, handleTouchTap, getPreviewPoints, addWire]);
+  }, [handleTouchTap, getPreviewPoints, addWire, placePendingComponentAt, wirePoints]);
 
   // Background Grid and Paper limits
   const PAPER_WIDTH = 3000;
@@ -1395,12 +1404,19 @@ export default function SchematicEditor() {
                   }}
                   onMouseDown={(e) => {
                     e.cancelBubble = true;
-                    if (!wirePoints && mousePos) {
-                      setWirePoints([mousePos]);
+                    const wireClickPos = resolveSnappedStagePoint(e, false)?.point ?? mousePos;
+                    if (useSchematicStore.getState().pendingComponent) {
+                      if (wireClickPos) {
+                        placePendingComponentAt(wireClickPos);
+                      }
+                      return;
+                    }
+                    if (!wirePoints && isWireMode && wireClickPos) {
+                      setWirePoints([wireClickPos]);
                       setWireDirOverride('auto');
-                    } else if (wirePoints && mousePos) {
+                    } else if (wirePoints && (wireClickPos || mousePos)) {
                       const preview = getPreviewPoints();
-                      preview[preview.length - 1] = mousePos;
+                      preview[preview.length - 1] = wireClickPos ?? mousePos!;
                       const cleaned: Point[] = [];
                       for (const p of preview) {
                         if (cleaned.length > 0) {
@@ -1409,7 +1425,7 @@ export default function SchematicEditor() {
                         }
                         cleaned.push(p);
                       }
-                      addWire({ id: `W${Date.now()}`, points: cleaned });
+                      addWire({ id: nextWireId(), points: cleaned });
                       setWirePoints(null);
                       setMousePos(null);
                     }
