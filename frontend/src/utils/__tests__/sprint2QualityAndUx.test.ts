@@ -7,6 +7,12 @@ import { SUBCKT_DEFINITIONS as DIRECT_SUBCKTS } from '../netlister/subcktDefinit
 import { getPassiveSliderSpec, getAcFrequencyLogSlider } from '../liveSimulation';
 import { validateValue, normalizeValue } from '../valueFormatter';
 import { extractSpiceErrorMessage } from '../spiceError';
+import {
+  filterAcProbedDbKeys,
+  formatBufferRows,
+  normalizeSpiceTraceKey,
+  resolveProbeDisplayName,
+} from '../../components/grapher/grapherUtils';
 
 const FRONTEND_ROOT = resolve(__dirname, '../../..');
 
@@ -109,5 +115,42 @@ describe('Sprint 2 quality, worker MIME, mobile layout, and inline quick-edit gu
     expect(groundSrc).toContain('onMouseDown={(e) => { e.cancelBubble = true; }}');
     expect(groundSrc).not.toContain('onMouseDown={(e) => { e.cancelBubble = true; onNodeClick');
     expect(symbolSrc).toContain('onMouseDown={(e) => { e.cancelBubble = true; }}');
+  });
+
+  it('matches spiceWorker safe-normalized AC Bode traces against voltage and current probes without prefix collisions', () => {
+    const grapherSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/Grapher.tsx'), 'utf8');
+    expect(grapherSrc).toContain('filterAcProbedDbKeys');
+    expect(grapherSrc).toContain('resolveProbeDisplayName');
+
+    const probeMap = {
+      'v(1)': 'Vin',
+      Vin: 'v(1)',
+      'v(n1)': 'Vout',
+      Vout: 'v(n1)',
+      'i(v_probe_i1)': 'Iin',
+      Iin: 'i(v_probe_i1)',
+    };
+    const probeTraceKeys = ['v(1)', 'v(n1)', 'i(v_probe_i1)'];
+    const dbKeys = ['v_1__db', 'v_n1__db', 'v_n10__db', 'v_vin__db', 'i_v_probe_i1__db', 'v_unprobed__db'];
+
+    expect(normalizeSpiceTraceKey('v_n1__db')).toBe('v_n1_');
+    expect(filterAcProbedDbKeys(dbKeys, probeMap, probeTraceKeys)).toEqual([
+      'v_1__db',
+      'v_n1__db',
+      'i_v_probe_i1__db',
+    ]);
+
+    expect(resolveProbeDisplayName('v_1__db', probeMap, false)).toBe('Vin');
+    expect(resolveProbeDisplayName('v_n1__phase', probeMap, false)).toBe('Vout');
+    expect(resolveProbeDisplayName('v_1__db', probeMap, true)).toBe('Vin (dB)');
+    expect(resolveProbeDisplayName('v_n1__phase', probeMap, true)).toBe('Vout Phase (°)');
+
+    const acBuffer = Object.assign(
+      [{ frequency: 1000, v_1__db: 0, v_1__phase: 0, v_n1__db: -3.01, v_n1__phase: -45 }],
+      { __plotType: 'ac' as const },
+    );
+    const aliased = formatBufferRows(acBuffer, [{ key: 'v(1)_2', base: 'v(1)' }], Infinity, false);
+    expect(aliased[0]['v(1)_2_db']).toBe(0);
+    expect(aliased[0]['v(1)_2_phase']).toBe(0);
   });
 });

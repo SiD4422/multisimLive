@@ -13,13 +13,27 @@ export const EXPR_COLORS = [
   '#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#10b981', '#f43f5e', '#a855f7',
 ];
 
-export function formatTraceName(t: string): string {
-  const s = t.trim();
+function formatScalarTraceName(s: string): string {
   const sl = s.toLowerCase();
 
   const dupMatch = s.match(/^(v\(.+\)|i\(.+\))_(\d+)$/i);
   if (dupMatch) {
-    return `${formatTraceName(dupMatch[1])} #${dupMatch[2]}`;
+    return `${formatScalarTraceName(dupMatch[1])} #${dupMatch[2]}`;
+  }
+
+  const normDup = s.match(/^([vi]_.+_)_(\d+)$/i);
+  if (normDup) {
+    return `${formatScalarTraceName(normDup[1])} #${normDup[2]}`;
+  }
+
+  const normV = s.match(/^v_(.+)_$/i);
+  if (normV) {
+    return formatScalarTraceName(`v(${normV[1]})`);
+  }
+
+  const normI = s.match(/^i_(.+)_$/i);
+  if (normI) {
+    return formatScalarTraceName(`i(${normI[1]})`);
   }
 
   const autoNode = sl.match(/^v\(n(\d+)\)$/);
@@ -37,9 +51,6 @@ export function formatTraceName(t: string): string {
   const namedNode = sl.match(/^v\(([^)]+)\)$/);
   if (namedNode) return `${namedNode[1].toUpperCase()} Voltage`;
 
-  if (sl.endsWith('_db')) return formatTraceName(s.slice(0, -3)) + ' (dB)';
-  if (sl.endsWith('_phase')) return formatTraceName(s.slice(0, -6)) + ' Phase (°)';
-
   if (sl === 'onoise_spectrum' || sl === 'v(onoise_spectrum)') return 'Output Noise (V/√Hz)';
   if (sl === 'inoise_spectrum' || sl === 'v(inoise_spectrum)') return 'Input-Referred Noise (V/√Hz)';
   if (sl === 'frequency' || sl === 'freq') return 'Frequency (Hz)';
@@ -47,6 +58,75 @@ export function formatTraceName(t: string): string {
   if (sl === 'v_sweep') return 'Sweep Voltage (V)';
 
   return s;
+}
+
+export function formatTraceName(t: string): string {
+  const s = t.trim();
+  const sl = s.toLowerCase();
+
+  if (sl.endsWith('_db')) return formatScalarTraceName(s.slice(0, -3)) + ' (dB)';
+  if (sl.endsWith('_phase')) return formatScalarTraceName(s.slice(0, -6)) + ' Phase (°)';
+  if (sl.endsWith('_mag')) return formatScalarTraceName(s.slice(0, -4)) + ' (Mag)';
+
+  return formatScalarTraceName(s);
+}
+
+export function stripAcSuffix(traceKey: string): string {
+  return traceKey.replace(/_(db|phase|mag)$/i, '');
+}
+
+/**
+ * Normalizes SPICE variable names across `v(node)` and spiceWorker's AC `v_node_` forms
+ * so Bode filtering and probe label lookup match both formats deterministically.
+ */
+export function normalizeSpiceTraceKey(traceKey: string): string {
+  return stripAcSuffix(traceKey.trim()).replace(/[()]/g, '_').toLowerCase();
+}
+
+export function filterAcProbedDbKeys(
+  dbKeys: readonly string[],
+  probeMap: Record<string, string>,
+  probeTraceKeys?: readonly string[],
+): string[] {
+  const candidates =
+    probeTraceKeys && probeTraceKeys.length > 0
+      ? probeTraceKeys
+      : Object.keys(probeMap).filter((k) => /^[vi](?:\(|_)/i.test(k));
+  const targetKeys = candidates.length > 0 ? candidates : Object.keys(probeMap);
+  const normalizedSet = new Set(targetKeys.map((k) => normalizeSpiceTraceKey(k)));
+  return dbKeys.filter((dbKey) => normalizedSet.has(normalizeSpiceTraceKey(dbKey)));
+}
+
+export function resolveProbeDisplayName(
+  traceKey: string,
+  probeMap: Record<string, string>,
+  includeAcSuffix = false,
+): string {
+  const suffixMatch = traceKey.match(/_(db|phase|mag)$/i);
+  const suffixLabel =
+    includeAcSuffix && suffixMatch
+      ? suffixMatch[1].toLowerCase() === 'db'
+        ? ' (dB)'
+        : suffixMatch[1].toLowerCase() === 'phase'
+          ? ' Phase (°)'
+          : ' (Mag)'
+      : '';
+
+  const baseName = stripAcSuffix(traceKey);
+  const direct = probeMap[baseName] || probeMap[baseName.toLowerCase()];
+  if (direct) {
+    return `${direct}${suffixLabel}`;
+  }
+
+  const normBase = normalizeSpiceTraceKey(baseName);
+  const signalKeys = Object.keys(probeMap).filter((k) => /^[vi](?:\(|_)/i.test(k));
+  const lookupPool = signalKeys.length > 0 ? signalKeys : Object.keys(probeMap);
+  const normalizedHit = lookupPool.find((k) => normalizeSpiceTraceKey(k) === normBase);
+  if (normalizedHit) {
+    return `${probeMap[normalizedHit]}${suffixLabel}`;
+  }
+
+  return includeAcSuffix ? formatTraceName(traceKey) : formatTraceName(baseName);
 }
 
 export function formatHz(val: number): string {
@@ -156,9 +236,18 @@ export function formatBufferRows(
         const val = row[base] ?? row[base.toLowerCase()];
         if (val !== undefined) next[key] = val;
         if (plotType === 'ac') {
-          const dbVal = row[`${base}_db`] ?? row[`${base.toLowerCase()}_db`];
+          const safeBase = base.replace(/[()]/g, '_');
+          const dbVal =
+            row[`${base}_db`] ??
+            row[`${base.toLowerCase()}_db`] ??
+            row[`${safeBase}_db`] ??
+            row[`${safeBase.toLowerCase()}_db`];
           if (dbVal !== undefined) next[`${key}_db`] = dbVal;
-          const phaseVal = row[`${base}_phase`] ?? row[`${base.toLowerCase()}_phase`];
+          const phaseVal =
+            row[`${base}_phase`] ??
+            row[`${base.toLowerCase()}_phase`] ??
+            row[`${safeBase}_phase`] ??
+            row[`${safeBase.toLowerCase()}_phase`];
           if (phaseVal !== undefined) next[`${key}_phase`] = phaseVal;
         }
       }

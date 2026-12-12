@@ -19,6 +19,7 @@ import {
   EXPR_COLORS,
   applyDigitalSnap,
   expandRenderTraces,
+  filterAcProbedDbKeys,
   fmtNum,
   fmtSI,
   formatBufferRows,
@@ -26,6 +27,7 @@ import {
   formatTime,
   formatTraceName,
   getYAxisLabel,
+  resolveProbeDisplayName,
 } from './grapher/grapherUtils';
 
 interface CursorChartHandlers {
@@ -200,13 +202,7 @@ function BodePlot({
   const phaseTraces = traces.filter((t) => t.endsWith('_phase'));
   const colors = isOscilloscope ? OSC_COLORS : COLORS;
 
-  const getDisplayName = (name: string) => {
-    const baseName = name.replace(/_db$|_phase$/, '');
-    const pk =
-      Object.keys(probeMap).find((k) => k.toLowerCase() === baseName.toLowerCase()) ||
-      Object.keys(probeMap).find((k) => k.toLowerCase().includes(baseName.toLowerCase()) || baseName.toLowerCase().includes(k.toLowerCase()));
-    return pk ? probeMap[pk] : formatTraceName(baseName);
-  };
+  const getDisplayName = (name: string) => resolveProbeDisplayName(name, probeMap, false);
 
   const minus3DbLine = useMemo(() => {
     if (dbTraces.length === 0) return null;
@@ -556,9 +552,10 @@ export default function Grapher() {
   const handleChartMouseMove = useCallback((r: SimulationRow | null) => setHoverRow(r), []);
   const handleChartMouseLeave = useCallback(() => setHoverRow(null), []);
 
-  const { probeMap, probeAliases } = useMemo(() => {
+  const { probeMap, probeAliases, probeTraceKeys } = useMemo(() => {
     const map: Record<string, string> = {};
     const aliases: { key: string; base: string }[] = [];
+    const traceKeys: string[] = [];
     const nodeCount: Record<string, number> = {};
 
     probes.forEach((probe, idx) => {
@@ -575,12 +572,13 @@ export default function Grapher() {
       const count = nodeCount[baseLower];
       const key = count > 1 ? `${base}_${count}` : base;
       if (count > 1) aliases.push({ key, base });
+      traceKeys.push(key);
       map[key] = name;
       map[key.toLowerCase()] = name;
       map[probe.id] = key;
     });
 
-    return { probeMap: map, probeAliases: aliases };
+    return { probeMap: map, probeAliases: aliases, probeTraceKeys: traceKeys };
   }, [probes, components, wires]);
 
   const handleAddExpression = useCallback(() => {
@@ -668,13 +666,7 @@ export default function Grapher() {
       const dbKeys = allKeys.filter((k) => k.endsWith('_db'));
       const phaseKeys = allKeys.filter((k) => k.endsWith('_phase'));
       if (probes.length > 0) {
-        const probedDb = dbKeys.filter((k) => {
-          const base = k.replace('_db', '').toLowerCase();
-          return Object.keys(probeMap).some((pk) => {
-            const pkl = pk.toLowerCase();
-            return pkl === base || pkl.includes(base) || base.includes(pkl);
-          });
-        });
+        const probedDb = filterAcProbedDbKeys(dbKeys, probeMap, probeTraceKeys);
         if (probedDb.length > 0) {
           const probedPhase = probedDb.map((k) => k.replace('_db', '_phase')).filter((k) => phaseKeys.includes(k));
           return { traces: [...probedDb, ...probedPhase], sweepKey: 'frequency' };
@@ -709,7 +701,7 @@ export default function Grapher() {
       return { traces: valueKeys.filter((k) => pLow.includes(k.toLowerCase())), sweepKey: 'time' };
     }
     return { traces: [], sweepKey: 'time' };
-  }, [displayData, probes, probeMap, simulationBuffer]);
+  }, [displayData, probes, probeMap, probeTraceKeys, simulationBuffer]);
 
   const { rows: displayDataWithGhost, ghostTraces } = useMemo(() => {
     if (simulationBuffer?.__sweepMeta) return { rows: displayDataWithExpr, ghostTraces: [] as string[] };
@@ -861,7 +853,7 @@ export default function Grapher() {
               const ay = cursorA ? cursorA[t] : null;
               const by = effectiveB ? effectiveB[t] : null;
               const dy = ay !== null && by !== null ? Math.abs(by - ay) : null;
-              const displayName = probeMap[t] || formatTraceName(t);
+              const displayName = resolveProbeDisplayName(t, probeMap, plotType === 'ac');
               return (
                 <tr key={t}>
                   <td style={{ paddingRight: 8, maxWidth: 96, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={displayName}>{displayName}</td>

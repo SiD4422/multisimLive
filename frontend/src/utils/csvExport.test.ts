@@ -55,6 +55,16 @@ describe('CSV Export Utility', () => {
     expect(acHeaders[0]).toBe('Frequency (Hz)');
     expect(acHeaders).toContain('OUT Voltage (dB)');
 
+    const acData2 = [{ frequency: 1000, v_out__db: -3.01, v_out__phase: -45, v_out__mag: 0.707, v_n002__db: 0, i_v_v1__db: -60 }];
+    const acCsv2 = generateCSV(acData2);
+    const acHeaders2 = acCsv2.split('\n')[0].split(',');
+    expect(acHeaders2[0]).toBe('Frequency (Hz)');
+    expect(acHeaders2).toContain('OUT Voltage (dB)');
+    expect(acHeaders2).toContain('OUT Voltage Phase (°)');
+    expect(acHeaders2).toContain('OUT Voltage (Mag)');
+    expect(acHeaders2).toContain('Node 2 Voltage (dB)');
+    expect(acHeaders2).toContain('I through V1 (dB)');
+
     const dcData = [{ v_sweep: 1.5, 'v(1)': 1.45 }];
     const dcCsv = generateCSV(dcData);
     const dcHeaders = dcCsv.split('\n')[0].split(',');

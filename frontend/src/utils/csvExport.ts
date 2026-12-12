@@ -1,9 +1,25 @@
-/**
- * Formats a raw SPICE trace or axis key into a human-readable display name.
- */
-export function formatTraceName(t: string): string {
-  const s = t.trim();
+function formatScalarTraceName(s: string): string {
   const sl = s.toLowerCase();
+
+  const dupMatch = s.match(/^(v\(.+\)|i\(.+\))_(\d+)$/i);
+  if (dupMatch) {
+    return `${formatScalarTraceName(dupMatch[1])} #${dupMatch[2]}`;
+  }
+
+  const normDup = s.match(/^([vi]_.+_)_(\d+)$/i);
+  if (normDup) {
+    return `${formatScalarTraceName(normDup[1])} #${normDup[2]}`;
+  }
+
+  const normV = s.match(/^v_(.+)_$/i);
+  if (normV) {
+    return formatScalarTraceName(`v(${normV[1]})`);
+  }
+
+  const normI = s.match(/^i_(.+)_$/i);
+  if (normI) {
+    return formatScalarTraceName(`i(${normI[1]})`);
+  }
 
   // v(n001), v(n002) — auto-numbered nodes
   const autoNode = sl.match(/^v\(n(\d+)\)$/);
@@ -25,16 +41,27 @@ export function formatTraceName(t: string): string {
   const namedNode = sl.match(/^v\(([^)]+)\)$/);
   if (namedNode) return `${namedNode[1].toUpperCase()} Voltage`;
 
-  // AC sweep suffixes
-  if (sl.endsWith('_db')) return formatTraceName(s.slice(0, -3)) + ' (dB)';
-  if (sl.endsWith('_phase')) return formatTraceName(s.slice(0, -6)) + ' Phase (°)';
-
   // Axis keys
   if (sl === 'frequency' || sl === 'freq') return 'Frequency (Hz)';
   if (sl === 'time') return 'Time (s)';
   if (sl === 'v_sweep') return 'Sweep Voltage (V)';
 
   return s; // fallback
+}
+
+/**
+ * Formats a raw SPICE trace or axis key into a human-readable display name.
+ */
+export function formatTraceName(t: string): string {
+  const s = t.trim();
+  const sl = s.toLowerCase();
+
+  // AC sweep suffixes
+  if (sl.endsWith('_db')) return formatScalarTraceName(s.slice(0, -3)) + ' (dB)';
+  if (sl.endsWith('_phase')) return formatScalarTraceName(s.slice(0, -6)) + ' Phase (°)';
+  if (sl.endsWith('_mag')) return formatScalarTraceName(s.slice(0, -4)) + ' (Mag)';
+
+  return formatScalarTraceName(s);
 }
 
 function escapeCSV(val: unknown): string {
