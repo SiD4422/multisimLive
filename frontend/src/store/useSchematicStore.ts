@@ -598,8 +598,12 @@ export const useSchematicStore = create<SchematicState>()(
        'DCCurrent','ACCurrent','TriangularVoltage','TriangularCurrent'].includes(c.type)
     );
     if (!hasGround && hasActiveComponents && !isSilent) {
+      const errorMsg = 'No Ground component found. Add a Ground symbol to set the 0V reference node — every SPICE circuit needs one.';
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: errorMsg, type: 'warning' } }));
+      }
       set({
-        simulationError: 'No Ground component found. Add a Ground symbol to set the 0V reference node — every SPICE circuit needs one.',
+        simulationError: errorMsg,
         isSimulating: false,
         isPlaying: false,
       });
@@ -613,7 +617,12 @@ export const useSchematicStore = create<SchematicState>()(
         const ohms = parseSpiceToFloat(comp.value || '1k');
         if (Math.abs(ohms) < ZERO_THRESHOLD) {
           const errorMsg = 'A 0-ohm resistor creates a short circuit. Use a small nonzero value (e.g. 1m) or remove it.';
-          if (!isSilent) track('Simulation_Error', { type: 'DRC', details: 'Zero Ohm Resistor' });
+          if (!isSilent) {
+            track('Simulation_Error', { type: 'DRC', details: 'Zero Ohm Resistor' });
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: errorMsg, type: 'warning' } }));
+            }
+          }
           set({ 
             simulationError: errorMsg, 
             isSimulating: false, 
@@ -644,6 +653,9 @@ export const useSchematicStore = create<SchematicState>()(
     if (criticalFloating.length > 0 && !isSilent) {
       const errorMsg = `Unconnected pin detected. Check all transistor/diode terminals are wired before simulating.`;
       track('Simulation_Error', { type: 'DRC', details: 'Floating Pin' });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: errorMsg, type: 'warning' } }));
+      }
       set({ simulationError: errorMsg, isSimulating: false, isPlaying: false });
       return;
     }
@@ -715,7 +727,12 @@ export const useSchematicStore = create<SchematicState>()(
       set((state) => {
         // If it was an .op analysis, data is an array of op value objects. 
         if (analysisMode === 'op' || data.__plotType === 'op') {
-          if (!isSilent) track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
+          if (!isSilent) {
+            track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: 'DC Operating Point (.op) computed.', type: 'success' } }));
+            }
+          }
           return {
             opData: data as unknown as OpDataPoint[],
             isSimulating: false,
@@ -733,7 +750,12 @@ export const useSchematicStore = create<SchematicState>()(
           data.length > 0 &&
           (prevBuffer.__plotType || 'transient') === (data.__plotType || 'transient');
         
-        if (!isSilent) track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
+        if (!isSilent) {
+          track('Simulation_Success', { mode: analysisMode, componentCount: components.length });
+          if (isAcOrDc && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('nodesim-toast', { detail: { message: `${analysisMode.toUpperCase()} simulation complete.`, type: 'success' } }));
+          }
+        }
         return {
           previousSimulationBuffer: canKeepPrev ? prevBuffer : null,
           simulationBuffer: data as unknown as SimulationData,

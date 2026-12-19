@@ -230,8 +230,9 @@
   }
   .sim-toolbar{display:flex;gap:12px;padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06);flex:none;}
   .sim-toolbar svg{width:14px;height:14px;color:#7E958B;}
-  .sim-canvas-body{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;}
-  .sim-canvas-body svg{width:100%;height:auto;max-width:400px;}
+  .sim-canvas-body{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;cursor:pointer;transition:background-color .15s ease;}
+  .sim-canvas-body:hover{background:rgba(63,203,140,.06);}
+  .sim-canvas-body svg{width:100%;height:auto;max-width:400px;pointer-events:none;}
   .sim-canvas-tag{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:8px;font-size:11px;color:#93A99F;background:rgba(255,255,255,.05);padding:5px 9px;border-radius:7px;}
   .sim-canvas-tag button{width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;}
   .sim-canvas-tag svg{width:10px;height:10px;}
@@ -252,8 +253,10 @@
   .sim-row2{display:flex;gap:7px;margin-bottom:10px;}
   .sim-mini-select{flex:1;font-size:10px;color:#B9CFC4;background:rgba(255,255,255,.05);border-radius:7px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;}
   .sim-mini-select svg{width:9px;height:9px;flex:none;}
-  .sim-graph{background:rgba(0,0,0,.2);border-radius:8px;padding:8px 4px 2px;}
-  .sim-graph svg{width:100%;height:auto;}
+  .sim-graph{background:rgba(0,0,0,.2);border-radius:8px;padding:8px 4px 2px;cursor:pointer;border:1px solid transparent;transition:border-color .15s ease,background-color .15s ease;}
+  .sim-graph:hover{border-color:rgba(63,203,140,.35);background:rgba(0,0,0,.28);}
+  .sim-graph.sim-graph-pulse{border-color:var(--green-light);background:rgba(63,203,140,.12);}
+  .sim-graph svg{width:100%;height:auto;pointer-events:none;}
   .sim-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:10px;}
   .sim-metrics .k{display:block;font-size:9px;color:#7E958B;font-family:var(--font-body);margin-bottom:2px;}
   .sim-metrics .v{font-size:13px;color:#EAF6EF;font-weight:600;font-family:var(--font-mono);}

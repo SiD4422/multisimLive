@@ -60,12 +60,12 @@ export default function Layout() {
           </Link>
 
           <nav className="msl-nav-links" aria-label="Primary" style={{ justifyContent: 'center' }}>
-            <Link to="/" className={pathname === '/' ? 'active' : ''}>Home</Link>
-            <Link to="/features" className={pathname === '/features' ? 'active' : ''}>Features</Link>
-            <Link to="/educators" className={pathname === '/educators' ? 'active' : ''}>Educators</Link>
-            <Link to="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
-            <Link to="/circuits" className={pathname.startsWith('/circuits') ? 'active' : ''}>Circuits</Link>
-            <Link to="/resources" className={pathname === '/resources' ? 'active' : ''}>Resources</Link>
+            <Link to="/" className={pathname === '/' ? 'active' : ''} onClick={() => { if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Home</Link>
+            <Link to="/features" className={pathname === '/features' ? 'active' : ''} onClick={() => { if (pathname === '/features') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Features</Link>
+            <Link to="/educators" className={pathname === '/educators' ? 'active' : ''} onClick={() => { if (pathname === '/educators') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Educators</Link>
+            <Link to="/about" className={pathname === '/about' ? 'active' : ''} onClick={() => { if (pathname === '/about') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>About</Link>
+            <Link to="/circuits" className={pathname.startsWith('/circuits') ? 'active' : ''} onClick={() => { if (pathname === '/circuits') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Circuits</Link>
+            <Link to="/resources" className={pathname === '/resources' ? 'active' : ''} onClick={() => { if (pathname === '/resources') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Resources</Link>
             {/* ── Learn dropdown ── */}
             <div
               style={dropdownStyle}

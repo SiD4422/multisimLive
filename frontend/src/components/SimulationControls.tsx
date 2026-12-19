@@ -67,7 +67,12 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
           isPlaying ? 'bg-red-600 hover:bg-red-500' : 'bg-green-600 hover:bg-green-500'
         } text-white px-4 py-2 rounded-md shadow-sm transition-colors border-0 outline-none`}
         onClick={() => {
-          if (isSimulating) return;
+          if (isSimulating) {
+            window.dispatchEvent(new CustomEvent('nodesim-toast', {
+              detail: { message: 'Simulation is running — waiting for ngspice...', type: 'warning' }
+            }));
+            return;
+          }
           if (isPlaying) {
             stopSimulation();
           } else {
@@ -90,9 +95,9 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
         {isSimulating ? (
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
         ) : isPlaying ? (
-          <Square size={18} fill="white" />
+          <Square size={18} fill="white" style={{ pointerEvents: 'none' }} />
         ) : (
-          <Play size={18} fill="white" />
+          <Play size={18} fill="white" style={{ pointerEvents: 'none' }} />
         )}
         <span className="text-base font-semibold">
           {isSimulating ? (
@@ -143,7 +148,7 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
       {hasData && analysisMode === 'transient' && (() => {
         const displayTime = Number.isFinite(playbackTime) ? playbackTime : maxTime;
         return (
-          <div className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] whitespace-nowrap ml-2 shadow-inner">
+          <div translate="no" className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] whitespace-nowrap ml-2 shadow-inner">
             <span className="text-[rgba(255,255,255,0.5)] mr-1.5 font-semibold">t =</span>
             <span className="font-medium">
               {displayTime >= 1e-3

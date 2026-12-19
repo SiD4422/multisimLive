@@ -9,6 +9,7 @@ import { Analytics } from '@vercel/analytics/react';
 
 import NotFound from './pages/NotFound';
 import { renderMarketingRoutes } from './routes/marketingRoutes';
+import { isVercelAnalyticsHost } from './utils/analyticsHost';
 
 // Lazy load heavy simulator component to optimize initial marketing landing page load
 // and keep SSR prerender isolated from Konva / ngspice-wasm
@@ -16,6 +17,13 @@ import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
 const Simulator = lazyWithRetry(() => import('./pages/Simulator'));
+
+function ConditionalAnalytics() {
+  if (typeof window === 'undefined' || !isVercelAnalyticsHost(window.location.hostname)) {
+    return null;
+  }
+  return <Analytics />;
+}
 
 /** Renders the feedback widget only outside the simulator to avoid overlapping the status bar. */
 function ConditionalFeedback() {
@@ -30,7 +38,7 @@ function App() {
       <HelmetProvider>
         <BrowserRouter>
           <ConditionalFeedback />
-          <Analytics />
+          <ConditionalAnalytics />
           <Routes>
             {renderMarketingRoutes()}
 

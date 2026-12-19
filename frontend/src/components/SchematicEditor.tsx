@@ -1647,6 +1647,50 @@ export default function SchematicEditor() {
         </Stage>
         )}
 
+        {components.length === 0 && !pendingComponent && (
+          <div
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 15,
+              background: 'rgba(15, 23, 42, 0.88)',
+              color: '#f8fafc',
+              border: '1px solid rgba(148, 163, 184, 0.25)',
+              borderRadius: 14,
+              padding: '18px 22px',
+              maxWidth: 340,
+              width: 'calc(100% - 32px)',
+              textAlign: 'center',
+              boxShadow: '0 14px 30px rgba(0,0,0,0.28)',
+              backdropFilter: 'blur(8px)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Start Building Your Circuit</div>
+            <p style={{ margin: '0 0 14px', fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.5 }}>
+              Pick components from the left palette or open a ready-to-simulate SPICE starter.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-examples'))}
+              style={{
+                background: '#16a34a',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: 8,
+                padding: '8px 16px',
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <span>Browse Circuit Examples →</span>
+            </button>
+          </div>
+        )}
+
         {/* Floating Flow Button */}
         {(() => {
           const hasSimData = Boolean(simulationBuffer && simulationBuffer.length > 0);
@@ -1838,6 +1882,9 @@ export default function SchematicEditor() {
 
           return (
             <div
+              role="toolbar"
+              aria-label={`Actions for ${comp.id}`}
+              onClick={(e) => e.stopPropagation()}
               style={{
                 position: 'absolute',
                 left: screenX,
@@ -1846,9 +1893,10 @@ export default function SchematicEditor() {
                 background: '#1f2937',
                 color: '#f9fafb',
                 borderRadius: '8px',
-                padding: '4px',
+                padding: '3px',
                 display: 'flex',
-                gap: '4px',
+                alignItems: 'center',
+                gap: '2px',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 zIndex: 1000,
                 pointerEvents: 'auto'
@@ -1858,6 +1906,7 @@ export default function SchematicEditor() {
                 <>
                   <button
                     type="button"
+                    translate="no"
                     aria-label="Quick edit value"
                     title="Quick edit value"
                     onClick={(e) => {
@@ -1869,7 +1918,8 @@ export default function SchematicEditor() {
                       border: '1px solid rgba(74, 222, 128, 0.4)',
                       color: '#86efac',
                       cursor: 'pointer',
-                      padding: '4px 8px',
+                      padding: '6px 9px',
+                      minHeight: '32px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
@@ -1880,9 +1930,10 @@ export default function SchematicEditor() {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {comp.value || comp.id} ✎
+                    <span>{comp.value || comp.id}</span>
+                    <span aria-hidden="true">✎</span>
                   </button>
-                  <div style={{ width: '1px', background: '#374151', margin: '4px 2px' }}></div>
+                  <div style={{ width: '1px', height: '18px', background: '#374151', margin: '0 2px', pointerEvents: 'none' }} aria-hidden="true"></div>
                 </>
               )}
               <button
@@ -1890,11 +1941,28 @@ export default function SchematicEditor() {
                 aria-label="Inspect or edit component properties"
                 onClick={(e) => {
                   e.stopPropagation();
+                  const state = useSchematicStore.getState();
+                  const alreadyOpenProps = state.isConfigOpen && state.configActiveTab === 'properties';
+                  state.setConfigActiveTab('properties');
                   setIsConfigOpen(true);
+                  if (alreadyOpenProps) {
+                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                      detail: { message: `Editing ${comp.id} properties in the inspector panel.`, type: 'success' },
+                    }));
+                  }
+                  if (typeof window !== 'undefined') {
+                    window.requestAnimationFrame(() => {
+                      const panel = document.querySelector<HTMLElement>('.right-panel-wrapper');
+                      panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                      const firstField = panel?.querySelector<HTMLElement>('input, select, button');
+                      firstField?.focus({ preventScroll: true });
+                    });
+                  }
                 }}
                 style={{
                   background: 'transparent', border: 'none', color: '#93c5fd',
-                  cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', padding: '8px', minWidth: '34px', minHeight: '34px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
                   borderRadius: '4px'
                 }}
                 title="Edit Properties"
@@ -1906,7 +1974,7 @@ export default function SchematicEditor() {
                   <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
                 </svg>
               </button>
-              <div style={{ width: '1px', background: '#374151', margin: '4px 2px' }}></div>
+              <div style={{ width: '1px', height: '18px', background: '#374151', margin: '0 2px', pointerEvents: 'none' }} aria-hidden="true"></div>
               <button
                 type="button"
                 aria-label="Rotate component 90 degrees"
@@ -1917,7 +1985,8 @@ export default function SchematicEditor() {
                 }}
                 style={{
                   background: 'transparent', border: 'none', color: 'inherit',
-                  cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', padding: '8px', minWidth: '34px', minHeight: '34px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
                   borderRadius: '4px'
                 }}
                 title="Rotate"
@@ -1927,7 +1996,7 @@ export default function SchematicEditor() {
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 </svg>
               </button>
-              <div style={{ width: '1px', background: '#374151', margin: '4px 2px' }}></div>
+              <div style={{ width: '1px', height: '18px', background: '#374151', margin: '0 2px', pointerEvents: 'none' }} aria-hidden="true"></div>
               <button
                 type="button"
                 aria-label="Delete component"
@@ -1938,7 +2007,8 @@ export default function SchematicEditor() {
                 }}
                 style={{
                   background: 'transparent', border: 'none', color: '#f87171',
-                  cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', padding: '8px', minWidth: '34px', minHeight: '34px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
                   borderRadius: '4px'
                 }}
                 title="Delete"

@@ -118,7 +118,7 @@ export default function LandingPage() {
           </Link>
 
           <nav className="msl-nav-links" aria-label="Primary" style={{ justifyContent: 'center' }}>
-            <Link to="/" className="active">Home</Link>
+            <Link to="/" className="active" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Home</Link>
             <Link to="/features">Features</Link>
             <Link to="/educators">Educators</Link>
             <Link to="/about">About</Link>
@@ -189,9 +189,9 @@ export default function LandingPage() {
             </button>
             <AccountMenu variant={theme === 'dark' ? 'layout-dark' : 'landing'} />
             <Link to="/simulator" className="msl-btn msl-btn-primary">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7L7 5Z" /></svg>
-              Launch Simulator
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7L7 5Z" /></svg>
+              <span>Launch Simulator</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
 
             <button className="hamburger" id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobilePanel"

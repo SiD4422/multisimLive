@@ -263,7 +263,8 @@ function Simulator() {
   const handleRunSimulation = useCallback(() => {
     const { components } = useSchematicStore.getState();
     if (components.length === 0) {
-      showToast('Add components to the canvas before running simulation.', 'warning');
+      setIsSidebarOpen(true);
+      showToast('Add components from the left palette or load Examples before simulating.', 'warning');
       return;
     }
     setActiveView((prev) => {
@@ -949,13 +950,13 @@ function Simulator() {
         {/* View tabs */}
         <div role="tablist" aria-label="Workspace view mode" style={{ display: 'flex', marginLeft: '8px', gap: '2px' }}>
           <button type="button" role="tab" aria-selected={activeView === 'schematic'} className={`tab ${activeView === 'schematic' ? 'active' : ''}`} onClick={() => setActiveView('schematic')}>
-            <MousePointer2 size={14} /> Schematic
+            <MousePointer2 size={14} /> <span>Schematic</span>
           </button>
           <button type="button" role="tab" aria-selected={activeView === 'grapher'} className={`tab ${activeView === 'grapher' ? 'active' : ''}`} onClick={() => setActiveView('grapher')}>
-            Grapher
+            <span>Grapher</span>
           </button>
           <button type="button" role="tab" aria-selected={activeView === 'split'} className={`tab sim-split-tab ${activeView === 'split' ? 'active' : ''}`} onClick={() => setActiveView('split')}>
-            Split
+            <span>Split</span>
           </button>
         </div>
 
@@ -1001,20 +1002,22 @@ function Simulator() {
           )}
           <AccountMenu variant="simulator" />
           <button
+            type="button"
             onClick={() => setIsSavesOpen(true)}
             title="My Saved Circuits"
             style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 12px', borderRadius:8, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', color:'rgba(255,255,255,0.85)', fontSize:12, fontWeight:600, cursor:'pointer' }}
           >
             <FolderOpen size={14} />
-            Saves
+            <span>Saves</span>
           </button>
           <button
+            type="button"
             onClick={() => setIsPublishModalOpen(true)}
             title="Publish to Community Gallery"
             style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 12px', borderRadius:8, background:'#10b98120', border:'1px solid #10b98140', color:'#10b981', fontSize:12, fontWeight:600, cursor:'pointer' }}
           >
             <Globe size={14} />
-            Publish
+            <span>Publish</span>
           </button>
           <button
             title="Custom SPICE Models"
@@ -1215,6 +1218,7 @@ function Simulator() {
                   <button
                     type="button"
                     aria-label="Reset zoom or toggle overview"
+                    translate="no"
                     title={scale !== 1 || stagePos.x !== 0 || stagePos.y !== 0 ? 'Reset zoom to 100% and center view' : 'Zoom to 90% overview'}
                     onClick={() => {
                       if (scale !== 1 || stagePos.x !== 0 || stagePos.y !== 0) {

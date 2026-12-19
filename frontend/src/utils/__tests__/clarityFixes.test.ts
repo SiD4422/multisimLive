@@ -261,5 +261,45 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(statusSrc).toContain('onOpenGrapher');
       expect(statusSrc).toContain('<button');
     });
+
+    it('guards Vercel Analytics against non-Vercel mirrors and eliminates Clarity dead/rage-click hotspots', async () => {
+      const appSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/App.tsx'), 'utf8');
+      expect(appSrc).toContain('ConditionalAnalytics');
+      expect(appSrc).toContain('isVercelAnalyticsHost');
+      expect(appSrc).not.toContain('return (\n    <ThemeProvider>\n      <HelmetProvider>\n        <BrowserRouter>\n          <ConditionalFeedback />\n          <Analytics />');
+
+      const { isVercelAnalyticsHost } = await import('../analyticsHost');
+      expect(isVercelAnalyticsHost('www.nodesimapp.com')).toBe(true);
+      expect(isVercelAnalyticsHost('nodesimapp.com')).toBe(true);
+      expect(isVercelAnalyticsHost('multisim-live.vercel.app')).toBe(true);
+      expect(isVercelAnalyticsHost('multisimlivee.netlify.app')).toBe(false);
+      expect(isVercelAnalyticsHost('localhost')).toBe(false);
+
+      const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/LandingInteractiveDemo.tsx'), 'utf8');
+      expect(demoSrc).toContain('onClick={handleOpenInSimulator}');
+      expect(demoSrc).toContain('triggerPreviewRun');
+      expect(demoSrc).toContain('isSimPulse');
+
+      const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
+      expect(editorSrc).toContain("state.setConfigActiveTab('properties')");
+      expect(editorSrc).toContain("Start Building Your Circuit");
+      expect(editorSrc).toContain("Browse Circuit Examples");
+
+      const controlsSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulationControls.tsx'), 'utf8');
+      expect(controlsSrc).toContain('Simulation is running');
+      expect(controlsSrc).toContain("pointerEvents: 'none'");
+
+      const zenerRes = await render('/circuits/zener-diode');
+      expect(zenerRes.headTags).toContain('rel="canonical" href="https://www.nodesimapp.com/circuits/zener-diode"');
+      expect(zenerRes.headTags).toContain('BreadcrumbList');
+      expect(zenerRes.headTags).toContain('TechArticle');
+      expect(zenerRes.html).toContain('/simulator#circuit=');
+
+      const rectRes = await render('/circuits/full-wave-rectifier');
+      expect(rectRes.headTags).toContain('rel="canonical" href="https://www.nodesimapp.com/circuits/full-wave-rectifier"');
+      expect(rectRes.headTags).toContain('BreadcrumbList');
+      expect(rectRes.headTags).toContain('TechArticle');
+      expect(rectRes.html).toContain('/simulator#circuit=');
+    });
   });
 });

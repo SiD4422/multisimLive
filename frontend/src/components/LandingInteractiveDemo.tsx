@@ -182,6 +182,7 @@ export default function LandingInteractiveDemo() {
   const [opRfKohms, setOpRfKohms] = useState(50);   // 10k .. 150k
   const [timerR2Kohms, setTimerR2Kohms] = useState(100); // 10k .. 150k
   const [runCount, setRunCount] = useState(0);
+  const [isSimPulse, setIsSimPulse] = useState(false);
 
   const simData = useMemo(
     () => computePreviewWaveforms(preset, rcR, rcCnf, opRfKohms, timerR2Kohms),
@@ -189,6 +190,12 @@ export default function LandingInteractiveDemo() {
   );
 
   const simTimeMs = (11.8 + ((runCount * 1.7 + rcR / 2500) % 4.5)).toFixed(1);
+
+  const triggerPreviewRun = () => {
+    setRunCount(c => c + 1);
+    setIsSimPulse(true);
+    window.setTimeout(() => setIsSimPulse(false), 380);
+  };
 
   const handleOpenInSimulator = () => {
     let base: CircuitSnapshot;
@@ -238,11 +245,11 @@ export default function LandingInteractiveDemo() {
         <button
           type="button"
           className="sim-run"
-          onClick={() => setRunCount(c => c + 1)}
+          onClick={triggerPreviewRun}
           title="Re-run transient simulation preview"
         >
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7L7 5Z" /></svg>
-          Run
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7L7 5Z" /></svg>
+          <span>Run</span>
         </button>
         <button
           type="button"
@@ -349,9 +356,22 @@ export default function LandingInteractiveDemo() {
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ fontSize: 11, color: '#93A99F', fontWeight: 600 }}>{PRESETS[preset].title}</span>
               </div>
-              <span style={{ fontSize: 10.5, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>Interactive Preview</span>
+              <span style={{ fontSize: 10.5, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>Click schematic to simulate →</span>
             </div>
-            <div className="sim-canvas-body">
+            <div
+              className="sim-canvas-body"
+              role="button"
+              tabIndex={0}
+              aria-label={`Open ${PRESETS[preset].label} in interactive ngspice simulator`}
+              title="Click schematic to launch and edit live in ngspice"
+              onClick={handleOpenInSimulator}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleOpenInSimulator();
+                }
+              }}
+            >
               {preset === 'rc' && (
                 <svg viewBox="0 0 340 200" aria-label="RC low-pass filter interactive schematic">
                   <path className="wire" d="M64 60 H150 M214 60 H256" />
@@ -447,9 +467,22 @@ export default function LandingInteractiveDemo() {
             <div className="sim-panel-card">
               <div className="sim-panel-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Live Waveform Grapher</span>
-                <span style={{ color: '#4ade80', fontSize: 10 }}>V(out) / V(in)</span>
+                <span translate="no" style={{ color: '#4ade80', fontSize: 10 }}>V(out) / V(in)</span>
               </div>
-              <div className="sim-graph">
+              <div
+                className={`sim-graph${isSimPulse ? ' sim-graph-pulse' : ''}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${PRESETS[preset].label} waveforms in interactive simulator`}
+                title="Click waveform plot to launch live ngspice Grapher"
+                onClick={handleOpenInSimulator}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenInSimulator();
+                  }
+                }}
+              >
                 <svg viewBox="0 0 245 108" aria-label="Live oscilloscope plot">
                   <text className="sch-label" x="2" y="14" fontSize="8.5">{simData.yLabels[0]}</text>
                   <text className="sch-label" x="2" y="58" fontSize="8.5">{simData.yLabels[1]}</text>
@@ -469,9 +502,9 @@ export default function LandingInteractiveDemo() {
                   <div key={m.k}><span className="k">{m.k}</span><span className="v">{m.v}</span></div>
                 ))}
               </div>
-              <div className="sim-status">
-                <span className="left"><i className="dot"></i>Simulation completed</span>
-                <span>{simTimeMs} ms</span>
+              <div className="sim-status" data-run-count={runCount}>
+                <span className="left"><i className="dot"></i><span>{isSimPulse ? 'Re-simulating SPICE...' : runCount > 0 ? `Simulated (#${runCount})` : 'Simulation completed'}</span></span>
+                <span translate="no">{simTimeMs} ms</span>
               </div>
             </div>
           </div>
