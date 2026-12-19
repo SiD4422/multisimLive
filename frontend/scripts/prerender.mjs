@@ -144,7 +144,7 @@ function ensureCanonical(headTags, route) {
   if (/rel=["']canonical["']/i.test(headTags)) {
     return headTags;
   }
-  return `${headTags}\n    <link rel="canonical" href="${expectedCanonical}" />`;
+  return `${headTags}\n    <link data-ssr-seo="true" rel="canonical" href="${expectedCanonical}" />`;
 }
 
 /**

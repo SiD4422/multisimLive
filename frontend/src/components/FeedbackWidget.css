@@ -1,23 +1,33 @@
 /* FeedbackWidget.css */
 .feedback-float-btn {
   position: fixed;
-  bottom: 24px;
-  left: 24px;
+  bottom: 20px;
+  right: 20px;
+  left: auto;
   background: #0f172a;
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  padding: 12px 20px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-family: inherit;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 13.5px;
   cursor: pointer;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35);
   z-index: 9999;
   transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+@media (max-width: 640px) {
+  .feedback-float-btn {
+    bottom: 14px;
+    right: 14px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
 }
 
 .feedback-float-btn:hover {

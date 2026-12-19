@@ -27,6 +27,23 @@ export interface RenderResult {
 }
 
 /**
+ * Tags SSR-hoisted/extracted SEO tags so client SEO.tsx can cleanly replace them on mount
+ * without leaving duplicate <title>, <meta>, <link rel="canonical">, or JSON-LD nodes after createRoot().
+ */
+function tagSsrSeoElements(headHtml: string): string {
+  return headHtml.replace(
+    /<(title|meta|link|script)\b([^>]*)>/gi,
+    (full, tag: string, rawAttrs: string) => {
+      if (/data-ssr-seo=/i.test(rawAttrs)) return full;
+      const trimmed = rawAttrs.trimEnd();
+      const isSelfClosing = trimmed.endsWith('/');
+      const attrs = isSelfClosing ? trimmed.slice(0, -1).trimEnd() : rawAttrs;
+      return `<${tag}${attrs} data-ssr-seo="true"${isSelfClosing ? ' />' : '>'}`;
+    },
+  );
+}
+
+/**
  * Extracts React 19 hoisted head metadata (<title>, <meta>, <link>) and any inline
  * JSON-LD <script type="application/ld+json"> emitted by Helmet/SEO so they can be
  * placed cleanly inside <head>, leaving only visible body markup inside #root.
@@ -65,7 +82,7 @@ function separateHeadAndBody(renderedHtml: string, helmet?: HelmetServerState): 
 
   return {
     html: body,
-    headTags: headParts.join('\n    '),
+    headTags: tagSsrSeoElements(headParts.join('\n    ')),
   };
 }
 

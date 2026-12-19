@@ -1,3 +1,6 @@
+import LZString from 'lz-string';
+import { EXAMPLES } from '../data/circuitExamples';
+
 export interface CircuitArticlePalette {
   pageText: string;
   heading: string;
@@ -16,6 +19,7 @@ export interface CircuitArticlePalette {
   ctaBorder: string;
   ctaHeading: string;
   ctaSub: string;
+  inputBg: string;
 }
 
 /** Light/dark theme palette matching `<Layout />` for standalone `/circuits/*` guides. */
@@ -39,6 +43,7 @@ export function getCircuitArticlePalette(isDark: boolean): CircuitArticlePalette
       ctaBorder: 'rgba(52,211,153,0.38)',
       ctaHeading: '#4ade80',
       ctaSub: '#cbd5e1',
+      inputBg: '#020617',
     };
   }
   return {
@@ -59,5 +64,14 @@ export function getCircuitArticlePalette(isDark: boolean): CircuitArticlePalette
     ctaBorder: '#86efac',
     ctaHeading: '#15803d',
     ctaSub: '#4b5563',
+    inputBg: '#ffffff',
   };
+}
+
+/** Builds a deep-linked `/simulator#circuit=...` URL for a built-in example ID when available. */
+export function getCircuitSimulatorHref(exampleId?: string): string {
+  if (!exampleId) return '/simulator';
+  const example = EXAMPLES.find((ex) => ex.id === exampleId);
+  if (!example) return '/simulator';
+  return `/simulator#circuit=${LZString.compressToEncodedURIComponent(JSON.stringify(example.data))}`;
 }

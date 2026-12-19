@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '../../entry-server';
@@ -300,6 +300,48 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(rectRes.headTags).toContain('BreadcrumbList');
       expect(rectRes.headTags).toContain('TechArticle');
       expect(rectRes.html).toContain('/simulator#circuit=');
+    });
+
+    it('tags SSR SEO tags for deduplication, updates all 11 circuit articles for dark mode, and avoids Feedback button hero overlap', async () => {
+      const homeRes = await render('/');
+      expect(homeRes.headTags).toContain('<title data-ssr-seo="true">');
+      expect(homeRes.headTags).toMatch(/<meta name="description"[^>]*data-ssr-seo="true"/);
+      expect(homeRes.headTags).toMatch(/<link rel="canonical"[^>]*data-ssr-seo="true"/);
+      expect(homeRes.headTags).toContain('<script type="application/ld+json" data-ssr-seo="true">');
+
+      const seoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SEO.tsx'), 'utf8');
+      expect(seoSrc).toContain('data-ssr-seo="true"');
+
+      const feedbackCss = readFileSync(resolve(FRONTEND_ROOT, 'src/components/FeedbackWidget.css'), 'utf8');
+      expect(feedbackCss).toContain('right: 20px;');
+      expect(feedbackCss).not.toMatch(/\.feedback-float-btn\s*\{[^}]*left:\s*24px/s);
+
+      const { getCircuitArticlePalette, getCircuitSimulatorHref } = await import('../circuitArticleTheme');
+      expect(getCircuitArticlePalette(true).heading).toBe('#f8fafc');
+      expect(getCircuitArticlePalette(false).heading).toBe('#0f172a');
+      expect(getCircuitSimulatorHref('lpf')).toContain('/simulator#circuit=');
+      expect(getCircuitSimulatorHref()).toBe('/simulator');
+
+      const circuitsDir = resolve(FRONTEND_ROOT, 'src/pages/circuits');
+      const circuitFiles = readdirSync(circuitsDir).filter((f) => f.endsWith('.tsx'));
+      expect(circuitFiles.length).toBe(11);
+      for (const file of circuitFiles) {
+        const src = readFileSync(resolve(circuitsDir, file), 'utf8');
+        expect(src, `${file} missing getCircuitArticlePalette`).toContain('getCircuitArticlePalette');
+        expect(src, `${file} still contains hardcoded #0f172a`).not.toContain('#0f172a');
+        expect(src, `${file} still contains hardcoded #334155`).not.toContain('#334155');
+        expect(src, `${file} still contains hardcoded #1e293b`).not.toContain('#1e293b');
+      }
+
+      const sitemapXml = readFileSync(resolve(FRONTEND_ROOT, 'public/sitemap.xml'), 'utf8');
+      const marketingSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/routes/marketingRoutes.tsx'), 'utf8');
+      const staticRoutes = [...marketingSrc.matchAll(/<Route path="([^"]+)"/g)]
+        .map((m) => m[1])
+        .filter((r) => !r.includes(':') && r !== '/educators/worksheets' && r !== '/compare/tinkercad-circuits');
+      for (const route of staticRoutes) {
+        const expectedLoc = route === '/' ? 'https://www.nodesimapp.com/</loc>' : `https://www.nodesimapp.com${route}</loc>`;
+        expect(sitemapXml, `Missing canonical route in sitemap.xml: ${route}`).toContain(expectedLoc);
+      }
     });
   });
 });

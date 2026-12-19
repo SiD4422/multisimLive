@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 export interface BreadcrumbItem {
@@ -66,6 +66,16 @@ export default function SEO({
   }
 
   const formattedKeywords = Array.isArray(keywords) ? keywords.join(', ') : keywords;
+
+  // Remove SSR-baked or static template metadata once React 19 client Helmet tags mount
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document
+      .querySelectorAll(
+        '[data-ssr-seo="true"], head title[data-rh="true"], head meta[data-rh="true"], head link[data-rh="true"]',
+      )
+      .forEach((node) => node.remove());
+  }, [normalizedCanonical]);
 
   // Generate BreadcrumbList JSON-LD if breadcrumbs provided
   const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
