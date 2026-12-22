@@ -74,8 +74,8 @@ export function SiteFooter() {
             <li><Link to="/privacy">Privacy</Link></li>
             <li><Link to="/terms">Terms</Link></li>
             <li>
-              <a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer">
-                GitHub
+              <a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer" aria-label="Star NodeSim on GitHub">
+                ★ Star on GitHub
               </a>
             </li>
             <li>

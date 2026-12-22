@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useTheme } from '../contexts/useTheme';
-import { Sun, Moon, Sliders, Play, Activity, Check, Minus } from 'lucide-react';
+import { Sun, Moon, Sliders, Play, Activity, Check, Minus, Star } from 'lucide-react';
 import LandingInteractiveDemo from '../components/LandingInteractiveDemo';
 import { AccountMenu } from '../components/AccountMenu';
 import { SiteFooter } from '../components/SiteFooter';
@@ -148,6 +148,7 @@ export default function LandingPage() {
               <div className="lp-learn-menu" style={{ display: learnOpen ? 'block' : 'none', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', background: '#0d2818', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '8px 0', minWidth: '220px', zIndex: 1000, boxShadow: '0 8px 32px rgba(0,0,0,0.45)', marginTop: '0' }}>
                 <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Community</div>
                 <a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">YouTube Channel</a>
+                <a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item"><Star size={13} color="#eab308" aria-hidden="true" /><span>Star on GitHub</span></a>
                 <div style={{ margin: '6px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }} />
                 <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Inspiration</div>
                 <Link to="/showcase" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">Video Showcase</Link>
@@ -323,6 +324,23 @@ export default function LandingPage() {
               <p style={{ fontSize: '15px', color: 'var(--ink)', fontWeight: 500, lineHeight: 1.5, margin: '0 0 8px' }}>
                 NodeSim compiles the industry-standard <strong style={{ color: '#16a34a' }}>ngspice engine into WebAssembly</strong>. You get desktop-grade transient, AC Bode, and DC sweep accuracy directly in your browser tab.
               </p>
+              <a
+                href="https://github.com/SiD4422/multisimLive"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  color: theme === 'dark' ? '#4ade80' : '#08794B',
+                  textDecoration: 'none',
+                }}
+              >
+                <Star size={14} aria-hidden="true" />
+                <span>Open source (MIT) — Star NodeSim on GitHub →</span>
+              </a>
             </div>
           </div>
         </section>

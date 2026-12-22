@@ -1,6 +1,6 @@
 # Contributing to NodeSim
 
-Thanks for wanting to contribute! NodeSim is built for students by a student — every contribution that makes it more accurate, faster, or easier to use is valuable.
+Thanks for wanting to contribute! NodeSim is built for students by a student — every contribution that makes it more accurate, faster, or easier to use is valuable. All contributors follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 

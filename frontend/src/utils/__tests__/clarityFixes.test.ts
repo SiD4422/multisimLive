@@ -344,4 +344,29 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       }
     });
   });
+
+  describe('Open-source sponsorship & community readiness', () => {
+    it('ships root CODE_OF_CONDUCT.md linked from CONTRIBUTING.md and subtle GitHub Star CTAs', async () => {
+      const cocPath = resolve(REPO_ROOT, 'CODE_OF_CONDUCT.md');
+      expect(existsSync(cocPath)).toBe(true);
+      const coc = readFileSync(cocPath, 'utf8');
+      expect(coc).toContain('Contributor Covenant');
+      expect(coc).toContain('siddharth@nodesimapp.com');
+
+      const contrib = readFileSync(resolve(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+      expect(contrib).toContain('CODE_OF_CONDUCT.md');
+
+      const ssrLanding = await render('/');
+      expect(ssrLanding.html).toContain('https://github.com/SiD4422/multisimLive');
+      expect(ssrLanding.html).toContain('Star NodeSim on GitHub');
+      expect(ssrLanding.html).toContain('Star on GitHub');
+
+      for (const rel of ['src/pages/LandingPage.tsx', 'src/pages/Layout.tsx', 'src/components/SiteFooter.tsx']) {
+        const src = readFileSync(resolve(FRONTEND_ROOT, rel), 'utf8');
+        expect(src).toContain('https://github.com/SiD4422/multisimLive');
+        expect(src).toContain('rel="noopener noreferrer"');
+        expect(src).toContain('Star on GitHub');
+      }
+    });
+  });
 });
