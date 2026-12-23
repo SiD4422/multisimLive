@@ -5,6 +5,7 @@ import { generateNetlist, getComponentPins } from '../netlister';
 import { GRID_SIZE } from '../netlister/utils';
 import { importSpiceNetlist } from '../spiceImporter';
 import { buildCoreSymbolGeometry } from '../../components/symbols/geometry/coreSymbols';
+import { formatRefDes } from '../../components/symbols/symbolGeometryTypes';
 import { PTM_MOSFET_PRESETS, parseMosfet4Spec } from '../../data/ptmModels';
 import { runSpiceSimulationNode } from '../../../scripts/nodeSpiceRunner.mjs';
 import type { SchematicComponent } from '../../store/useSchematicStore';
@@ -32,6 +33,8 @@ describe('4-Terminal IC MOSFET (MosfetN4 / MosfetP4) & PTM BSIM3/BSIM4 Support',
         const geom = buildCoreSymbolGeometry(comp, '#000000');
         expect(geom).not.toBeNull();
         expect(geom!.pins).toHaveLength(4);
+        expect(formatRefDes('MP', 'MosfetP4')).toBe('MP');
+        expect(formatRefDes('MN', 'MosfetN4')).toBe('MN');
 
         const netPins = getComponentPins(comp);
         expect(netPins).toHaveLength(4);

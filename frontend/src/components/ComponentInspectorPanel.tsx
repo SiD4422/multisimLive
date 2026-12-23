@@ -619,7 +619,7 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                 }
                 scheduleLiveResimulation();
               }}
-              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: 'monospace', background: '#fff' }}
+              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: 'monospace', background: '#fff', color: '#111827' }}
             >
               {presets.map((p) => (
                 <option key={p.name} value={p.name}>
@@ -654,7 +654,7 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                   scheduleLiveResimulation();
                 }
               }}
-              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 13, fontFamily: 'monospace', background: '#fff', color: '#111827', boxSizing: 'border-box' }}
             />
           </div>
 
@@ -674,7 +674,7 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                     scheduleLiveResimulation();
                   }
                 }}
-                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', color: '#111827', boxSizing: 'border-box' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -692,7 +692,7 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                     scheduleLiveResimulation();
                   }
                 }}
-                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', color: '#111827', boxSizing: 'border-box' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -708,7 +708,7 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
                   updateComponentProp(comp.id, 'm', v.trim() || undefined);
                   scheduleLiveResimulation();
                 }}
-                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', color: '#111827', boxSizing: 'border-box' }}
               />
             </div>
           </div>

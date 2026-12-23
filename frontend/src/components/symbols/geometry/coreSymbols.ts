@@ -245,8 +245,8 @@ export function buildCoreSymbolGeometry(
       // Pin order strictly matches getComponentPins [G, D, S, B]
       pins = [{ x: 0, y: 0 }, { x: 40, y: 20 }, { x: 40, y: -20 }, { x: 40, y: 0 }];
     }
-    labelOffset = { x: 14, y: -26 };
-    valueOffset = { x: 14, y: 25 };
+    labelOffset = { x: 10, y: -26 };
+    valueOffset = { x: -16, y: 21 };
   }
   else if (type === 'MosfetN' || type === 'MosfetP') {
     paths.push({ data: "M 0 0 L 12 0 M 12 -12 L 12 12", fill: "transparent" });

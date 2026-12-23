@@ -66,8 +66,10 @@ export function createEmptySymbolGeometry(): SymbolPrimitiveGeometry {
 
 /** Format a raw component id (e.g. "r1", "cap3") into a tidy reference designator */
 export function formatRefDes(id: string, type: string): string {
-  // If it already looks like R1 / C2 / U3 just titlecase the first char
+  // If it already looks like R1 / C2 / U3 just uppercase it
   if (/^[a-zA-Z]{1,3}\d+$/.test(id)) return id.toUpperCase();
+  // Preserve short named schematic IDs (e.g. MP, MN, Vdd, Vin, Cl, Rref) instead of collapsing all to M1/V1
+  if (/^[a-zA-Z][a-zA-Z0-9]{0,5}$/.test(id) && type !== 'Ground') return id;
   // Map type → prefix
   const prefixMap: Record<string, string> = {
     Resistor: 'R', Potentiometer: 'R', Load: 'R', Fuse: 'F',
