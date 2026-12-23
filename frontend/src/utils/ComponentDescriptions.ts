@@ -191,6 +191,18 @@ export const componentDescriptions: Record<string, ComponentMetadata> = {
     description: "A P-Channel Enhancement-mode MOSFET. Turns on when the Gate voltage is lower than the Source voltage.",
     parameters: "Uses Level-1 PMOS SPICE model. Default: BSS84."
   },
+  MosfetN4: {
+    title: "4-Terminal IC NMOS (PTM / BSIM)",
+    category: "Semiconductors",
+    description: "Integrated-circuit 4-terminal N-Channel MOSFET exposing independent Gate (G), Drain (D), Source (S), and Bulk/Substrate (B) pins with W/L geometry sizing for VLSI & analog CMOS design.",
+    parameters: "Supports built-in PTM 45nm BSIM4 (LEVEL=54), 180nm BSIM3v3 (LEVEL=49), Level-1, and custom PTM .model decks. Default W=1u, L=45n."
+  },
+  MosfetP4: {
+    title: "4-Terminal IC PMOS (PTM / BSIM)",
+    category: "Semiconductors",
+    description: "Integrated-circuit 4-terminal P-Channel MOSFET exposing independent Gate (G), Drain (D), Source (S), and N-Well Bulk (B) pins with W/L geometry sizing (Source on top for clean CMOS pull-up wiring).",
+    parameters: "Supports built-in PTM 45nm BSIM4 (LEVEL=54), 180nm BSIM3v3 (LEVEL=49), Level-1, and custom PTM .model decks. Default W=2u, L=45n."
+  },
   JFET: {
     title: "Junction FET (N-Channel)",
     category: "Semiconductors",

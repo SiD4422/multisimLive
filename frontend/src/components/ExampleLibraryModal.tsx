@@ -37,6 +37,8 @@ import zenerVoltageRegulator  from '../examples/zener_voltage_regulator.json';
 import fullWaveBridgeRectifier from '../examples/full_wave_bridge_rectifier.json';
 import mosfetInverter         from '../examples/mosfet_inverter.json';
 import seriesResonantConverter from '../examples/series_resonant_converter.json';
+import ptmCmosInverter         from '../examples/ptm_cmos_inverter.json';
+import ptmCmosCurrentMirror    from '../examples/ptm_cmos_current_mirror.json';
 
 // ── Palette (matches site CSS vars) ─────────────────────────────────────────
 const C = {
@@ -63,7 +65,7 @@ const C = {
   info:    '#2563eb',
 };
 
-const CATEGORIES = ['All', 'Lab Packs 🎓', 'Filters', 'Rectifiers', 'Amplifiers', 'Power', 'Switching', 'Sources'];
+const CATEGORIES = ['All', 'Lab Packs 🎓', 'Filters', 'Rectifiers', 'Amplifiers', 'Power', 'Switching', 'CMOS / IC', 'Sources'];
 
 const EXAMPLES = [
   // ── FILTERS ────────────────────────────────────────────────────
@@ -306,6 +308,28 @@ const EXAMPLES = [
     Icon: ToggleRight,
     accent: '#0284c7',
     data: mosfetInverter,
+  },
+
+  // ── CMOS / IC (PTM) ────────────────────────────────────────────
+  {
+    id: 'ptm_cmos_inv', name: 'PTM 45nm CMOS Inverter (BSIM4)', category: 'CMOS / IC',
+    description: '4-terminal BSIM4 45nm complementary CMOS inverter (PMOS W=2u, NMOS W=1u, L=45n) with N-Well and P-Substrate bulk ties.',
+    analysis: 'Transient', analysisColor: '#16a34a',
+    difficulty: 'Intermediate',
+    components: ['IC PMOS 4-Pin', 'IC NMOS 4-Pin', 'PTM 45nm', '20fF Load'],
+    Icon: Cpu,
+    accent: '#059669',
+    data: ptmCmosInverter,
+  },
+  {
+    id: 'ptm_cmos_mirror', name: 'PTM 180nm NMOS Current Mirror', category: 'CMOS / IC',
+    description: '4-terminal BSIM3v3 180nm current mirror with 2:1 W/L sizing (4u/360n vs 2u/360n) and explicit substrate bulk connections.',
+    analysis: 'DC Sweep', analysisColor: C.warning,
+    difficulty: 'Intermediate',
+    components: ['2x IC NMOS 4-Pin', 'PTM 180nm', 'Resistors'],
+    Icon: Layers,
+    accent: '#0d9488',
+    data: ptmCmosCurrentMirror,
   },
 
   // ── SOURCES ────────────────────────────────────────────────────

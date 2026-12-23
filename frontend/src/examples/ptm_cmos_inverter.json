@@ -1,0 +1,312 @@
+{
+  "id": "ptm_cmos_inverter",
+  "name": "PTM 45nm CMOS Inverter (BSIM4)",
+  "description": "4-terminal BSIM4 45nm complementary CMOS inverter (PMOS W=2u, NMOS W=1u, L=45n) with N-Well and P-Substrate bulk ties",
+  "category": "CMOS / IC",
+  "tags": [
+    "CMOS",
+    "PTM",
+    "45nm",
+    "BSIM4",
+    "4-terminal",
+    "inverter"
+  ],
+  "components": [
+    {
+      "id": "Vdd",
+      "type": "DCSource",
+      "position": {
+        "x": 80,
+        "y": 100
+      },
+      "value": "1V",
+      "rotation": 90
+    },
+    {
+      "id": "Vin",
+      "type": "PulseVoltage",
+      "position": {
+        "x": 80,
+        "y": 250
+      },
+      "value": "0 1.0 0 5n 5n 0.5u 1u",
+      "rotation": 90
+    },
+    {
+      "id": "MP",
+      "type": "MosfetP4",
+      "position": {
+        "x": 250,
+        "y": 140
+      },
+      "value": "PTM_45NM_PMOS",
+      "rotation": 0,
+      "props": {
+        "w": "2u",
+        "l": "45n"
+      }
+    },
+    {
+      "id": "MN",
+      "type": "MosfetN4",
+      "position": {
+        "x": 250,
+        "y": 260
+      },
+      "value": "PTM_45NM_NMOS",
+      "rotation": 0,
+      "props": {
+        "w": "1u",
+        "l": "45n"
+      }
+    },
+    {
+      "id": "Cl",
+      "type": "Capacitor",
+      "position": {
+        "x": 430,
+        "y": 180
+      },
+      "value": "20f",
+      "rotation": 90
+    },
+    {
+      "id": "G1",
+      "type": "Ground",
+      "position": {
+        "x": 80,
+        "y": 190
+      },
+      "rotation": 0
+    },
+    {
+      "id": "G2",
+      "type": "Ground",
+      "position": {
+        "x": 80,
+        "y": 340
+      },
+      "rotation": 0
+    },
+    {
+      "id": "G3",
+      "type": "Ground",
+      "position": {
+        "x": 310,
+        "y": 320
+      },
+      "rotation": 0
+    },
+    {
+      "id": "G4",
+      "type": "Ground",
+      "position": {
+        "x": 430,
+        "y": 290
+      },
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "W1",
+      "points": [
+        {
+          "x": 310,
+          "y": 290
+        },
+        {
+          "x": 310,
+          "y": 320
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "points": [
+        {
+          "x": 430,
+          "y": 270
+        },
+        {
+          "x": 430,
+          "y": 290
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "points": [
+        {
+          "x": 80,
+          "y": 100
+        },
+        {
+          "x": 80,
+          "y": 70
+        },
+        {
+          "x": 310,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "points": [
+        {
+          "x": 310,
+          "y": 110
+        },
+        {
+          "x": 310,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "points": [
+        {
+          "x": 310,
+          "y": 140
+        },
+        {
+          "x": 360,
+          "y": 140
+        },
+        {
+          "x": 360,
+          "y": 110
+        },
+        {
+          "x": 310,
+          "y": 110
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "points": [
+        {
+          "x": 310,
+          "y": 260
+        },
+        {
+          "x": 360,
+          "y": 260
+        },
+        {
+          "x": 360,
+          "y": 290
+        },
+        {
+          "x": 310,
+          "y": 290
+        }
+      ]
+    },
+    {
+      "id": "W7",
+      "points": [
+        {
+          "x": 80,
+          "y": 250
+        },
+        {
+          "x": 180,
+          "y": 250
+        },
+        {
+          "x": 180,
+          "y": 140
+        },
+        {
+          "x": 250,
+          "y": 140
+        }
+      ]
+    },
+    {
+      "id": "W8",
+      "points": [
+        {
+          "x": 80,
+          "y": 250
+        },
+        {
+          "x": 180,
+          "y": 250
+        },
+        {
+          "x": 180,
+          "y": 260
+        },
+        {
+          "x": 250,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "W9",
+      "points": [
+        {
+          "x": 310,
+          "y": 170
+        },
+        {
+          "x": 310,
+          "y": 230
+        }
+      ]
+    },
+    {
+      "id": "W10",
+      "points": [
+        {
+          "x": 310,
+          "y": 200
+        },
+        {
+          "x": 430,
+          "y": 200
+        },
+        {
+          "x": 430,
+          "y": 180
+        }
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "id": "PRB1",
+      "position": {
+        "x": 80,
+        "y": 250
+      },
+      "type": "Voltage"
+    },
+    {
+      "id": "PRB2",
+      "position": {
+        "x": 430,
+        "y": 180
+      },
+      "type": "Voltage"
+    }
+  ],
+  "scale": 1,
+  "stagePos": {
+    "x": 0,
+    "y": 0
+  },
+  "analysisMode": "transient",
+  "transientSettings": {
+    "endTime": "2.5u",
+    "step": "5n",
+    "stopTime": "2.5u",
+    "stepSize": "5n"
+  }
+}

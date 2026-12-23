@@ -73,7 +73,7 @@ export function formatRefDes(id: string, type: string): string {
     Resistor: 'R', Potentiometer: 'R', Load: 'R', Fuse: 'F',
     Capacitor: 'C', Inductor: 'L',
     Diode: 'D', LED: 'D', DiodeZener: 'D', DiodeSchottky: 'D',
-    TransistorNPN: 'Q', TransistorPNP: 'Q', MosfetN: 'Q', MosfetP: 'Q',
+    TransistorNPN: 'Q', TransistorPNP: 'Q', MosfetN: 'Q', MosfetP: 'Q', MosfetN4: 'M', MosfetP4: 'M',
     Timer555: 'U', Opamp: 'U', Opamp5: 'U', Comparator: 'U', Opamps: 'U',
     OpampLM358: 'U', OpampTL071: 'U', SchmittTrigger: 'U', InstAmp: 'U',
     VCSwitch: 'S', VCCS: 'G',

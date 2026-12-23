@@ -558,6 +558,9 @@ function Simulator() {
         analysisMode,
       });
       importState(stateJson);
+      if (result.models && Object.keys(result.models).length > 0) {
+        useSchematicStore.getState().addCustomModels(result.models);
+      }
       track('File_Imported', {
         format: isAsc ? 'ltspice_asc' : 'spice_cir',
         componentCount: result.componentCount,

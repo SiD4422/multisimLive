@@ -5,6 +5,7 @@ import { X, Zap, Settings, Activity, ActivitySquare, Timer, Waves, SlidersHorizo
 import { getComponentMetadata } from '../utils/ComponentDescriptions';
 import { parseSpiceToFloat } from '../utils/netlister';
 import { getPinoutStubNote } from '../data/components';
+import { getPresetsForMosfetType, isFourTerminalMosfetType, parseMosfet4Spec } from '../data/ptmModels';
 
 const COMPONENT_DESCRIPTIONS: Record<string, string> = {
   Resistor: 'Two-terminal passive component',
@@ -14,6 +15,9 @@ const COMPONENT_DESCRIPTIONS: Record<string, string> = {
   TransistorNPN: 'NPN bipolar junction transistor',
   TransistorPNP: 'PNP bipolar junction transistor',
   MosfetN: 'N-channel MOSFET switch/amplifier',
+  MosfetP: 'P-channel MOSFET switch/amplifier',
+  MosfetN4: '4-terminal IC NMOS (D, G, S, Bulk) with W/L sizing',
+  MosfetP4: '4-terminal IC PMOS (D, G, S, Bulk) with W/L sizing',
   DCSource: 'Ideal DC voltage source',
   ACSource: 'Sinusoidal AC voltage source',
   Opamp: 'Ideal operational amplifier',
@@ -165,6 +169,8 @@ const DEFAULT_VALUES: Record<string, string> = {
   DiodeZener: '5.1',
   ClockVoltage: '5',
   ClockCurrent: '1m',
+  MosfetN4: 'PTM_45NM_NMOS',
+  MosfetP4: 'PTM_45NM_PMOS',
 };
 
 // ── Field Sub-components ─────────────────────────────────────────────────────
@@ -312,6 +318,16 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
   deleteComponent,
   setIsConfigOpen,
 }) => {
+  const { customModels, updateComponentProp } = useSchematicStore(useShallow((s) => ({
+    customModels: s.customModels,
+    updateComponentProp: s.updateComponentProp,
+  })));
+  const isFourPinMosfet = isFourTerminalMosfetType(activeComponent.type);
+  const initialMosSpec = isFourPinMosfet ? parseMosfet4Spec(activeComponent, customModels) : null;
+  const [mosW, setMosW] = useState<string>(() => (activeComponent.props?.w !== undefined ? String(activeComponent.props.w) : (initialMosSpec?.w || '1u')));
+  const [mosL, setMosL] = useState<string>(() => (activeComponent.props?.l !== undefined ? String(activeComponent.props.l) : (initialMosSpec?.l || '45n')));
+  const [mosM, setMosM] = useState<string>(() => (activeComponent.props?.m !== undefined ? String(activeComponent.props.m) : (initialMosSpec?.m || '1')));
+
   const isRCLType = activeComponent.type === 'Resistor' || activeComponent.type === 'Capacitor' || activeComponent.type === 'Inductor';
   const parsedInitialNum = parseValueWithUnit(activeComponent.value || '').num;
   const parsedInitialFloat = parseFloat(parsedInitialNum);
@@ -565,6 +581,159 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
       : null;
     const showHint = displayHint && displayHint !== fields.main;
     
+    if (isFourPinMosfet) {
+      const comp = activeComponent;
+      const presets = getPresetsForMosfetType(comp.type);
+      const customKeys = Object.keys(customModels);
+      const spec = parseMosfet4Spec(comp, customModels);
+      const modelMissing = !spec.builtinPreset && !spec.customModelKey;
+      const wNum = parseSpiceToFloat(mosW);
+      const lNum = parseSpiceToFloat(mosL);
+      const wlRatio = wNum > 0 && lNum > 0 ? (wNum / lNum).toFixed(2).replace(/\.00$/, '') : null;
+
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label htmlFor="inspector-mos4-preset" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Technology / Model Preset
+            </label>
+            <select
+              id="inspector-mos4-preset"
+              value={presets.some((p) => p.name.toUpperCase() === spec.modelName.toUpperCase())
+                ? spec.modelName.toUpperCase()
+                : spec.customModelKey || '__custom__'}
+              onChange={(e) => {
+                const chosen = e.target.value;
+                if (chosen === '__custom__') return;
+                const foundPreset = presets.find((p) => p.name === chosen);
+                updateField('main', chosen);
+                if (foundPreset) {
+                  setMosW(foundPreset.defaultW);
+                  setMosL(foundPreset.defaultL);
+                  updateComponentProperties(comp.id, {
+                    value: chosen,
+                    props: { ...comp.props, w: foundPreset.defaultW, l: foundPreset.defaultL },
+                  });
+                } else {
+                  updateComponentProperties(comp.id, { value: chosen });
+                }
+                scheduleLiveResimulation();
+              }}
+              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 12, fontFamily: 'monospace', background: '#fff' }}
+            >
+              {presets.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name} — {p.levelLabel}
+                </option>
+              ))}
+              {customKeys.map((ck) => (
+                <option key={`custom_${ck}`} value={ck}>
+                  {ck} — Custom .model
+                </option>
+              ))}
+              {!spec.builtinPreset && !spec.customModelKey && (
+                <option value="__custom__">{spec.modelName} (Custom)</option>
+              )}
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label htmlFor="inspector-mos4-model" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              SPICE Model Name
+            </label>
+            <input
+              id="inspector-mos4-model"
+              type="text"
+              value={fields.main || ''}
+              placeholder={comp.type === 'MosfetP4' ? 'PTM_45NM_PMOS' : 'PTM_45NM_NMOS'}
+              onChange={(e) => {
+                const v = e.target.value;
+                updateField('main', v);
+                if (v.trim()) {
+                  updateComponentProperties(comp.id, { value: v.trim() });
+                  scheduleLiveResimulation();
+                }
+              }}
+              style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '8px 10px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 0.7fr', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label htmlFor="inspector-mos4-w" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Width (W)</label>
+              <input
+                id="inspector-mos4-w"
+                type="text"
+                value={mosW}
+                placeholder="1u"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setMosW(v);
+                  if (v.trim()) {
+                    updateComponentProp(comp.id, 'w', v.trim());
+                    scheduleLiveResimulation();
+                  }
+                }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label htmlFor="inspector-mos4-l" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Length (L)</label>
+              <input
+                id="inspector-mos4-l"
+                type="text"
+                value={mosL}
+                placeholder="45n"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setMosL(v);
+                  if (v.trim()) {
+                    updateComponentProp(comp.id, 'l', v.trim());
+                    scheduleLiveResimulation();
+                  }
+                }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label htmlFor="inspector-mos4-m" style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Mult (M)</label>
+              <input
+                id="inspector-mos4-m"
+                type="text"
+                value={mosM}
+                placeholder="1"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setMosM(v);
+                  updateComponentProp(comp.id, 'm', v.trim() || undefined);
+                  scheduleLiveResimulation();
+                }}
+                style={{ width: '100%', border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 8px', fontSize: 13, fontFamily: 'monospace', background: '#fff', boxSizing: 'border-box' }}
+              />
+            </div>
+          </div>
+
+          <div style={{
+            padding: '8px 10px',
+            borderRadius: 8,
+            fontSize: 11.5,
+            lineHeight: 1.45,
+            background: modelMissing ? '#fffbeb' : '#f0fdf4',
+            border: `1px solid ${modelMissing ? '#fcd34d' : '#bbf7d0'}`,
+            color: modelMissing ? '#92400e' : '#166534',
+          }}>
+            {spec.customModelKey ? (
+              <>Custom SPICE model <strong>{spec.customModelKey}</strong> active{wlRatio ? ` · W/L = ${wlRatio}` : ''}.</>
+            ) : spec.builtinPreset ? (
+              <><strong>{spec.builtinPreset.levelLabel}</strong> · {spec.builtinPreset.technology}{wlRatio ? ` · W/L = ${wlRatio}` : ''}</>
+            ) : (
+              <>Model <strong>{spec.modelName}</strong> not found in Custom SPICE Models yet — paste its <code>.model {spec.modelName} ...</code> deck in Custom Models.</>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     const units = UNIT_OPTIONS[activeComponent.type];
     const parsedRcl = parseValueWithUnit(comp.value || '');
     const passiveSlider = isRCL ? getPassiveSliderSpec(comp.type, rclInput, parsedRcl.unit) : null;

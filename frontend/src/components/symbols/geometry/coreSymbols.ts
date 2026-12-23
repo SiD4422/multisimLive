@@ -219,6 +219,35 @@ export function buildCoreSymbolGeometry(
     labelOffset = { x: 40, y: -20 };
     valueOffset = { x: 40, y: 15 };
   }
+  else if (type === 'MosfetN4' || type === 'MosfetP4') {
+    const isPmos = type === 'MosfetP4';
+    // 4-terminal IC MOSFET (Gate=left, Drain/Source=top-bottom right, independent Bulk=middle right)
+    lines.push({ points: [0, 0, 12, 0] }); // Gate lead
+    lines.push({ points: [12, -12, 12, 12] }); // Insulated gate plate
+    paths.push({ data: "M 16 -12 L 16 -6 M 16 -3 L 16 3 M 16 6 L 16 12", fill: "transparent" }); // Enhancement channel
+    paths.push({ data: "M 40 -20 L 40 -9 L 16 -9", fill: "transparent" }); // Top terminal (D for NMOS, S for PMOS)
+    paths.push({ data: "M 40 20 L 40 9 L 16 9", fill: "transparent" }); // Bottom terminal (S for NMOS, D for PMOS)
+    lines.push({ points: [16, 0, 40, 0] }); // Independent 4th Bulk (B) lead
+
+    if (!isPmos) {
+      // NMOS substrate-to-channel arrow pointing left (inward)
+      paths.push({ data: "M 24 -3 L 17 0 L 24 3 Z", fill: strokeColor });
+      texts.push({ x: 30, y: -18, text: 'D', size: 7, fill: strokeColor });
+      texts.push({ x: 30, y: -9, text: 'B', size: 7, fill: strokeColor });
+      texts.push({ x: 30, y: 11, text: 'S', size: 7, fill: strokeColor });
+      pins = [{ x: 0, y: 0 }, { x: 40, y: -20 }, { x: 40, y: 20 }, { x: 40, y: 0 }];
+    } else {
+      // PMOS channel-to-nwell arrow pointing right (outward)
+      paths.push({ data: "M 21 -3 L 28 0 L 21 3 Z", fill: strokeColor });
+      texts.push({ x: 30, y: -18, text: 'S', size: 7, fill: strokeColor });
+      texts.push({ x: 30, y: -9, text: 'B', size: 7, fill: strokeColor });
+      texts.push({ x: 30, y: 11, text: 'D', size: 7, fill: strokeColor });
+      // Pin order strictly matches getComponentPins [G, D, S, B]
+      pins = [{ x: 0, y: 0 }, { x: 40, y: 20 }, { x: 40, y: -20 }, { x: 40, y: 0 }];
+    }
+    labelOffset = { x: 14, y: -26 };
+    valueOffset = { x: 14, y: 25 };
+  }
   else if (type === 'MosfetN' || type === 'MosfetP') {
     paths.push({ data: "M 0 0 L 12 0 M 12 -12 L 12 12", fill: "transparent" });
     paths.push({ data: "M 16 -12 L 16 -6 M 16 -3 L 16 3 M 16 6 L 16 12", fill: "transparent" });

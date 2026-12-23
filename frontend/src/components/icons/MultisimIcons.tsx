@@ -319,6 +319,30 @@ export const IconMosfetP = ({ size = 24 }: { size?: number }) => (
   </svg>
 );
 
+export const IconMosfetN4 = ({ size = 24 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M 3 12 L 9 12 M 9 6 L 9 18" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 6 L 12 9.5 M 12 10.25 L 12 13.75 M 12 14.5 L 12 18" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 7 L 19 7 L 19 2" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 17 L 19 17 L 19 22" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 12 L 22 12" stroke="#0b7a44" strokeWidth="1.5" />
+    <path d="M 13 12 L 16 10.2 L 16 13.8 Z" fill="#666" />
+    <circle cx="21" cy="12" r="1.4" fill="#0b7a44" />
+  </svg>
+);
+
+export const IconMosfetP4 = ({ size = 24 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M 3 12 L 9 12 M 9 6 L 9 18" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 6 L 12 9.5 M 12 10.25 L 12 13.75 M 12 14.5 L 12 18" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 7 L 19 7 L 19 2" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 17 L 19 17 L 19 22" stroke="#666" strokeWidth="1.5" />
+    <path d="M 12 12 L 22 12" stroke="#0b7a44" strokeWidth="1.5" />
+    <path d="M 14.5 10.2 L 17.5 12 L 14.5 13.8 Z" fill="#666" />
+    <circle cx="21" cy="12" r="1.4" fill="#0b7a44" />
+  </svg>
+);
+
 export const IconJFET = ({ size = 24 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M 4 12 L 12 12 M 12 5 L 12 19" stroke="#666" strokeWidth="1.5" />

@@ -4,7 +4,7 @@ import {
   IconProbeVoltage, IconProbeCurrent,
   IconGround, IconConnector, IconJunction,
   IconACVoltage, IconDCVoltage, IconPulseVoltage, IconACCurrent, IconDCCurrent,
-  IconResistor, IconLoad, IconCapacitor, IconInductor, IconOpamp, IconOpamp3T, IconOpamp5T, IconComparator, IconTimer555, IconDiode, IconDiodeZener, IconDiodeLED, IconBridgeRectifier, IconThyristor, IconOptocoupler, IconTransistor, IconTransistorNPN, IconTransistorPNP, IconMosfetN, IconMosfetP, IconJFET, IconIGBT, IconSwitch,
+  IconResistor, IconLoad, IconCapacitor, IconInductor, IconOpamp, IconOpamp3T, IconOpamp5T, IconComparator, IconTimer555, IconDiode, IconDiodeZener, IconDiodeLED, IconBridgeRectifier, IconThyristor, IconOptocoupler, IconTransistor, IconTransistorNPN, IconTransistorPNP, IconMosfetN, IconMosfetP, IconMosfetN4, IconMosfetP4, IconJFET, IconIGBT, IconSwitch,
   IconPotentiometer, IconFuse, IconTransformer1P1S, IconTransformer1P1S_CT, IconTransformer1P2S, IconTransformer2P1S, IconTransformer2P2S, IconCoupledInductors, 
   IconLossyTransmissionLine, IconLosslessTransmissionLine, IconResistorsPack,
   IconGateAND, IconGateOR, IconGateNOT, IconGateNAND, IconGateNOR, IconGateXOR, IconGateXNOR, IconGateBuffer,
@@ -94,6 +94,10 @@ const ALL_COMPONENTS = [
   { tab: 'Analog', category: 'Transistors', type: 'MosfetN', value: 'IRF540', label: 'NMOS (IRF540)' },
   { tab: 'Analog', category: 'Transistors', type: 'MosfetP', value: 'BSS84', label: 'PMOS (BSS84)' },
   { tab: 'Analog', category: 'Transistors', type: 'MosfetP', value: 'IRF9540', label: 'PMOS (IRF9540)' },
+  { tab: 'Analog', category: 'Transistors', type: 'MosfetN4', value: 'PTM_45NM_NMOS', label: 'IC NMOS 4-Pin (PTM 45nm)' },
+  { tab: 'Analog', category: 'Transistors', type: 'MosfetP4', value: 'PTM_45NM_PMOS', label: 'IC PMOS 4-Pin (PTM 45nm)' },
+  { tab: 'Analog', category: 'Transistors', type: 'MosfetN4', value: 'PTM_180NM_NMOS', label: 'IC NMOS 4-Pin (180nm)' },
+  { tab: 'Analog', category: 'Transistors', type: 'MosfetP4', value: 'PTM_180NM_PMOS', label: 'IC PMOS 4-Pin (180nm)' },
   { tab: 'Analog', category: 'Transistors', type: 'JFET', value: 'J201', label: 'JFET N' },
   { tab: 'Analog', category: 'Transistors', type: 'IGBT', value: 'FGA25N120', label: 'IGBT' },
   { tab: 'Analog', category: 'Transistors', type: 'Phototransistor', value: '', label: 'Phototransistor' },
@@ -216,6 +220,8 @@ const renderIcon = (type: string, sizeOverride?: { width?: number; height?: numb
     case 'TransistorPNP': return <IconTransistorPNP {...props} />;
     case 'MosfetN': return <IconMosfetN {...props} />;
     case 'MosfetP': return <IconMosfetP {...props} />;
+    case 'MosfetN4': return <IconMosfetN4 {...props} />;
+    case 'MosfetP4': return <IconMosfetP4 {...props} />;
     case 'Opamp': return <IconOpamp {...props} />;
     case 'Timer555':
     case 'ic_lm555': return <IconTimer555 {...props} />;

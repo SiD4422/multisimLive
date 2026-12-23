@@ -16,7 +16,7 @@ export interface CommunityCategoryOption {
 export const CURATED_AUTHOR_NAME = 'NodeSim Team';
 export const CURATED_AUTHOR_UID = 'nodesim-team';
 export const CURATED_SEED_PREFIX = 'seed-';
-export const CURATED_COMMUNITY_COUNT = 54;
+export const CURATED_COMMUNITY_COUNT = 57;
 
 export const CURATED_COMMUNITY_CATEGORIES: readonly CommunityCategoryOption[] = [
   { id: 'all', label: 'All' },

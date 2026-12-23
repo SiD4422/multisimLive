@@ -3,7 +3,8 @@
 // topology-ordered coordinates, orthogonal routed wires, Ground symbols,
 // and NetLabel fallbacks ready for useSchematicStore via importState().
 
-import type { SchematicComponent, Wire, Point } from '../store/useSchematicStore';
+import type { SchematicComponent, Wire, Point, ComponentCustomProps } from '../store/useSchematicStore';
+import { findPtmMosfetPreset } from '../data/ptmModels';
 import { getComponentPins } from './netlister/getComponentPins';
 import { isPointOnSegment, PIN_TOLERANCE } from './netlister/utils';
 import { findOrthogonalPath } from './autoRouter';
@@ -52,6 +53,7 @@ export interface ImportResult {
   netLabelCount: number;
   skippedLines: string[];
   analysisCommand?: string;
+  models?: Record<string, string>;
 }
 
 interface ParsedElement {
@@ -60,6 +62,7 @@ interface ParsedElement {
   prefix: string;
   type: string;
   value: string;
+  props?: ComponentCustomProps;
   /** Pin nets aligned strictly with `getComponentPins(comp)` index order. */
   pinNets: string[];
   isSource: boolean;
@@ -297,17 +300,43 @@ function mapSubcktPins(
   return xNodes;
 }
 
+function isKnownDiscreteMosfetModel(modelName: string): boolean {
+  const m = modelName.toUpperCase();
+  return [
+    '2N7000', 'IRF540', 'IRF540N', 'BS170', 'IRF630', 'IRF3205',
+    'BSS84', 'IRF9540', 'IRF9540N', 'IRF9630', 'AO3401',
+  ].some((k) => m.includes(k));
+}
+
+function isIcOrBsimModel(modelName: string, modelDefUpper: string): boolean {
+  if (findPtmMosfetPreset(modelName)) return true;
+  if (/\bLEVEL\s*=\s*(?:49|54|7|8|14|5|6)\b/.test(modelDefUpper)) return true;
+  const m = modelName.toUpperCase();
+  return (
+    m.includes('PTM') ||
+    m.includes('BSIM') ||
+    m.includes('CMOS') ||
+    m.startsWith('IC_') ||
+    m === 'NCH' ||
+    m === 'PCH' ||
+    m === 'NMOS4' ||
+    m === 'PMOS4'
+  );
+}
+
 function parseElements(netlistText: string): {
   elements: ParsedElement[];
   warnings: string[];
   skippedLines: string[];
   analysisCommand?: string;
+  models: Record<string, string>;
 } {
   const warnings: string[] = [];
   const skippedLines: string[] = [];
+  const models: Record<string, string> = {};
   const unfolded = unfoldContinuations(netlistText);
   if (unfolded.length === 0) {
-    return { elements: [], warnings, skippedLines };
+    return { elements: [], warnings, skippedLines, models };
   }
 
   // First non-empty line in SPICE is always the title card (even if it begins with `*`).
@@ -350,7 +379,9 @@ function parseElements(netlistText: string): {
     if (upper.startsWith('.MODEL ')) {
       const m = line.match(/^\.MODEL\s+([^\s]+)\s+([A-Za-z0-9_]+)/i);
       if (m) {
-        modelTypes.set(m[1].toUpperCase(), m[2].toUpperCase());
+        const keyUpper = m[1].toUpperCase();
+        modelTypes.set(keyUpper, m[2].toUpperCase());
+        models[keyUpper] = line;
       }
       continue;
     }
@@ -401,6 +432,7 @@ function parseElements(netlistText: string): {
     let compType: string;
     let value: string;
     let pinNets: string[];
+    let elementProps: ComponentCustomProps | undefined;
 
     if (prefix === 'X') {
       const nonParamTokens = parts.slice(1).filter((t) => !t.includes('='));
@@ -453,20 +485,67 @@ function parseElements(netlistText: string): {
         normalizeNetName(nonParams[2]), // Emitter
       ];
     } else if (prefix === 'M' || prefix === 'J') {
-      // SPICE: Mname nd ng ns [nb] model -> NodeSim: [G, D, S]
+      // SPICE: Mname nd ng ns [nb] model [W=... L=... M=...] -> NodeSim: [G, D, S, (B)]
+      const paramTokens = parts.slice(1).filter((t) => t.includes('='));
       const nonParams = parts.slice(1).filter((t) => !t.includes('='));
       if (nonParams.length < 4) {
         skippedLines.push(line);
         continue;
       }
       const modelName = nonParams[nonParams.length - 1];
-      compType = refineTypeFromModel(prefix, modelName, modelTypes);
+      const baseType = refineTypeFromModel(prefix, modelName, modelTypes);
       value = modelName;
-      pinNets = [
-        normalizeNetName(nonParams[1]), // Gate
-        normalizeNetName(nonParams[0]), // Drain
-        normalizeNetName(nonParams[2]), // Source
-      ];
+      const nd = normalizeNetName(nonParams[0]);
+      const ng = normalizeNetName(nonParams[1]);
+      const ns = normalizeNetName(nonParams[2]);
+
+      if (prefix === 'M') {
+        const hasExplicitBulk = nonParams.length >= 5;
+        const nb = hasExplicitBulk ? normalizeNetName(nonParams[3]) : ns;
+        let wVal: string | undefined;
+        let lVal: string | undefined;
+        let mVal: string | undefined;
+        for (const pTok of paramTokens) {
+          const kv = pTok.match(/^([A-Za-z]+)=([^\s;]+)$/);
+          if (!kv) continue;
+          const pk = kv[1].toUpperCase();
+          if (pk === 'W') wVal = kv[2];
+          else if (pk === 'L') lVal = kv[2];
+          else if (pk === 'M') mVal = kv[2];
+        }
+        const modelDefUpper = (models[modelName.toUpperCase()] || '').toUpperCase();
+        const isPairedDiscrete =
+          upperId.startsWith('M_') &&
+          mosfetRawIds.has(upperId.slice(2)) &&
+          !wVal &&
+          !lVal &&
+          nb === ns &&
+          isKnownDiscreteMosfetModel(modelName);
+        const use4T =
+          !isPairedDiscrete &&
+          (isIcOrBsimModel(modelName, modelDefUpper) ||
+            wVal !== undefined ||
+            lVal !== undefined ||
+            (hasExplicitBulk && nb !== ns));
+
+        if (use4T) {
+          compType = baseType === 'MosfetP' ? 'MosfetP4' : 'MosfetN4';
+          pinNets = [ng, nd, ns, nb];
+          if (wVal || lVal || mVal) {
+            elementProps = {
+              ...(wVal ? { w: wVal } : {}),
+              ...(lVal ? { l: lVal } : {}),
+              ...(mVal ? { m: mVal } : {}),
+            };
+          }
+        } else {
+          compType = baseType;
+          pinNets = [ng, nd, ns];
+        }
+      } else {
+        compType = baseType;
+        pinNets = [ng, nd, ns];
+      }
     } else if (prefix === 'D') {
       if (parts.length < 4) {
         skippedLines.push(line);
@@ -500,12 +579,13 @@ function parseElements(netlistText: string): {
       prefix,
       type: compType,
       value,
+      ...(elementProps ? { props: elementProps } : {}),
       pinNets,
       isSource: prefix === 'V' || prefix === 'I',
     });
   }
 
-  return { elements, warnings, skippedLines, analysisCommand };
+  return { elements, warnings, skippedLines, analysisCommand, models };
 }
 
 function layoutElements(elements: ParsedElement[]): SchematicComponent[] {
@@ -590,6 +670,7 @@ function layoutElements(elements: ParsedElement[]): SchematicComponent[] {
       },
       rotation,
       value: el.value,
+      ...(el.props ? { props: el.props } : {}),
     });
   });
 
@@ -681,7 +762,7 @@ function findFreeOffsetPoint(
  * Ground symbols, and fallback NetLabels so the imported schematic matches the SPICE topology.
  */
 export function importSpiceNetlist(netlistText: string): ImportResult {
-  const { elements, warnings, skippedLines, analysisCommand } = parseElements(netlistText);
+  const { elements, warnings, skippedLines, analysisCommand, models } = parseElements(netlistText);
   if (elements.length === 0) {
     const gnd: SchematicComponent = {
       id: 'GND1',
@@ -699,6 +780,7 @@ export function importSpiceNetlist(netlistText: string): ImportResult {
       netLabelCount: 0,
       skippedLines,
       analysisCommand,
+      ...(Object.keys(models).length > 0 ? { models } : {}),
     };
   }
 
@@ -894,6 +976,7 @@ export function importSpiceNetlist(netlistText: string): ImportResult {
     netLabelCount,
     skippedLines,
     analysisCommand,
+    ...(Object.keys(models).length > 0 ? { models } : {}),
   };
 }
 

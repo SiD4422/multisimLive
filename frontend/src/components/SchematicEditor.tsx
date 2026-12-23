@@ -19,6 +19,7 @@ import { computeWireCrossings } from '../utils/wireCrossings';
 import { CurrentFlowOverlay } from './CurrentFlowOverlay';
 import { InlineQuickEditor } from './InlineQuickEditor';
 import { getPinoutStubNote, standardICLibrary } from '../data/components';
+import { findPtmMosfetPreset, isFourTerminalMosfetType } from '../data/ptmModels';
 
 const SNAP_GRID = 10;
 const VISUAL_GRID = 45;
@@ -562,7 +563,7 @@ export default function SchematicEditor() {
     else if (typeStr === 'Inductor') prefix = 'L';
     else if (typeStr === 'Diode' || typeStr === 'DiodeZener' || typeStr === 'DiodeSchottky' || typeStr === 'LED' || typeStr === 'BridgeRectifier') prefix = 'D';
     else if (typeStr === 'TransistorNPN' || typeStr === 'TransistorPNP' || typeStr === 'IGBT') prefix = 'Q';
-    else if (typeStr === 'MosfetN' || typeStr === 'MosfetP') prefix = 'M';
+    else if (typeStr === 'MosfetN' || typeStr === 'MosfetP' || typeStr === 'MosfetN4' || typeStr === 'MosfetP4') prefix = 'M';
     else if (typeStr === 'JFET') prefix = 'J';
     else if (typeStr === 'SwitchSPST' || typeStr === 'switch_spst' || typeStr === 'SPDTSwitch' || typeStr === 'PushButton' || typeStr === 'Relay') prefix = 'S';
     else if (typeStr.includes('Opamp') || typeStr.includes('Comparator')) prefix = 'U';
@@ -583,13 +584,23 @@ export default function SchematicEditor() {
     }
 
     const libComp = standardICLibrary.find(c => c.id === typeStr);
+    const ptmPreset = isFourTerminalMosfetType(typeStr)
+      ? findPtmMosfetPreset(currentPending.value || (typeStr === 'MosfetP4' ? 'PTM_45NM_PMOS' : 'PTM_45NM_NMOS'))
+      : undefined;
+    const defaultProps = ptmPreset
+      ? { w: ptmPreset.defaultW, l: ptmPreset.defaultL }
+      : isFourTerminalMosfetType(typeStr)
+        ? { w: typeStr === 'MosfetP4' ? '2u' : '1u', l: '45n' }
+        : libComp
+          ? { ...libComp.defaultProps }
+          : undefined;
     addComponent({
       id: `${prefix}${nextNum}`,
       type: typeStr,
       position: placePos,
       value: currentPending.value,
       rotation: 0,
-      props: libComp ? { ...libComp.defaultProps } : undefined,
+      props: defaultProps,
     });
     const stubNote = getPinoutStubNote(typeStr);
     if (stubNote && !hasWarnedPinoutStubRef.current) {

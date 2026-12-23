@@ -7,6 +7,7 @@ import { InteractiveSlider } from './InteractiveSlider';
 import { standardICLibrary } from '../../data/components';
 import { createEmptySymbolGeometry, formatRefDes, type SymbolPrimitiveGeometry } from './symbolGeometryTypes';
 import { buildCoreSymbolGeometry } from './geometry/coreSymbols';
+import { formatMosfet4DisplayValue, isFourTerminalMosfetType } from '../../data/ptmModels';
 import {
   getCachedExtendedSymbolBuilder,
   loadExtendedSymbolBuilder,
@@ -208,7 +209,9 @@ export default function MultisimSymbol({
           const valLocalX = valueOffset.x * 1.5;
           const valLocalY = valueOffset.y * 1.5;
           const refDes = component.label || formatRefDes(component.id, type);
-          const valText = component.value || '';
+          const valText = isFourTerminalMosfetType(type)
+            ? formatMosfet4DisplayValue(component)
+            : (component.value || '');
 
           const simBuffer = useSchematicStore.getState().simulationBuffer;
           let ledGlowColor: string | null = null;

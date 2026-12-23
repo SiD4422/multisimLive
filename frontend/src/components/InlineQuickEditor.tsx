@@ -18,6 +18,8 @@ const QUICK_PRESETS: Record<string, string[]> = {
   ACSource: ['5Vpk 100Hz', '5Vpk 1kHz', '5Vpk 10kHz'],
   ClockVoltage: ['3.3V', '5V'],
   DiodeZener: ['3.3V', '5.1V', '9.1V', '12V'],
+  MosfetN4: ['PTM_45NM_NMOS', 'PTM_180NM_NMOS', 'IC_NMOS_L1'],
+  MosfetP4: ['PTM_45NM_PMOS', 'PTM_180NM_PMOS', 'IC_PMOS_L1'],
 };
 
 function splitSimplePrefix(raw: string): { scalar: string; prefix: string } {

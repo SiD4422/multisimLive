@@ -541,6 +541,26 @@ function buildAnalogCircuits(): CommunityCircuit[] {
     .probeV('Vin', '1')
     .probeV('RL', '1');
 
+  // 18b. PTM 180nm NMOS Current Mirror (BSIM3)
+  const ptmCurrentMirror = new SchematicBuilder()
+    .add('Vdd', 'DCSource', 80, 100, '1.8V', 90)
+    .add('Rref', 'Resistor', 300, 100, '1.5k', 90)
+    .add('M1', 'MosfetN4', 240, 250, 'PTM_180NM_NMOS', 0, { props: { w: '2u', l: '360n' } })
+    .add('Rload', 'Resistor', 520, 100, '500', 90)
+    .add('M2', 'MosfetN4', 460, 250, 'PTM_180NM_NMOS', 0, { props: { w: '4u', l: '360n' } })
+    .gndPin('Vdd', '2', 20)
+    .gndPin('M1', '3', 30)
+    .gndPin('M2', '3', 30)
+    .connectNet({ x: 300, y: 60 }, ['Vdd', '1'], ['Rref', '1'], ['Rload', '1'])
+    .connect('Rref', '2', 'M1', '2')
+    .connect('Rload', '2', 'M2', '2')
+    .wirePts({ x: 240, y: 250 }, { x: 200, y: 250 }, { x: 200, y: 190 }, { x: 300, y: 190 })
+    .wirePts({ x: 460, y: 250 }, { x: 400, y: 250 }, { x: 400, y: 190 }, { x: 300, y: 190 })
+    .connectViaX('M1', '4', 'M1', '3', 350)
+    .connectViaX('M2', '4', 'M2', '3', 570)
+    .probeV('M1', '2')
+    .probeV('M2', '2');
+
   return [
     makeEntry(
       'common-emitter-amplifier',
@@ -614,6 +634,14 @@ function buildAnalogCircuits(): CommunityCircuit[] {
       classAB,
       tran5m,
     ),
+    makeEntry(
+      'ptm-180nm-cmos-current-mirror',
+      'PTM 180nm NMOS Current Mirror (BSIM3)',
+      'analog',
+      '4-terminal BSIM3v3 180nm Widlar/basic current mirror (M2 W=4u vs M1 W=2u, L=360n) with explicit Substrate Bulk ties mirroring 2x reference current.',
+      ptmCurrentMirror,
+      { analysisMode: 'dc', dcSettings: { source: 'Vdd', start: '0', stop: '1.8', step: '0.05' } },
+    ),
   ];
 }
 
@@ -644,6 +672,59 @@ function buildDigitalCircuits(): CommunityCircuit[] {
     .connect('Vin', '1', 'M1', '1', 'hv')
     .probeV('Vin', '1')
     .probeV('M1', '2');
+
+  // 19b. PTM 45nm Complementary CMOS Inverter (BSIM4)
+  const ptmCmosInv = new SchematicBuilder()
+    .add('Vdd', 'DCSource', 80, 100, '1V', 90)
+    .add('Vin', 'PulseVoltage', 80, 250, '0 1.0 0 5n 5n 0.5u 1u', 90)
+    .add('MP', 'MosfetP4', 250, 140, 'PTM_45NM_PMOS', 0, { props: { w: '2u', l: '45n' } })
+    .add('MN', 'MosfetN4', 250, 260, 'PTM_45NM_NMOS', 0, { props: { w: '1u', l: '45n' } })
+    .add('Cl', 'Capacitor', 430, 180, '20f', 90)
+    .gndPin('Vdd', '2', 0)
+    .gndPin('Vin', '2', 0)
+    .gndPin('MN', '3', 30)
+    .gndPin('Cl', '2', 20)
+    .connectNet({ x: 310, y: 70 }, ['Vdd', '1'], ['MP', '3'])
+    .connectViaX('MP', '4', 'MP', '3', 360)
+    .connectViaX('MN', '4', 'MN', '3', 360)
+    .connectViaX('Vin', '1', 'MP', '1', 180)
+    .connectViaX('Vin', '1', 'MN', '1', 180)
+    .connect('MP', '2', 'MN', '2')
+    .wirePts({ x: 310, y: 200 }, { x: 430, y: 200 }, { x: 430, y: 180 })
+    .probeV('Vin', '1')
+    .probeV('Cl', '1');
+
+  // 19c. PTM 45nm CMOS 2-Input NAND Gate (BSIM4, 4-Terminal Body-Biased Stack)
+  const ptmCmosNand2 = new SchematicBuilder()
+    .add('Vdd', 'DCSource', 60, 100, '1V', 90)
+    .add('VA', 'PulseVoltage', 60, 240, '0 1.0 0 5n 5n 0.4u 0.8u', 90)
+    .add('VB', 'PulseVoltage', 60, 380, '0 1.0 0 5n 5n 0.8u 1.6u', 90)
+    .add('MpA', 'MosfetP4', 240, 140, 'PTM_45NM_PMOS', 0, { props: { w: '2u', l: '45n' } })
+    .add('MpB', 'MosfetP4', 410, 140, 'PTM_45NM_PMOS', 0, { props: { w: '2u', l: '45n' } })
+    .add('MnA', 'MosfetN4', 240, 270, 'PTM_45NM_NMOS', 0, { props: { w: '2u', l: '45n' } })
+    .add('MnB', 'MosfetN4', 240, 370, 'PTM_45NM_NMOS', 0, { props: { w: '2u', l: '45n' } })
+    .add('Cl', 'Capacitor', 560, 190, '20f', 90)
+    .gndPin('Vdd', '2', 0)
+    .gndPin('VA', '2', 0)
+    .gndPin('VB', '2', 0)
+    .gndPin('MnB', '3', 30)
+    .gndPin('Cl', '2', 20)
+    .connectNet({ x: 300, y: 70 }, ['Vdd', '1'], ['MpA', '3'], ['MpB', '3'])
+    .connectViaX('MpA', '4', 'MpA', '3', 350)
+    .connectViaX('MpB', '4', 'MpB', '3', 520)
+    .connect('MnA', '3', 'MnB', '2')
+    .wirePts({ x: 300, y: 270 }, { x: 360, y: 270 }, { x: 360, y: 400 }, { x: 300, y: 400 })
+    .connectViaX('MnB', '4', 'MnB', '3', 350)
+    .connectViaX('MpA', '2', 'MnA', '2', 300)
+    .wirePts({ x: 300, y: 200 }, { x: 470, y: 200 }, { x: 470, y: 170 })
+    .wirePts({ x: 470, y: 200 }, { x: 560, y: 200 }, { x: 560, y: 190 })
+    .netLabel('VA', '1', 'IN_A', 20, 0)
+    .netLabel('MpA', '1', 'IN_A', -20, 0)
+    .netLabel('MnA', '1', 'IN_A', -20, 0)
+    .netLabel('VB', '1', 'IN_B', 20, 0)
+    .netLabel('MpB', '1', 'IN_B', -20, 0)
+    .netLabel('MnB', '1', 'IN_B', -20, 0)
+    .probeV('Cl', '1');
 
   // 20. Combinational AND & OR Logic Gates
   const andOrGates = new SchematicBuilder()
@@ -921,6 +1002,22 @@ function buildDigitalCircuits(): CommunityCircuit[] {
       '4-bit asynchronous decade/binary counter (7490) dividing the input clock across QA-QD outputs.',
       bit4Counter,
       tran8m,
+    ),
+    makeEntry(
+      'ptm-45nm-cmos-inverter',
+      'PTM 45nm CMOS Inverter (BSIM4)',
+      'digital',
+      '4-terminal BSIM4 45nm complementary CMOS inverter (PMOS W=2u, NMOS W=1u, L=45n) with separate N-Well and P-Substrate bulk ties.',
+      ptmCmosInv,
+      { analysisMode: 'transient', transientSettings: { endTime: '2.5u', step: '5n' } },
+    ),
+    makeEntry(
+      'ptm-45nm-cmos-nand2',
+      'PTM 45nm CMOS 2-Input NAND Gate',
+      'digital',
+      'Transistor-level 45nm BSIM4 2-input CMOS NAND gate demonstrating parallel PMOS pull-ups and series NMOS pull-downs with shared substrate bulk.',
+      ptmCmosNand2,
+      { analysisMode: 'transient', transientSettings: { endTime: '3.2u', step: '5n' } },
     ),
   ];
 }

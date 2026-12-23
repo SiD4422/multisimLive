@@ -508,6 +508,29 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     ];
   }
 
+  if (comp.type === 'MosfetN4' || comp.type === 'MosfetP4') {
+    const rad = (comp.rotation || 0) * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    // Align strictly with 1.5x-scaled coreSymbols (0,0), (40,±20)->(60,±30), (40,0)->(60,0) on 10px grid.
+    // MosfetN4: Gate(1), Drain(2=top), Source(3=bot), Bulk(4=mid)
+    // MosfetP4: Gate(1), Drain(2=bot), Source(3=top), Bulk(4=mid) — allows VDD top rail without wire crossings
+    const dx = 60;
+    const dyDrain = comp.type === 'MosfetP4' ? 30 : -30;
+    const dySource = comp.type === 'MosfetP4' ? -30 : 30;
+    const rotPt = (lx: number, ly: number) => {
+      const x = comp.position.x + lx * cos - ly * sin;
+      const y = comp.position.y + lx * sin + ly * cos;
+      return { gridNode: toGridNode({ x, y }), p: { x, y } };
+    };
+    return [
+      { id: '1', ...rotPt(0, 0) },        // Gate (G)
+      { id: '2', ...rotPt(dx, dyDrain) }, // Drain (D)
+      { id: '3', ...rotPt(dx, dySource) },// Source (S)
+      { id: '4', ...rotPt(dx, 0) },       // Bulk / Body (B)
+    ];
+  }
+
   if (comp.type === 'TransistorNPN' || comp.type === 'TransistorPNP' || comp.type === 'MosfetN' || comp.type === 'MosfetP' || comp.type === 'JFET' || comp.type === 'IGBT' || comp.type === 'ThyristorSCR' || comp.type === 'Darlington') {
     const rad = (comp.rotation || 0) * Math.PI / 180;
     const cos = Math.cos(rad);

@@ -74,6 +74,8 @@ describe('MultisimSymbol core/extended geometry parity', () => {
       'TransistorPNP',
       'MosfetN',
       'MosfetP',
+      'MosfetN4',
+      'MosfetP4',
       'SwitchSPST',
       'Opamp',
     ];

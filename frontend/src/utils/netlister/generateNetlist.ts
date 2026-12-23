@@ -4,6 +4,7 @@ import { getComponentPins } from './getComponentPins';
 import { toGridNode, isSameGridNode, isPointOnSegment, type NetlistPoint } from './utils';
 import { buildCircuitNetMap } from './buildCircuitNetMap';
 import { getComponentNetlist } from './getComponentNetlist';
+import { isFourTerminalMosfetType, parseMosfet4Spec } from '../../data/ptmModels';
 export function generateNetlist(
   components: SchematicComponent[], 
   wires: Wire[], 
@@ -604,6 +605,23 @@ S_dis DIS GND dis_gate GND SMOD555
       netlist += `Q_${comp.id} ${nodes[1] || '0'} ${nodes[0] || '0'} ${nodes[2] || '0'} ${modelKey}\n`;
       models.add(modelDef);
     }
+    else if (isFourTerminalMosfetType(comp.type)) {
+      const spec = parseMosfet4Spec(comp, customModels);
+      const g = nodes[0] || '0';
+      const d = nodes[1] || '0';
+      const s = nodes[2] || '0';
+      const rawB = nodes[3];
+      const hasExplicitBulk = Boolean(rawB && !rawB.startsWith('NC_'));
+      const b = hasExplicitBulk ? rawB : s;
+      if (!hasExplicitBulk) {
+        netlist += `* Info: ${comp.id} Bulk (B) unconnected; defaulted to Source (${s})\n`;
+      }
+      const mParam = spec.m ? ` M=${spec.m}` : '';
+      netlist += `M_${comp.id} ${d} ${g} ${s} ${b} ${spec.modelName} W=${spec.w} L=${spec.l}${mParam}\n`;
+      if (spec.builtinPreset && !spec.customModelKey) {
+        models.add(spec.builtinPreset.spiceModel);
+      }
+    }
     else if (comp.type === 'MosfetN') {
       const rawVal = (comp.value || '2N7000').toUpperCase();
       // NOTE: Using LEVEL=1 for all MOSFETs — ngspice-wasm does not reliably support
@@ -617,12 +635,20 @@ S_dis DIS GND dis_gate GND SMOD555
         'IRF630':  { mos: '.model IRF630 NMOS (LEVEL=1 VTO=3.8 KP=5.5 RD=0.18 RS=0.01 LAMBDA=0.01 CGSO=8u CGDO=600n)', body: '.model DBODY_IRF630 D (IS=1e-10 BV=200 IBV=25u CJO=250p RS=0.02)' },
         'IRF3205': { mos: '.model IRF3205 NMOS (LEVEL=1 VTO=3.6 KP=14.0 RD=0.005 RS=0.003 LAMBDA=0.01 CGSO=30u CGDO=2.5u)', body: '.model DBODY_IRF3205 D (IS=1e-10 BV=55 IBV=25u CJO=800p RS=0.005)' },
       };
-      const modelKey = Object.keys(nmosParts).find(k => rawVal.includes(k)) || '2N7000';
+      const matchedBuiltin = Object.keys(nmosParts).find(k => rawVal.includes(k));
+      const matchedCustom = !matchedBuiltin
+        ? Object.keys(customModels).find(k => rawVal === k.toUpperCase() || rawVal.includes(k.toUpperCase()))
+        : undefined;
       const d = nodes[1] || '0', g = nodes[0] || '0', s = nodes[2] || '0';
-      netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${modelKey}\n`;
-      netlist += `D_body_${comp.id} ${s} ${d} DBODY_${modelKey}\n`;
-      models.add(nmosParts[modelKey].mos);
-      models.add(nmosParts[modelKey].body);
+      if (matchedCustom) {
+        netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${matchedCustom}\n`;
+      } else {
+        const modelKey = matchedBuiltin || '2N7000';
+        netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${modelKey}\n`;
+        netlist += `D_body_${comp.id} ${s} ${d} DBODY_${modelKey}\n`;
+        models.add(nmosParts[modelKey].mos);
+        models.add(nmosParts[modelKey].body);
+      }
     }
     else if (comp.type === 'MosfetP') {
       const rawVal = (comp.value || 'BSS84').toUpperCase();
@@ -633,12 +659,20 @@ S_dis DIS GND dis_gate GND SMOD555
         'IRF9630': { mos: '.model IRF9630 PMOS (LEVEL=1 VTO=-3.8 KP=3.0 RD=0.4 RS=0.01 LAMBDA=0.01 CGSO=7u CGDO=600n)', body: '.model DBODY_IRF9630 D (IS=1e-10 BV=200 IBV=25u CJO=220p RS=0.03)' },
         'AO3401':  { mos: '.model AO3401 PMOS (LEVEL=1 VTO=-1.4 KP=15m RD=0.1 RS=0.05 LAMBDA=0.01 CGSO=6u CGDO=800n)', body: '.model DBODY_AO3401 D (IS=1e-10 BV=30 IBV=10u CJO=150p RS=0.02)' },
       };
-      const modelKey = Object.keys(pmosParts).find(k => rawVal.includes(k)) || 'BSS84';
+      const matchedBuiltin = Object.keys(pmosParts).find(k => rawVal.includes(k));
+      const matchedCustom = !matchedBuiltin
+        ? Object.keys(customModels).find(k => rawVal === k.toUpperCase() || rawVal.includes(k.toUpperCase()))
+        : undefined;
       const d = nodes[1] || '0', g = nodes[0] || '0', s = nodes[2] || '0';
-      netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${modelKey}\n`;
-      netlist += `D_body_${comp.id} ${d} ${s} DBODY_${modelKey}\n`;
-      models.add(pmosParts[modelKey].mos);
-      models.add(pmosParts[modelKey].body);
+      if (matchedCustom) {
+        netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${matchedCustom}\n`;
+      } else {
+        const modelKey = matchedBuiltin || 'BSS84';
+        netlist += `M_${comp.id} ${d} ${g} ${s} ${s} ${modelKey}\n`;
+        netlist += `D_body_${comp.id} ${d} ${s} DBODY_${modelKey}\n`;
+        models.add(pmosParts[modelKey].mos);
+        models.add(pmosParts[modelKey].body);
+      }
     }
     else if (comp.type === 'JFET') {
       const rawVal = (comp.value || 'J201').toUpperCase();
@@ -1007,10 +1041,12 @@ S_dis DIS GND dis_gate GND SMOD555
   // Inject custom models — override any built-in definition with the same name
   for (const [name, def] of Object.entries(customModels)) {
     // Only inject if the model name is actually referenced in the netlist
-    if (netlist.includes(name)) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const refRegex = new RegExp(`(?:^|[\\s(])${escaped}(?=$|[\\s)])`, 'im');
+    if (refRegex.test(netlist)) {
       // Remove any existing built-in model with this name, then add custom
       for (const existing of [...models]) {
-        if (existing.toUpperCase().includes(name.toUpperCase())) {
+        if (new RegExp(`^\\s*\\.(?:model|subckt)\\s+${escaped}(?=$|\\s)`, 'im').test(existing)) {
           models.delete(existing);
         }
       }
