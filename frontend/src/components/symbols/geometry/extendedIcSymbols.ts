@@ -2336,9 +2336,6 @@ export function buildExtendedSymbolGeometry(
     pins = [{x:-30,y:0},{x:30,y:0}];
     labelOffset = { x: 0, y: 28 };
     valueOffset = { x: 0, y: 40 };
-  } else if (type === 'ic_tl082' || type === 'ic_tl072' || type === 'ic_lm833' || type === 'ic_lf353') {
-    // Removed standalone duplicate dual-opamp branch — merged into shared dual-opamp builder with ic_opa2134 above
-    return null;
 
   } else if (type === 'ic_tl084') {
     // TL084 Quad Op-Amp box DIP14

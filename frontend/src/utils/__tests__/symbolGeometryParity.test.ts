@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { standardICLibrary } from '../../data/components';
-import { ALL_COMPONENTS } from '../../components/ComponentPalette';
+import { ALL_COMPONENTS, standardICLibrary } from '../../data/components';
 import type { SchematicComponent } from '../../store/useSchematicStore';
 import { getComponentPins } from '../netlister';
 import { PIN_TOLERANCE } from '../netlister/utils';

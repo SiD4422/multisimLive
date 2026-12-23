@@ -40,7 +40,7 @@ async function runStrictSpice(netlist: string): Promise<StrictSpiceResult> {
 
   const args = ['ngspice', '-b', '/sim.cir'];
   const sp = mod.__emscripten_stack_get_current?.() ?? mod.stackSave?.() ?? 0;
-  let exitCode = 1;
+  let exitCode: number;
   try {
     const ptrs = args.map((a) => {
       const p = mod.__emscripten_stack_alloc(a.length + 1);
@@ -63,7 +63,7 @@ async function runStrictSpice(netlist: string): Promise<StrictSpiceResult> {
     else if (mod.stackRestore) mod.stackRestore(sp);
   }
 
-  let raw = '';
+  let raw: string;
   try {
     raw = mod.FS.readFile('/output.raw', { encoding: 'utf8' });
   } catch {
