@@ -107,7 +107,7 @@ const ComponentsPage: React.FC = () => {
         canonical="https://www.nodesimapp.com/components"
       />
 
-      <main className="max-w-7xl mx-auto px-4 py-12 text-gray-100">
+      <div className="max-w-7xl mx-auto px-4 py-12 text-gray-100">
         {/* Breadcrumb */}
         <nav className="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-cyan-400">Home</Link>
@@ -256,7 +256,7 @@ const ComponentsPage: React.FC = () => {
             Open Simulator Free →
           </Link>
         </section>
-      </main>
+      </div>
     </>
   );
 };

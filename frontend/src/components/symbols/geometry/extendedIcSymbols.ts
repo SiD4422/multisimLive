@@ -16,20 +16,20 @@ export function buildExtendedSymbolGeometry(
     // Triangle op-amp body with 5 pins (IN+, IN-, VCC, VEE, OUT)
     paths.push({ data: "M 10 -25 L 50 0 L 10 25 Z", fill: "#fff" });
     // IN+ lead
-    paths.push({ data: "M 0 -15 L 10 -15 M 13 -15 L 17 -15 M 15 -17 L 15 -13", fill: "transparent" });
+    paths.push({ data: "M -15 -15 L 10 -15 M 13 -15 L 17 -15 M 15 -17 L 15 -13", fill: "transparent" });
     // IN- lead
-    paths.push({ data: "M 0 15 L 10 15 M 13 15 L 17 15", fill: "transparent" });
+    paths.push({ data: "M -15 15 L 10 15 M 13 15 L 17 15", fill: "transparent" });
     // OUT lead
     paths.push({ data: "M 50 0 L 60 0", fill: "transparent" });
     // VCC stub (top) and VEE stub (bottom)
-    paths.push({ data: "M 40 -10 L 40 -35 M 40 10 L 40 35", fill: "transparent" });
+    paths.push({ data: "M 30 -12.5 L 30 -35 M 30 12.5 L 30 35", fill: "transparent" });
     texts.push({ text: 'LM741', x: 12, y: -2, size: 8, fill: '#333' });
     pins = [
-      { x: 0, y: -15 }, // INP
-      { x: 0, y:  15 }, // INM
-      { x: 40, y: -35 }, // VCC
-      { x: 40, y:  35 }, // VEE
-      { x: 60, y:   0 }, // OUT
+      { x: -15, y: -15 }, // INP
+      { x: -15, y:  15 }, // INM
+      { x:  30, y: -35 }, // VCC
+      { x:  30, y:  35 }, // VEE
+      { x:  60, y:   0 }, // OUT
     ];
     labelOffset = { x: 25, y: -48 };
     valueOffset = { x: 25, y: 42 };
@@ -110,25 +110,27 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [60,  15, 75,  15] });
     texts.push({ text: 'Q',  x: 42, y: -19, size: 8 });
     texts.push({ text: '/Q', x: 42, y:  11, size: 8 });
-    // Bottom /CLR
-    lines.push({ points: [30, 40, 30, 50] });
-    texts.push({ text: '/CLR', x: 18, y: 32, size: 7 });
-    // Supply stubs
-    lines.push({ points: [30, -40, 30, -50] });
+    // Bottom /CLR and GND separated to avoid PIN_TOLERANCE self-short
+    lines.push({ points: [20, 40, 20, 60] });
+    texts.push({ text: '/CLR', x: 10, y: 31, size: 7 });
+    lines.push({ points: [40, 40, 40, 60] });
+    texts.push({ text: 'GND', x: 33, y: 31, size: 7 });
+    // Supply stub
+    lines.push({ points: [30, -40, 30, -55] });
     texts.push({ text: 'VCC', x: 21, y: -36, size: 7 });
     texts.push({ text: '7474', x: 18, y:  -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -20 }, // D
       { x: -15, y:   0 }, // CLK
       { x: -15, y:  20 }, // /PRE
-      { x:  30, y:  50 }, // /CLR
+      { x:  20, y:  60 }, // /CLR
       { x:  75, y: -15 }, // Q
       { x:  75, y:  15 }, // /Q
-      { x:  30, y: -50 }, // VCC
-      { x:  30, y:  50 }, // GND (same as /CLR lead end — user connects GND here)
+      { x:  30, y: -55 }, // VCC
+      { x:  40, y:  60 }, // GND
     ];
-    labelOffset = { x: 30, y: -62 };
-    valueOffset = { x: 30, y: 62 };
+    labelOffset = { x: 30, y: -67 };
+    valueOffset = { x: 30, y: 72 };
   }
   // --- L293D MOTOR DRIVER ---
   else if (type === 'ic_l293d') {
@@ -146,11 +148,12 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [60,   0, 75,   0] });
     texts.push({ text: 'OUT1', x: 30, y: -24, size: 7 });
     texts.push({ text: 'OUT2', x: 30, y:  -4, size: 7 });
-    // Supply stubs
-    lines.push({ points: [30, -50, 30, -60] });
+    // Supply stubs (VCC1 & VCC2 separated on top edge)
+    lines.push({ points: [20, -50, 20, -60] });
+    lines.push({ points: [40, -50, 40, -60] });
     lines.push({ points: [30,  50, 30,  60] });
-    texts.push({ text: 'VCC1', x: 18, y: -46, size: 7 });
-    texts.push({ text: 'VCC2', x: 18, y:  20, size: 7 });
+    texts.push({ text: 'VCC1', x:  6, y: -46, size: 6 });
+    texts.push({ text: 'VCC2', x: 34, y: -46, size: 6 });
     texts.push({ text: 'GND',  x: 20, y:  38, size: 7 });
     texts.push({ text: 'L293D', x: 14, y:  -4, size: 9, fill: '#333' });
     pins = [
@@ -159,8 +162,8 @@ export function buildExtendedSymbolGeometry(
       { x:  75, y: -20 }, // OUT1
       { x:  75, y:   0 }, // OUT2
       { x: -15, y:   0 }, // IN2
-      { x:  30, y: -60 }, // VCC1
-      { x:  30, y: -60 }, // VCC2 (tied together visually)
+      { x:  20, y: -60 }, // VCC1
+      { x:  40, y: -60 }, // VCC2
       { x:  30, y:  60 }, // GND
     ];
     labelOffset = { x: 30, y: -72 };
@@ -220,39 +223,38 @@ export function buildExtendedSymbolGeometry(
   // --- SPDT RELAY ---
   else if (type === 'relay_spdt') {
     // Coil (left rectangle)
-    paths.push({ data: "M -28 -10 L -8 -10 L -8 10 L -28 10 Z", fill: "#fff" });
+    paths.push({ data: "M -14 -10 L 6 -10 L 6 10 L -14 10 Z", fill: "#fff" });
     // Coil leads
-    lines.push({ points: [-38, -15, -28, -15] });  // COIL+
-    lines.push({ points: [-38,  15, -28,  15] });  // COIL-
-    // Coil internal symbol (small horizontal lines)
+    lines.push({ points: [-20, -15, -14, -15] });  // COIL+
+    lines.push({ points: [-20,  15, -14,  15] });  // COIL-
+    // Coil internal symbol (small vertical lines)
     for (let i = 0; i < 3; i++) {
-      lines.push({ points: [-25 + i*6, -10, -25 + i*6, 10] });
+      lines.push({ points: [-10 + i*6, -10, -10 + i*6, 10] });
     }
-    texts.push({ text: '+', x: -37, y: -20, size: 8, fill: '#555' });
-    texts.push({ text: '−', x: -37, y:  10, size: 9, fill: '#555' });
-    // Armature pivot dot
-    circles.push({ x: 8, y: 0, r: 2, fill: strokeColor });
-    // COM lead (centre)
-    lines.push({ points: [8, 0, 30, 0] });
+    texts.push({ text: '+', x: -19, y: -25, size: 8, fill: '#555' });
+    texts.push({ text: '−', x: -19, y:  17, size: 9, fill: '#555' });
+    // Armature pivot dot & COM lead
+    circles.push({ x: 14, y: 0, r: 2, fill: strokeColor });
+    lines.push({ points: [14, 0, 60, 0] });
     // NO contact (above) — switch lever open
-    lines.push({ points: [30, -20, 55, -20] });
-    lines.push({ points: [30,  0,  50, -16] }); // lever
-    circles.push({ x: 30, y: -20, r: 2, fill: "transparent" });
+    lines.push({ points: [35, -20, 60, -20] });
+    lines.push({ points: [24,  0,  50, -16] }); // lever
+    circles.push({ x: 35, y: -20, r: 2, fill: "transparent" });
     // NC contact (below) — normally closed
-    lines.push({ points: [30, 20, 55, 20] });
-    circles.push({ x: 30, y: 20, r: 2, fill: "transparent" });
-    texts.push({ text: 'NO', x: 57, y: -25, size: 8, fill: '#22c55e' });
-    texts.push({ text: 'NC', x: 57, y:  15, size: 8, fill: '#ef4444' });
-    texts.push({ text: 'COM', x: 56, y: -5, size: 7, fill: '#555' });
+    lines.push({ points: [35, 20, 60, 20] });
+    circles.push({ x: 35, y: 20, r: 2, fill: "transparent" });
+    texts.push({ text: 'NO',  x: 42, y: -29, size: 8, fill: '#22c55e' });
+    texts.push({ text: 'NC',  x: 42, y:  22, size: 8, fill: '#ef4444' });
+    texts.push({ text: 'COM', x: 38, y:  -9, size: 7, fill: '#555' });
     pins = [
-      { x: -38, y: -15 }, // COIL+
-      { x: -38, y:  15 }, // COIL-
-      { x:  55, y:   0 }, // COM
-      { x:  55, y: -20 }, // NO
-      { x:  55, y:  20 }, // NC
+      { x: -20, y: -15 }, // COIL+
+      { x: -20, y:  15 }, // COIL-
+      { x:  60, y:   0 }, // COM
+      { x:  60, y: -20 }, // NO
+      { x:  60, y:  20 }, // NC
     ];
-    labelOffset = { x: 5, y: -35 };
-    valueOffset = { x: 5, y: 35 };
+    labelOffset = { x: 20, y: -35 };
+    valueOffset = { x: 20, y: 35 };
   }
   // --- LM386 AUDIO AMPLIFIER ---
   else if (type === 'ic_lm386') {
@@ -262,25 +264,25 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [-15,   0, 0,   0] }); // IN-
     lines.push({ points: [ 60,   0, 75,   0] }); // OUT
     lines.push({ points: [ 30, -38, 30, -45] }); // VS
-    lines.push({ points: [ 30,  38, 30,  45] }); // GND
-    lines.push({ points: [ 30,  25, 30,  38] }); // GAIN stub
+    lines.push({ points: [ 40,  38, 40,  50] }); // GND
+    lines.push({ points: [ 20,  38, 20,  50] }); // GAIN
     texts.push({ text: 'IN+',  x: 3,  y: -24, size: 7 });
     texts.push({ text: 'IN-',  x: 3,  y:  -4, size: 7 });
     texts.push({ text: 'OUT',  x: 38, y:  -4, size: 7 });
     texts.push({ text: 'VS',   x: 21, y: -34, size: 7 });
-    texts.push({ text: 'GND',  x: 18, y:  22, size: 7 });
-    texts.push({ text: 'GAIN', x: 18, y:  14, size: 7 });
+    texts.push({ text: 'GND',  x: 33, y:  28, size: 6 });
+    texts.push({ text: 'GAIN', x:  6, y:  28, size: 6 });
     texts.push({ text: 'LM386', x: 14, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -20 }, // INP
       { x: -15, y:   0 }, // INM
       { x:  30, y: -45 }, // VS
-      { x:  30, y:  45 }, // GND
+      { x:  40, y:  50 }, // GND
       { x:  75, y:   0 }, // OUT
-      { x:  30, y:  38 }, // GAIN
+      { x:  20, y:  50 }, // GAIN
     ];
     labelOffset = { x: 30, y: -58 };
-    valueOffset = { x: 30, y: 58 };
+    valueOffset = { x: 30, y: 63 };
   }
   // --- LM393 DUAL COMPARATOR ---
   else if (type === 'ic_lm393') {
@@ -337,15 +339,15 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'QC', x: 38, y:  -4, size: 7 });
     texts.push({ text: 'QD', x: 38, y:  11, size: 7 });
     // Supply
-    lines.push({ points: [30, -45, 30, -55] });
-    lines.push({ points: [30,  45, 30,  55] });
+    lines.push({ points: [30, -45, 30, -50] });
+    lines.push({ points: [30,  45, 30,  50] });
     texts.push({ text: 'VCC', x: 21, y: -41, size: 7 });
     texts.push({ text: 'GND', x: 21, y:  34, size: 7 });
     texts.push({ text: '7490', x: 18, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -30 }, { x: -15, y: -15 }, { x: -15, y: 0 }, { x: -15, y: 15 },
       { x: 75, y: -30 }, { x: 75, y: -15 }, { x: 75, y: 0 }, { x: 75, y: 15 },
-      { x: 30, y: -55 }, { x: 30, y: 55 }
+      { x: 30, y: -50 }, { x: 30, y: 50 }
     ];
     labelOffset = { x: 30, y: -68 };
     valueOffset = { x: 30, y: 68 };
@@ -366,15 +368,15 @@ export function buildExtendedSymbolGeometry(
       texts.push({ text: lbl, x: 38, y: uln_ys[i] - 4, size: 7 });
     });
     // Supply
-    lines.push({ points: [30, -45, 30, -55] }); // COM
-    lines.push({ points: [30,  45, 30,  55] }); // GND
+    lines.push({ points: [30, -45, 30, -50] }); // COM
+    lines.push({ points: [30,  45, 30,  50] }); // GND
     texts.push({ text: 'COM', x: 18, y: -41, size: 7 });
     texts.push({ text: 'GND', x: 21, y:  34, size: 7 });
     texts.push({ text: 'ULN2003', x: 9, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -30 }, { x: -15, y: -15 }, { x: -15, y: 0 }, { x: -15, y: 15 },
       { x: 75, y: -30 }, { x: 75, y: -15 }, { x: 75, y: 0 }, { x: 75, y: 15 },
-      { x: 30, y: -55 }, { x: 30, y: 55 }
+      { x: 30, y: -50 }, { x: 30, y: 50 }
     ];
     labelOffset = { x: 30, y: -68 };
     valueOffset = { x: 30, y: 68 };
@@ -394,8 +396,8 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [60, 25, 75, 25] });
     texts.push({ text: 'Q7S', x: 38, y: 21, size: 7 });
     // Supply
-    lines.push({ points: [30, -45, 30, -55] });
-    lines.push({ points: [30,  45, 30,  55] });
+    lines.push({ points: [30, -45, 30, -50] });
+    lines.push({ points: [30,  45, 30,  50] });
     texts.push({ text: 'VCC', x: 21, y: -41, size: 7 });
     texts.push({ text: 'GND', x: 21, y:  34, size: 7 });
     texts.push({ text: '74HC595', x: 8, y: -4, size: 9, fill: '#333' });
@@ -403,7 +405,7 @@ export function buildExtendedSymbolGeometry(
       { x: -15, y: -35 }, { x: -15, y: -20 }, { x: -15, y: -5 },
       { x: -15, y:  10 }, { x: -15, y:  25 },
       { x: 75, y: 25 },
-      { x: 30, y: -55 }, { x: 30, y: 55 }
+      { x: 30, y: -50 }, { x: 30, y: 50 }
     ];
     labelOffset = { x: 30, y: -68 };
     valueOffset = { x: 30, y: 68 };
@@ -452,8 +454,8 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [60, y as number, 75, y as number] });
       texts.push({ text: lbl as string, x: 40, y: (y as number) - 4, size: 8 });
     });
-    lines.push({ points: [30, -50, 30, -60] });
-    lines.push({ points: [30,  50, 30,  60] });
+    lines.push({ points: [30, -50, 30, -55] });
+    lines.push({ points: [30,  50, 30,  55] });
     texts.push({ text: 'VCC', x: 21, y: -46, size: 7 });
     texts.push({ text: 'GND', x: 21, y:  38, size: 7 });
     texts.push({ text: '7447', x: 18, y: -4, size: 9, fill: '#333' });
@@ -461,7 +463,7 @@ export function buildExtendedSymbolGeometry(
       { x: -15, y: -35 }, { x: -15, y: -20 }, { x: -15, y: -5 }, { x: -15, y: 10 },
       { x: 75, y: -35 }, { x: 75, y: -22 }, { x: 75, y: -9 },
       { x: 75, y: 4 }, { x: 75, y: 17 }, { x: 75, y: 30 }, { x: 75, y: 43 },
-      { x: 30, y: -60 }, { x: 30, y: 60 }
+      { x: 30, y: -55 }, { x: 30, y: 55 }
     ];
     labelOffset = { x: 30, y: -72 };
     valueOffset = { x: 30, y: 72 };
@@ -505,15 +507,15 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [60, y as number, 75, y as number] });
       texts.push({ text: lbl as string, x: 32, y: (y as number) - 4, size: 6 });
     });
-    lines.push({ points: [30, -45, 30, -55] });
-    lines.push({ points: [30,  45, 30,  55] });
+    lines.push({ points: [30, -45, 30, -50] });
+    lines.push({ points: [30,  45, 30,  50] });
     texts.push({ text: 'VCC', x: 21, y: -41, size: 7 });
     texts.push({ text: 'GND', x: 21, y:  33, size: 7 });
     texts.push({ text: 'MAX232', x: 12, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -30 }, { x: -15, y: -15 }, { x: -15, y: 0 }, { x: -15, y: 15 },
       { x: 75, y: -30 }, { x: 75, y: -15 }, { x: 75, y: 0 }, { x: 75, y: 15 },
-      { x: 30, y: -55 }, { x: 30, y: 55 }
+      { x: 30, y: -50 }, { x: 30, y: 50 }
     ];
     labelOffset = { x: 30, y: -68 };
     valueOffset = { x: 30, y: 68 };
@@ -547,22 +549,22 @@ export function buildExtendedSymbolGeometry(
     // IN+, IN-
     lines.push({ points: [-15,-20, 0,-20] }); texts.push({ text: 'IN+', x: 2, y:-24, size: 7 });
     lines.push({ points: [-15, 20, 0, 20] }); texts.push({ text: 'IN-', x: 2, y: 16, size: 7 });
-    // RG pins (top/bottom for external gain resistor)
-    lines.push({ points: [30,-45,30,-55] }); texts.push({ text: 'RG1', x: 18, y:-51, size: 7 });
-    lines.push({ points: [30, 45,30, 55] }); texts.push({ text: 'RG2', x: 18, y: 40, size: 7 });
+    // RG1/RG2 (x=20) & VS+/VS- (x=40) separated on top/bottom
+    lines.push({ points: [20,-45,20,-60] }); texts.push({ text: 'RG1', x:  8, y:-40, size: 6 });
+    lines.push({ points: [20, 45,20, 60] }); texts.push({ text: 'RG2', x:  8, y: 31, size: 6 });
+    lines.push({ points: [40,-45,40,-60] }); texts.push({ text: 'VS+', x: 34, y:-40, size: 6 });
+    lines.push({ points: [40, 45,40, 60] }); texts.push({ text: 'VS-', x: 34, y: 31, size: 6 });
     // REF, OUT
     lines.push({ points: [60, 20,75, 20] }); texts.push({ text: 'REF', x: 38, y: 16, size: 7 });
     lines.push({ points: [60,-20,75,-20] }); texts.push({ text: 'OUT', x: 38, y:-24, size: 7 });
-    // VS+/VS- supply stubs inside body
-    texts.push({ text: 'VS+', x: 21, y:-36, size: 7 }); texts.push({ text: 'VS-', x: 21, y: 26, size: 7 });
     texts.push({ text: 'AD620', x: 14, y: -4, size: 9, fill: '#333' });
     // G= annotation
     texts.push({ text: 'G=1+49k/Rg', x: 5, y: 8, size: 6, fill: '#888' });
     pins = [
       { x: -15, y: -20 }, { x: -15, y: 20 },
-      { x:  30, y: -55 }, { x:  30, y: 55 },
+      { x:  20, y: -60 }, { x:  20, y: 60 },
       { x:  75, y:  20 }, { x:  75, y: -20 },
-      { x:  30, y: -55 }, { x:  30, y: 55 }
+      { x:  40, y: -60 }, { x:  40, y: 60 }
     ];
     labelOffset = { x: 30, y: -68 }; valueOffset = { x: 30, y: 68 };
   }
@@ -596,8 +598,8 @@ export function buildExtendedSymbolGeometry(
   }
   // --- CD4017 JOHNSON DECADE COUNTER ---
   else if (type === 'ic_cd4017') {
-    paths.push({ data: "M 0 -50 L 60 -50 L 60 50 L 0 50 Z", fill: "#fff" });
-    paths.push({ data: "M 25 -50 A 5 5 0 0 0 35 -50", fill: "transparent" });
+    paths.push({ data: "M 0 -42 L 60 -42 L 60 42 L 0 42 Z", fill: "#fff" });
+    paths.push({ data: "M 25 -42 A 5 5 0 0 0 35 -42", fill: "transparent" });
     // Left pins
     [['CLK',-35],['CLKINH',-20],['RST',-5]].forEach(([lbl, y]) => {
       lines.push({ points: [-15, y as number, 0, y as number] });
@@ -608,42 +610,44 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [60, y as number, 75, y as number] });
       texts.push({ text: lbl as string, x: 40, y: (y as number) - 4, size: 7 });
     });
-    lines.push({ points: [30,-50,30,-60] }); lines.push({ points: [30, 50,30, 60] });
-    texts.push({ text: 'VDD', x: 21, y:-46, size: 7 }); texts.push({ text: 'VSS', x: 21, y: 38, size: 7 });
+    lines.push({ points: [30,-42,30,-50] }); lines.push({ points: [30, 42,30, 50] });
+    texts.push({ text: 'VDD', x: 21, y:-38, size: 7 }); texts.push({ text: 'VSS', x: 21, y: 31, size: 7 });
     texts.push({ text: 'CD4017', x: 10, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y: -35 }, { x: -15, y: -20 }, { x: -15, y: -5 },
       { x: 75, y: -35 }, { x: 75, y: -22 }, { x: 75, y: -9 },
       { x: 75, y:   4 }, { x: 75, y:  17 }, { x: 75, y:  30 },
-      { x: 30, y: -60 }, { x: 30, y:  60 }
+      { x: 30, y: -50 }, { x: 30, y:  50 }
     ];
-    labelOffset = { x: 30, y: -72 }; valueOffset = { x: 30, y: 72 };
+    labelOffset = { x: 30, y: -62 }; valueOffset = { x: 30, y: 62 };
   }
   // --- 4N35 OPTOCOUPLER ---
   else if (type === 'optocoupler_4n35') {
     // Outer box
-    paths.push({ data: "M -28 -25 L 38 -25 L 38 25 L -28 25 Z", fill: "#fff" });
-    // LED left side
-    paths.push({ data: "M -18 -15 L -10 -7 L -18 1 Z", fill: strokeColor });
-    lines.push({ points: [-10, -15, -10, 1] }); // Cathode bar
-    lines.push({ points: [-38, -15, -18, -15] }); // Anode lead (A)
-    lines.push({ points: [-38,   1, -10,   1] }); // Cathode lead (K)
+    paths.push({ data: "M -10 -25 L 40 -25 L 40 25 L -10 25 Z", fill: "#fff" });
+    // LED left side (vertical diode from A(-20,-15) to K(-20,15))
+    lines.push({ points: [-20, -15, 0, -15] });
+    lines.push({ points: [  0, -15, 0,  -5] });
+    paths.push({ data: "M -5 -5 L 5 -5 L 0 5 Z", fill: strokeColor });
+    lines.push({ points: [ -5,   5, 5,   5] });
+    lines.push({ points: [  0,   5, 0,  15] });
+    lines.push({ points: [-20,  15, 0,  15] });
     // Light arrows right
-    paths.push({ data: "M -4 -13 L 4 -7 M 4 -7 L 1 -7 M 4 -7 L 4 -10", fill: "transparent" });
-    paths.push({ data: "M -4 -9  L 4 -3 M 4 -3 L 1 -3 M 4 -3 L 4 -6",  fill: "transparent" });
-    // Phototransistor right side
-    lines.push({ points: [16, -15, 16, 15] }); // Base
-    lines.push({ points: [16,  -10, 26, -14] }); // Collector angle
-    lines.push({ points: [26, -14, 26, -25] }); // Collector lead (C)
-    lines.push({ points: [16,  10, 26, 14] });  // Emitter angle
-    lines.push({ points: [26, 14, 26, 25] });   // Emitter lead (E)
-    paths.push({ data: "M 23 8 L 24 13 L 20 12 Z", fill: strokeColor }); // NPN arrow
-    texts.push({ text: 'A', x: -36, y: -20, size: 8, fill: '#555' });
-    texts.push({ text: 'K', x: -36, y:   4, size: 8, fill: '#555' });
-    texts.push({ text: 'C', x:  28, y: -22, size: 8, fill: '#555' });
-    texts.push({ text: 'E', x:  28, y:  16, size: 8, fill: '#555' });
-    pins = [{ x: -38, y: -15 }, { x: -38, y: 1 }, { x: 26, y: -25 }, { x: 26, y: 25 }];
-    labelOffset = { x: 40, y: -35 }; valueOffset = { x: 40, y: 35 };
+    paths.push({ data: "M 7 -5 L 15 -2 M 15 -2 L 12 -2 M 15 -2 L 14 -5", fill: "transparent" });
+    paths.push({ data: "M 7  1 L 15  4 M 15  4 L 12  4 M 15  4 L 14  1", fill: "transparent" });
+    // Phototransistor right side (C(50,-15), E(50,15))
+    lines.push({ points: [20, -10, 20,  10] }); // Base
+    lines.push({ points: [20,  -6, 30, -15] }); // Collector angle
+    lines.push({ points: [30, -15, 50, -15] }); // Collector lead (C)
+    lines.push({ points: [20,   6, 30,  15] }); // Emitter angle
+    lines.push({ points: [30,  15, 50,  15] }); // Emitter lead (E)
+    paths.push({ data: "M 27 8 L 30 15 L 23 13 Z", fill: strokeColor }); // NPN arrow
+    texts.push({ text: 'A', x: -20, y: -25, size: 8, fill: '#555' });
+    texts.push({ text: 'K', x: -20, y:  18, size: 8, fill: '#555' });
+    texts.push({ text: 'C', x:  43, y: -25, size: 8, fill: '#555' });
+    texts.push({ text: 'E', x:  43, y:  18, size: 8, fill: '#555' });
+    pins = [{ x: -20, y: -15 }, { x: -20, y: 15 }, { x: 50, y: -15 }, { x: 50, y: 15 }];
+    labelOffset = { x: 15, y: -38 }; valueOffset = { x: 15, y: 38 };
   }
   // --- MOV VARISTOR ---
   else if (type === 'varistor') {
@@ -684,13 +688,13 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [60, y as number, 75, y as number] });
       texts.push({ text: lbl as string, x: 40, y: (y as number)-4, size: 7 });
     });
-    lines.push({ points: [30,-45,30,-55] }); texts.push({ text: 'VCC', x: 21, y:-41, size: 7 });
-    lines.push({ points: [30, 45,30, 55] }); texts.push({ text: 'COM', x: 21, y: 33, size: 7 });
+    lines.push({ points: [30,-45,30,-50] }); texts.push({ text: 'VCC', x: 21, y:-41, size: 7 });
+    lines.push({ points: [30, 45,30, 50] }); texts.push({ text: 'COM', x: 21, y: 33, size: 7 });
     texts.push({ text: 'IR2110', x: 10, y: -4, size: 9, fill: '#333' });
     pins = [
       { x: -15, y:-30 }, { x:-15, y:-15 }, { x:-15, y:0 }, { x:-15, y:15 },
       { x:  75, y:-30 }, { x: 75, y:-15 }, { x: 75, y:0 }, { x: 75, y:15 },
-      { x:  30, y:-55 }, { x: 30, y: 55 }
+      { x:  30, y:-50 }, { x: 30, y: 50 }
     ];
     labelOffset = { x: 30, y: -68 }; valueOffset = { x: 30, y: 68 };
   }
@@ -701,13 +705,13 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [-15,-15, 0,-15] }); texts.push({ text: 'IP+',  x: 2, y:-19, size: 7 });
     lines.push({ points: [-15, 15, 0, 15] }); texts.push({ text: 'IP-',  x: 2, y: 11, size: 7 });
     lines.push({ points: [ 60,  0,75,  0] }); texts.push({ text: 'VOUT', x: 38, y: -4, size: 7 });
-    lines.push({ points: [ 30,-35,30,-45] }); texts.push({ text: 'VCC',  x: 21, y:-31, size: 7 });
-    lines.push({ points: [ 30, 35,30, 45] }); texts.push({ text: 'GND',  x: 21, y: 24, size: 7 });
+    lines.push({ points: [ 30,-35,30,-40] }); texts.push({ text: 'VCC',  x: 21, y:-31, size: 7 });
+    lines.push({ points: [ 30, 35,30, 40] }); texts.push({ text: 'GND',  x: 21, y: 24, size: 7 });
     // Hall sensor symbol (H in a circle)
     circles.push({ x: 30, y: 0, r: 10, fill: "#f0f9ff" });
     texts.push({ text: 'H', x: 26, y: -4, size: 10, fill: '#0ea5e9' });
     texts.push({ text: 'ACS712', x: 9, y:-24, size: 7, fill: '#333' });
-    pins = [{ x:-15,y:-15 }, { x:-15,y:15 }, { x:75,y:0 }, { x:30,y:-45 }, { x:30,y:45 }];
+    pins = [{ x:-15,y:-15 }, { x:-15,y:15 }, { x:75,y:0 }, { x:30,y:-40 }, { x:30,y:40 }];
     labelOffset = { x: 30, y: -58 }; valueOffset = { x: 30, y: 58 };
   }
   // --- LM567 TONE DECODER ---
@@ -719,12 +723,12 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [-15, 20, 0, 20] }); texts.push({ text: 'C2',  x: 2, y: 16, size: 7 });
     lines.push({ points: [ 60,-15,75,-15] }); texts.push({ text: 'OUT', x: 38, y:-19, size: 7 });
     lines.push({ points: [ 60, 15,75, 15] }); texts.push({ text: 'R',   x: 40, y: 11, size: 7 });
-    lines.push({ points: [ 30,-38,30,-48] }); texts.push({ text: 'VCC', x: 21, y:-34, size: 7 });
-    lines.push({ points: [ 30, 38,30, 48] }); texts.push({ text: 'GND', x: 21, y: 27, size: 7 });
+    lines.push({ points: [ 30,-38,30,-45] }); texts.push({ text: 'VCC', x: 21, y:-34, size: 7 });
+    lines.push({ points: [ 30, 38,30, 45] }); texts.push({ text: 'GND', x: 21, y: 27, size: 7 });
     // PLL symbol
     texts.push({ text: 'PLL', x: 20, y: -8, size: 10, fill: '#7c3aed' });
     texts.push({ text: 'LM567', x: 13, y: -28, size: 8, fill: '#333' });
-    pins = [{ x:75,y:-15 }, { x:30,y:-48 }, { x:-15,y:0 }, { x:30,y:48 }, { x:-15,y:-20 }, { x:-15,y:20 }, { x:75,y:15 }];
+    pins = [{ x:75,y:-15 }, { x:30,y:-45 }, { x:-15,y:0 }, { x:30,y:45 }, { x:-15,y:-20 }, { x:-15,y:20 }, { x:75,y:15 }];
     labelOffset = { x: 30, y: -60 }; valueOffset = { x: 30, y: 60 };
   }
   // --- CD4051 8-CHANNEL ANALOG MUX ---
@@ -735,10 +739,10 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [-15, y as number, 0, y as number] });
       texts.push({ text: lbl as string, x: 2, y: (y as number)-4, size: 7 });
     });
-    // Z common pin (right middle)
-    lines.push({ points: [60, 0,75, 0] }); texts.push({ text: 'Z', x: 40, y: -4, size: 8 });
-    // Y0-Y3 channel pins
-    [['Y0',-35],['Y1',-22],['Y2',-9],['Y3',4]].forEach(([lbl, y]) => {
+    // Z common pin separated at bottom-right (y=35)
+    lines.push({ points: [60, 35, 75, 35] }); texts.push({ text: 'Z', x: 42, y: 31, size: 8 });
+    // Y0-Y3 channel pins separated by >=15 raw units (22.5px)
+    [['Y0',-35],['Y1',-20],['Y2',-5],['Y3',10]].forEach(([lbl, y]) => {
       lines.push({ points: [60, y as number, 75, y as number] });
       texts.push({ text: lbl as string, x: 40, y: (y as number)-4, size: 7 });
     });
@@ -748,8 +752,8 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: '8-MUX', x: 11, y: 7, size: 8, fill: '#666' });
     pins = [
       { x:-15,y:-35 }, { x:-15,y:-20 }, { x:-15,y:-5 }, { x:-15,y:10 },
-      { x: 75,y:  0 },
-      { x: 75,y:-35 }, { x:75,y:-22 }, { x:75,y:-9 }, { x:75,y:4 },
+      { x: 75,y: 35 },
+      { x: 75,y:-35 }, { x:75,y:-20 }, { x:75,y:-5 }, { x:75,y:10 },
       { x: 30,y:-60 }, { x:30,y: 60 }
     ];
     labelOffset = { x: 30, y: -72 }; valueOffset = { x: 30, y: 72 };
@@ -805,16 +809,17 @@ export function buildExtendedSymbolGeometry(
       texts.push({ text: lbl as string, x: 37, y: (y as number)-4, size: 7 });
     });
     // Supply
-    lines.push({ points: [30,-50,30,-60] }); texts.push({ text: 'VCC', x: 21, y:-46, size: 7 });
-    lines.push({ points: [30, 50,30, 60] }); texts.push({ text: 'GND', x: 21, y: 38, size: 7 });
+    lines.push({ points: [30,-50,30,-55] }); texts.push({ text: 'VCC', x: 21, y:-46, size: 7 });
+    lines.push({ points: [30, 50,30, 55] }); texts.push({ text: 'GND', x: 21, y: 38, size: 7 });
     texts.push({ text: 'ATmega', x: 12, y:-10, size: 9, fill: '#1d4ed8' });
     texts.push({ text: '328P',   x: 17, y:  2, size: 9, fill: '#1d4ed8' });
     // Arduino logo hint
     texts.push({ text: '⚡AVR', x: 14, y: 13, size: 7, fill: '#64748b' });
     pins = [
-      { x:30,y:-60 }, { x:30,y: 60 },
-      { x:-15,y:-30 }, { x:-15,y:-15 }, { x:-15,y:0 }, { x:-15,y:15 }, { x:-15,y:30 },
-      { x: 75,y:-30 }, { x: 75,y:-15 }, { x: 75,y:  0 }
+      { x:30,y:-55 }, { x:30,y: 55 },
+      { x:-15,y:-30 }, { x:-15,y:-15 }, { x:-15,y:0 },
+      { x: 75,y:-30 }, { x: 75,y:-15 }, { x: 75,y:  0 },
+      { x:-15,y:15 }, { x:-15,y:30 }
     ];
     labelOffset = { x: 30, y: -72 }; valueOffset = { x: 30, y: 72 };
   }
@@ -852,17 +857,11 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [16, 10, 30, 10] });
     lines.push({ points: [30,-10, 40,-30] });
     lines.push({ points: [30, 10, 40, 30] });
-    lines.push({ points: [40,-30, 60,-30] });
-    lines.push({ points: [40, 30, 60, 30] });
     paths.push({ data: 'M 34 22 L 30 10 L 26 18 Z', fill: '#333' });
-    paths.push({ data: 'M 46 -24 L 54 -24 L 50 -18 Z', fill: '#333' });
-    lines.push({ points: [50,-30, 50,-18] });
-    lines.push({ points: [50,-18, 50,-10] });
-    lines.push({ points: [47,-24, 53,-24] });
     texts.push({ text: 'G', x: -10, y: -5, size: 9 });
-    texts.push({ text: 'C', x:  62, y: -35, size: 9 });
-    texts.push({ text: 'E', x:  62, y:  25, size: 9 });
-    pins = [{ x: 0, y: 0 }, { x: 60, y: -30 }, { x: 60, y: 30 }];
+    texts.push({ text: 'C', x:  42, y: -35, size: 9 });
+    texts.push({ text: 'E', x:  42, y:  25, size: 9 });
+    pins = [{ x: 0, y: 0 }, { x: 40, y: -30 }, { x: 40, y: 30 }];
     labelOffset = { x: 30, y: -50 }; valueOffset = { x: 30, y: 50 };
   }
   else if (type === 'photo_resistor') {
@@ -879,20 +878,22 @@ export function buildExtendedSymbolGeometry(
     labelOffset = { x: 25, y: -30 }; valueOffset = { x: 25, y: 20 };
   }
   else if (type === 'ic_lm311') {
-    paths.push({ data: 'M 5 -30 L 5 30 L 55 0 Z', fill: '#fff', stroke: '#333' });
+    paths.push({ data: 'M 5 -25 L 5 25 L 52 0 Z', fill: '#fff', stroke: '#333' });
     lines.push({ points: [ 0,-10,  5,-10] });
     lines.push({ points: [ 0, 10,  5, 10] });
-    lines.push({ points: [55,  0, 60,  0] });
-    lines.push({ points: [30,-30, 30,-35] });
-    lines.push({ points: [30, 30, 30, 35] });
+    lines.push({ points: [58,  0, 60,  0] });
+    lines.push({ points: [30,-14, 30,-30] });
+    lines.push({ points: [30, 14, 30, 30] });
+    lines.push({ points: [50,  2, 50, 30] });
     texts.push({ text: '+', x:  8, y: -14, size: 11 });
     texts.push({ text: '\u2212', x:  8, y:   6, size: 11 });
-    circles.push({ x: 62, y: 0, r: 3, fill: '#fff', stroke: '#333' });
-    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 65, y: 0 }, { x: 30, y: -35 }, { x: 30, y: 35 }, { x: 50, y: 35 }];
-    labelOffset = { x: 30, y: -45 }; valueOffset = { x: 30, y: 45 };
+    texts.push({ text: 'GND', x: 40, y: 36, size: 7 });
+    circles.push({ x: 55, y: 0, r: 3, fill: '#fff', stroke: '#333' });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: 0 }, { x: 30, y: -30 }, { x: 30, y: 30 }, { x: 50, y: 30 }];
+    labelOffset = { x: 30, y: -42 }; valueOffset = { x: 30, y: 45 };
   }
   else if (type === 'ic_l298n') {
-    rects.push({ x: 0, y: -65, width: 70, height: 130, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -50, width: 70, height: 100, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'L298N', x: 14, y: -6, size: 10 });
     texts.push({ text: 'H-Bridge', x: 10, y: 8, size: 8 });
     ([['IN1',-40],['IN2',-25],['ENA',-10],['IN3',5],['IN4',20],['ENB',35]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -903,28 +904,28 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-65, 35,-75] });
-    lines.push({ points: [55, 65, 55, 75] });
-    lines.push({ points: [35, 65, 35, 75] });
-    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
-    texts.push({ text: 'VSS', x: 20, y:  80, size: 8 });
-    texts.push({ text: 'GND', x: 42, y:  80, size: 8 });
+    lines.push({ points: [35,-50, 35,-60] });
+    lines.push({ points: [55, 50, 55, 60] });
+    lines.push({ points: [35, 50, 35, 60] });
+    texts.push({ text: 'VCC', x: 20, y: -62, size: 8 });
+    texts.push({ text: 'VSS', x: 20, y:  65, size: 8 });
+    texts.push({ text: 'GND', x: 42, y:  65, size: 8 });
     pins = [
       { x: -15, y: -40 }, { x: -15, y: -25 }, { x: -15, y: -10 },
       { x: -15, y:   5 }, { x: -15, y:  20 }, { x: -15, y:  35 },
       { x:  85, y: -35 }, { x:  85, y: -20 }, { x:  85, y:   5 }, { x:  85, y:  20 },
-      { x:  35, y: -75 }, { x:  35, y:  75 }, { x:  55, y:  75 },
+      { x:  35, y: -60 }, { x:  35, y:  60 }, { x:  55, y:  60 },
     ];
-    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 90 };
+    labelOffset = { x: 35, y: -75 }; valueOffset = { x: 35, y: 75 };
   }
   else if (type === 'ic_74hc08') {
     paths.push({ data: 'M 5 -20 L 5 20 Q 40 20 40 0 Q 40 -20 5 -20 Z', fill: '#fff', stroke: '#333' });
     lines.push({ points: [ 0,-10,  5,-10] });
     lines.push({ points: [ 0, 10,  5, 10] });
     lines.push({ points: [40,  0, 55,  0] });
-    lines.push({ points: [25, 20, 25, 28] });
+    lines.push({ points: [25, 20, 25, 25] });
     texts.push({ text: 'GND', x: 12, y: 30, size: 8 });
-    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }, { x: 25, y: 28 }];
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }, { x: 25, y: 25 }];
     labelOffset = { x: 25, y: -32 }; valueOffset = { x: 25, y: 35 };
   }
   else if (type === 'ic_74hc00') {
@@ -933,9 +934,9 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [ 0,-10,  5,-10] });
     lines.push({ points: [ 0, 10,  5, 10] });
     lines.push({ points: [46,  0, 55,  0] });
-    lines.push({ points: [25, 20, 25, 28] });
+    lines.push({ points: [25, 20, 25, 25] });
     texts.push({ text: 'GND', x: 12, y: 30, size: 8 });
-    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }, { x: 25, y: 28 }];
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }, { x: 25, y: 25 }];
     labelOffset = { x: 25, y: -32 }; valueOffset = { x: 25, y: 35 };
   }
   else if (type === 'ic_ds18b20') {
@@ -943,16 +944,16 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'DS18B20', x: 11, y: -4, size: 7 });
     texts.push({ text: '1-Wire',  x: 13, y:  6, size: 7 });
     lines.push({ points: [ 0, 30, 22, 30] });
-    lines.push({ points: [45,  0, 60,  0] });
+    lines.push({ points: [45,  0, 50,  0] });
     lines.push({ points: [ 0,-30, 22,-30] });
     texts.push({ text: 'GND', x:  1, y:  35, size: 8 });
-    texts.push({ text: 'DQ',  x: 48, y:  -5, size: 8 });
+    texts.push({ text: 'DQ',  x: 52, y:  -5, size: 8 });
     texts.push({ text: 'VDD', x:  1, y: -40, size: 8 });
-    pins = [{ x: 0, y: 30 }, { x: 60, y: 0 }, { x: 0, y: -30 }];
+    pins = [{ x: 0, y: 30 }, { x: 50, y: 0 }, { x: 0, y: -30 }];
     labelOffset = { x: 28, y: -45 }; valueOffset = { x: 28, y: 48 };
   }
   else if (type === 'ic_sg3525') {
-    rects.push({ x: 0, y: -65, width: 70, height: 130, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -50, width: 70, height: 100, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'SG3525',   x: 14, y: -6, size: 10 });
     texts.push({ text: 'PWM CTRL', x: 10, y:  8, size: 7 });
     ([['INV',-40],['NINV',-25],['SYNC',-10],['OSC',5],['SD',20],['SS',35]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -963,18 +964,18 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 48, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-65, 35,-75] });
-    lines.push({ points: [35, 65, 35, 75] });
-    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  80, size: 8 });
+    lines.push({ points: [35,-50, 35,-60] });
+    lines.push({ points: [35, 50, 35, 60] });
+    texts.push({ text: 'VCC', x: 20, y: -62, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  65, size: 8 });
     pins = [
       { x: -15, y: -40 }, { x: -15, y: -25 }, { x: -15, y: -10 },
       { x: -15, y:   5 }, { x: -15, y:  20 }, { x: -15, y:  35 },
       { x:  85, y: -35 }, { x:  85, y: -20 },
-      { x:  35, y: -75 }, { x:  35, y:  75 },
+      { x:  35, y: -60 }, { x:  35, y:  60 },
       { x:  85, y:  20 },
     ];
-    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 90 };
+    labelOffset = { x: 35, y: -75 }; valueOffset = { x: 35, y: 75 };
   }
   // ── BATCH 6 ──────────────────────────────────────────────────────────────
   else if (type === 'tunnel_diode') {
@@ -993,14 +994,14 @@ export function buildExtendedSymbolGeometry(
     circles.push({ x: 41, y: 0, r: 3, fill: '#fff', stroke: '#333' });
     lines.push({ points: [ 0,  0,  5,  0] });
     lines.push({ points: [44,  0, 55,  0] });
-    lines.push({ points: [25, 18, 25, 26] });
+    lines.push({ points: [25, 18, 25, 25] });
     texts.push({ text: 'GND', x: 12, y: 28, size: 8 });
-    pins = [{ x: 0, y: 0 }, { x: 55, y: 0 }, { x: 25, y: 26 }];
+    pins = [{ x: 0, y: 0 }, { x: 55, y: 0 }, { x: 25, y: 25 }];
     labelOffset = { x: 25, y: -30 }; valueOffset = { x: 25, y: 35 };
   }
   else if (type === 'ic_74hc138') {
     // 74HC138 — wide IC box, 6 inputs left, 8 outputs right
-    rects.push({ x: 0, y: -75, width: 70, height: 150, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -60, width: 70, height: 125, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC138', x: 10, y: -6, size: 9 });
     texts.push({ text: '3-8 DEC',  x: 12, y:  6, size: 8 });
     ([['A',-45],['B',-30],['C',-15],['G1',0],['/G2A',15],['/G2B',30]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1011,22 +1012,22 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35, -75, 35, -85] });
-    lines.push({ points: [35,  75, 35,  85] });
-    texts.push({ text: 'VCC', x: 20, y: -87, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  90, size: 8 });
+    lines.push({ points: [35, -60, 35, -70] });
+    lines.push({ points: [35,  65, 35,  75] });
+    texts.push({ text: 'VCC', x: 20, y: -72, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  80, size: 8 });
     pins = [
       { x: -15, y: -45 }, { x: -15, y: -30 }, { x: -15, y: -15 },
       { x: -15, y:   0 }, { x: -15, y:  15 }, { x: -15, y:  30 },
       { x:  85, y: -45 }, { x:  85, y: -30 }, { x:  85, y: -15 }, { x:  85, y:   0 },
       { x:  85, y:  15 }, { x:  85, y:  30 }, { x:  85, y:  45 }, { x:  85, y:  60 },
-      { x:  35, y: -85 }, { x:  35, y:  85 },
+      { x:  35, y: -70 }, { x:  35, y:  75 },
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 100 };
+    labelOffset = { x: 35, y: -85 }; valueOffset = { x: 35, y: 90 };
   }
   else if (type === 'ic_74hc148') {
     // 74HC148 — 8-input priority encoder
-    rects.push({ x: 0, y: -75, width: 70, height: 165, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -55, width: 70, height: 140, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC148', x: 10, y: -6, size: 9 });
     texts.push({ text: '8-3 ENC',  x: 12, y:  6, size: 8 });
     ([['I0',-40],['I1',-25],['I2',-10],['I3',5],['I4',20],['I5',35],['I6',50],['I7',65],['EI',80]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1037,18 +1038,18 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35, -75, 35, -85] });
-    lines.push({ points: [35,  90, 35, 100] });
-    texts.push({ text: 'VCC', x: 20, y: -87, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 105, size: 8 });
+    lines.push({ points: [35, -55, 35, -65] });
+    lines.push({ points: [35,  85, 35,  95] });
+    texts.push({ text: 'VCC', x: 20, y: -67, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 100, size: 8 });
     pins = [
       { x: -15, y: -40 }, { x: -15, y: -25 }, { x: -15, y: -10 }, { x: -15, y:  5 },
       { x: -15, y:  20 }, { x: -15, y:  35 }, { x: -15, y:  50 }, { x: -15, y:  65 },
       { x: -15, y:  80 },
       { x:  85, y: -25 }, { x:  85, y: -10 }, { x:  85, y:   5 }, { x:  85, y:  20 }, { x:  85, y:  35 },
-      { x:  35, y: -85 }, { x:  35, y: 100 },
+      { x:  35, y: -65 }, { x:  35, y:  95 },
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 115 };
+    labelOffset = { x: 35, y: -80 }; valueOffset = { x: 35, y: 110 };
   }
   else if (type === 'ic_ne5534') {
     // NE5534 — op-amp triangle with COMP pin
@@ -1056,14 +1057,14 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [ 0,-10,  5,-10] });
     lines.push({ points: [ 0, 10,  5, 10] });
     lines.push({ points: [55,  0, 60,  0] });
-    lines.push({ points: [30,-30, 30,-35] });
-    lines.push({ points: [30, 30, 30, 35] });
-    lines.push({ points: [10,-30, 10,-38] }); // COMP pin
+    lines.push({ points: [30,-15, 30,-30] });
+    lines.push({ points: [30, 15, 30, 30] });
+    lines.push({ points: [10,-27, 10,-30] }); // COMP pin
     texts.push({ text: '+',    x:  8, y: -14, size: 11 });
     texts.push({ text: '\u2212', x:  8, y:   6, size: 11 });
-    texts.push({ text: 'COMP', x:  1, y: -48, size: 7 });
-    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: 0 }, { x: 30, y: -35 }, { x: 30, y: 35 }, { x: 10, y: -38 }];
-    labelOffset = { x: 30, y: -50 }; valueOffset = { x: 30, y: 50 };
+    texts.push({ text: 'COMP', x:  1, y: -40, size: 7 });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: 0 }, { x: 30, y: -30 }, { x: 30, y: 30 }, { x: 10, y: -30 }];
+    labelOffset = { x: 30, y: -45 }; valueOffset = { x: 30, y: 45 };
   }
   else if (type === 'ic_lm337') {
     // LM337 — 3-pin voltage regulator (mirror of LM317 but for negative)
@@ -1081,7 +1082,7 @@ export function buildExtendedSymbolGeometry(
   }
   else if (type === 'ic_max7219') {
     // MAX7219 — IC box with SPI pins
-    rects.push({ x: 0, y: -45, width: 70, height: 90, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -40, width: 70, height: 80, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'MAX7219', x: 8, y: -5, size: 9 });
     texts.push({ text: 'LED DRV', x: 10, y:  7, size: 8 });
     ([['DIN',-25],['CLK',-10],['CS',5]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1090,19 +1091,19 @@ export function buildExtendedSymbolGeometry(
     });
     lines.push({ points: [70,-25, 85,-25] });
     texts.push({ text: 'DOUT', x: 48, y: -32, size: 8 });
-    lines.push({ points: [35,-45, 35,-55] });
-    lines.push({ points: [35, 45, 35, 55] });
-    texts.push({ text: 'VCC', x: 20, y: -57, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  60, size: 8 });
+    lines.push({ points: [35,-40, 35,-50] });
+    lines.push({ points: [35, 40, 35, 50] });
+    texts.push({ text: 'VCC', x: 20, y: -52, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  55, size: 8 });
     pins = [
       { x: -15, y: -25 }, { x: -15, y: -10 }, { x: -15, y:  5 },
-      { x:  85, y: -25 }, { x:  35, y: -55 }, { x:  35, y:  55 },
+      { x:  85, y: -25 }, { x:  35, y: -50 }, { x:  35, y:  50 },
     ];
-    labelOffset = { x: 35, y: -70 }; valueOffset = { x: 35, y: 70 };
+    labelOffset = { x: 35, y: -65 }; valueOffset = { x: 35, y: 65 };
   }
   else if (type === 'ic_cd4060') {
     // CD4060 — counter IC box
-    rects.push({ x: 0, y: -75, width: 70, height: 150, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -55, width: 70, height: 120, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'CD4060', x: 10, y: -6, size: 9 });
     texts.push({ text: 'OSC+CTR', x: 8, y:  6, size: 7 });
     ([['OSC1',-30],['OSC2',-15],['RST',0]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1113,21 +1114,21 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-75, 35,-85] });
-    lines.push({ points: [35, 75, 35, 85] });
-    texts.push({ text: 'VDD', x: 20, y: -87, size: 8 });
-    texts.push({ text: 'VSS', x: 20, y:  90, size: 8 });
+    lines.push({ points: [35,-55, 35,-65] });
+    lines.push({ points: [35, 65, 35, 75] });
+    texts.push({ text: 'VDD', x: 20, y: -67, size: 8 });
+    texts.push({ text: 'VSS', x: 20, y:  80, size: 8 });
     pins = [
       { x: -15, y: -30 }, { x: -15, y: -15 }, { x: -15, y:   0 },
       { x:  85, y: -45 }, { x:  85, y: -30 }, { x:  85, y: -15 }, { x:  85, y:   0 },
       { x:  85, y:  15 }, { x:  85, y:  30 }, { x:  85, y:  45 }, { x:  85, y:  60 },
-      { x:  35, y: -85 }, { x:  35, y:  85 },
+      { x:  35, y: -65 }, { x:  35, y:  75 },
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 100 };
+    labelOffset = { x: 35, y: -80 }; valueOffset = { x: 35, y: 90 };
   }
   else if (type === 'ic_mcp3208') {
     // MCP3208 — wide IC box, 8 analog in left, SPI right
-    rects.push({ x: 0, y: -75, width: 70, height: 150, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -65, width: 70, height: 125, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'MCP3208', x: 8, y: -6, size: 9 });
     texts.push({ text: '12b ADC', x: 10, y:  6, size: 8 });
     ([['CH0',-50],['CH1',-35],['CH2',-20],['CH3',-5],['CH4',10],['CH5',25],['CH6',40],['CH7',55]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1138,54 +1139,54 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 48, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-75, 35,-85] });
-    lines.push({ points: [35, 75, 35, 85] });
-    lines.push({ points: [55, 75, 55, 85] });
-    texts.push({ text: 'VDD',  x: 20, y: -87, size: 8 });
-    texts.push({ text: 'AGND', x: 20, y:  90, size: 8 });
-    texts.push({ text: 'DGND', x: 42, y:  90, size: 8 });
+    lines.push({ points: [35,-65, 35,-75] });
+    lines.push({ points: [35, 60, 35, 70] });
+    lines.push({ points: [55, 60, 55, 70] });
+    texts.push({ text: 'VDD',  x: 20, y: -77, size: 8 });
+    texts.push({ text: 'AGND', x: 20, y:  75, size: 8 });
+    texts.push({ text: 'DGND', x: 42, y:  75, size: 8 });
     pins = [
       { x: -15, y: -50 }, { x: -15, y: -35 }, { x: -15, y: -20 }, { x: -15, y:  -5 },
       { x: -15, y:  10 }, { x: -15, y:  25 }, { x: -15, y:  40 }, { x: -15, y:  55 },
       { x:  85, y: -50 }, { x:  85, y: -35 }, { x:  85, y: -20 }, { x:  85, y:  -5 },
-      { x:  85, y:  20 }, { x:  35, y: -85 }, { x:  35, y:  85 }, { x:  55, y:  85 },
+      { x:  85, y:  20 }, { x:  35, y: -75 }, { x:  35, y:  70 }, { x:  55, y:  70 },
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 100 };
+    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 85 };
   }
   // -- BATCH 7 --
   else if (type === 'npn_darlington') {
     // NPN Darlington: double BJT arrow on emitter
     lines.push({ points: [20,-20, 20, 20] });
     lines.push({ points: [20,-15, 30,-20] });
-    lines.push({ points: [30,-20, 30,-30] });
+    lines.push({ points: [30,-20, 30,-30, 45,-30] });
     lines.push({ points: [20, 15, 30, 20] });
-    lines.push({ points: [30, 20, 30, 30] });
+    lines.push({ points: [30, 20, 30, 30, 45, 30] });
     lines.push({ points: [ 0,  0, 20,  0] });
     paths.push({ data: 'M 26 16 L 30 20 L 22 20 Z', fill: '#333' });
     paths.push({ data: 'M 23 11 L 27 15 L 19 15 Z', fill: '#333' });
     lines.push({ points: [16,-12, 16, 12] });
     texts.push({ text: 'B', x: -10, y: -5, size: 9 });
-    texts.push({ text: 'C', x:  32, y: -32, size: 9 });
-    texts.push({ text: 'E', x:  32, y:  25, size: 9 });
-    pins = [{ x: 0, y: 0 }, { x: 30, y: -30 }, { x: 30, y: 30 }];
-    labelOffset = { x: 15, y: -45 }; valueOffset = { x: 15, y: 45 };
+    texts.push({ text: 'C', x:  47, y: -32, size: 9 });
+    texts.push({ text: 'E', x:  47, y:  25, size: 9 });
+    pins = [{ x: 0, y: 0 }, { x: 45, y: -30 }, { x: 45, y: 30 }];
+    labelOffset = { x: 22, y: -45 }; valueOffset = { x: 22, y: 45 };
   }
   else if (type === 'pnp_darlington') {
     // PNP Darlington: arrows pointing into base
     lines.push({ points: [20,-20, 20, 20] });
     lines.push({ points: [20,-15, 30,-20] });
-    lines.push({ points: [30,-20, 30,-30] });
+    lines.push({ points: [30,-20, 30,-30, 45,-30] });
     lines.push({ points: [20, 15, 30, 20] });
-    lines.push({ points: [30, 20, 30, 30] });
+    lines.push({ points: [30, 20, 30, 30, 45, 30] });
     lines.push({ points: [ 0,  0, 20,  0] });
     paths.push({ data: 'M 24 -16 L 20 -15 L 22 -10 Z', fill: '#333' });
     paths.push({ data: 'M 21 -11 L 17 -10 L 19 -5 Z', fill: '#333' });
     lines.push({ points: [16,-12, 16, 12] });
     texts.push({ text: 'B', x: -10, y: -5, size: 9 });
-    texts.push({ text: 'E', x:  32, y: -32, size: 9 });
-    texts.push({ text: 'C', x:  32, y:  25, size: 9 });
-    pins = [{ x: 0, y: 0 }, { x: 30, y: 30 }, { x: 30, y: -30 }];
-    labelOffset = { x: 15, y: -45 }; valueOffset = { x: 15, y: 45 };
+    texts.push({ text: 'E', x:  47, y: -32, size: 9 });
+    texts.push({ text: 'C', x:  47, y:  25, size: 9 });
+    pins = [{ x: 0, y: 0 }, { x: 45, y: 30 }, { x: 45, y: -30 }];
+    labelOffset = { x: 22, y: -45 }; valueOffset = { x: 22, y: 45 };
   }
   else if (type === 'ic_lm35') {
     // LM35: TO-92 style half-circle + 3 pins
@@ -1193,12 +1194,12 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'LM35', x: 12, y: -4, size: 9 });
     texts.push({ text: '10mV/C', x: 10, y:  6, size: 7 });
     lines.push({ points: [ 0,-25, 18,-25] });
-    lines.push({ points: [42,  0, 60,  0] });
+    lines.push({ points: [42,  0, 55,  0] });
     lines.push({ points: [ 0, 25, 18, 25] });
     texts.push({ text: 'VCC', x:  1, y: -35, size: 8 });
     texts.push({ text: 'OUT', x: 48, y:  -5, size: 8 });
     texts.push({ text: 'GND', x:  1, y:  30, size: 8 });
-    pins = [{ x: 0, y: -25 }, { x: 60, y: 0 }, { x: 0, y: 25 }];
+    pins = [{ x: 0, y: -25 }, { x: 55, y: 0 }, { x: 0, y: 25 }];
     labelOffset = { x: 26, y: -40 }; valueOffset = { x: 26, y: 42 };
   }
   else if (type === 'hall_sensor') {
@@ -1208,15 +1209,15 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'A3144', x: 6, y:  6, size: 7 });
     lines.push({ points: [ 0,-20, 5, -20] });
     lines.push({ points: [ 0, 20, 5,  20] });
-    lines.push({ points: [45,  0, 60,  0] });
+    lines.push({ points: [45,  0, 55,  0] });
     texts.push({ text: 'VCC', x: -20, y: -25, size: 8 });
     texts.push({ text: 'GND', x: -20, y:  17, size: 8 });
     texts.push({ text: 'OUT', x:  48, y:  -5, size: 8 });
-    pins = [{ x: 0, y: -20 }, { x: 0, y: 20 }, { x: 60, y: 0 }];
+    pins = [{ x: 0, y: -20 }, { x: 0, y: 20 }, { x: 55, y: 0 }];
     labelOffset = { x: 25, y: -35 }; valueOffset = { x: 25, y: 35 };
   }
   else if (type === 'ic_74hc573') {
-    rects.push({ x: 0, y: -80, width: 70, height: 190, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -65, width: 70, height: 160, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC573', x: 8, y: -5, size: 9 });
     texts.push({ text: 'D LATCH', x: 10, y:  6, size: 7 });
     ([['D0',-50],['D1',-35],['D2',-20],['D3',-5],['D4',10],['D5',25],['D6',40],['D7',55],['LE',70],['/OE',85]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1227,20 +1228,20 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-80, 35,-90] });
-    lines.push({ points: [35,110, 35,120] });
-    texts.push({ text: 'VCC', x: 20, y: -92, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 125, size: 8 });
+    lines.push({ points: [35,-65, 35,-75] });
+    lines.push({ points: [35, 95, 35,105] });
+    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 110, size: 8 });
     pins = [
       { x:-15,y:-50},{x:-15,y:-35},{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:-15,y:40},{x:-15,y:55},
       {x:-15,y:70},{x:-15,y:85},
       {x:85,y:-50},{x:85,y:-35},{x:85,y:-20},{x:85,y:-5},{x:85,y:10},{x:85,y:25},{x:85,y:40},{x:85,y:55},
-      {x:35,y:-90},{x:35,y:120},
+      {x:35,y:-75},{x:35,y:105},
     ];
-    labelOffset = { x: 35, y: -105 }; valueOffset = { x: 35, y: 135 };
+    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 120 };
   }
   else if (type === 'ic_74hc165') {
-    rects.push({ x: 0, y: -75, width: 70, height: 155, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -60, width: 70, height: 130, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC165', x: 8, y: -5, size: 9 });
     texts.push({ text: 'PISO', x: 14, y:  6, size: 8 });
     ([['PL',-45],['CLK',-30],['CE',-15],['SER',0],['A',15],['B',30],['C',45],['D',60]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1251,19 +1252,19 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-75, 35,-85] });
-    lines.push({ points: [35, 80, 35, 90] });
-    texts.push({ text: 'VCC', x: 20, y: -87, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  95, size: 8 });
+    lines.push({ points: [35,-60, 35,-70] });
+    lines.push({ points: [35, 70, 35, 80] });
+    texts.push({ text: 'VCC', x: 20, y: -72, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  85, size: 8 });
     pins = [
       {x:-15,y:-45},{x:-15,y:-30},{x:-15,y:-15},{x:-15,y:0},{x:-15,y:15},{x:-15,y:30},{x:-15,y:45},{x:-15,y:60},
       {x:85,y:60},{x:85,y:45},{x:85,y:30},{x:85,y:15},{x:85,y:-30},{x:85,y:-45},
-      {x:35,y:-85},{x:35,y:90},
+      {x:35,y:-70},{x:35,y:80},
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 105 };
+    labelOffset = { x: 35, y: -85 }; valueOffset = { x: 35, y: 95 };
   }
   else if (type === 'ic_pcf8574') {
-    rects.push({ x: 0, y: -65, width: 70, height: 165, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -45, width: 70, height: 130, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'PCF8574', x: 8, y: -5, size: 9 });
     texts.push({ text: 'I2C GPIO', x: 8, y:  6, size: 7 });
     ([['SDA',-30],['SCL',-15],['A0',0],['A1',15],['A2',30],['/INT',45]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1274,19 +1275,19 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-65, 35,-75] });
-    lines.push({ points: [35,100, 35,110] });
-    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 115, size: 8 });
+    lines.push({ points: [35,-45, 35,-55] });
+    lines.push({ points: [35, 85, 35, 95] });
+    texts.push({ text: 'VCC', x: 20, y: -57, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 100, size: 8 });
     pins = [
       {x:-15,y:-30},{x:-15,y:-15},{x:-15,y:0},{x:-15,y:15},{x:-15,y:30},{x:-15,y:45},
       {x:85,y:-30},{x:85,y:-15},{x:85,y:0},{x:85,y:15},{x:85,y:30},{x:85,y:45},{x:85,y:60},{x:85,y:75},
-      {x:35,y:-75},{x:35,y:110},
+      {x:35,y:-55},{x:35,y:95},
     ];
-    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 125 };
+    labelOffset = { x: 35, y: -70 }; valueOffset = { x: 35, y: 110 };
   }
   else if (type === 'ic_esp8266') {
-    rects.push({ x: 0, y: -65, width: 70, height: 130, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -50, width: 70, height: 100, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'ESP8266', x: 8, y: -5, size: 9 });
     texts.push({ text: 'WiFi SoC', x: 8, y:  6, size: 7 });
     ([['TX',-40],['RX',-25],['/RST',-10],['EN',5],['GPIO0',20],['GPIO2',35]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1295,15 +1296,15 @@ export function buildExtendedSymbolGeometry(
     });
     lines.push({ points: [70, 20, 85, 20] });
     texts.push({ text: 'ADC', x: 52, y: 13, size: 8 });
-    lines.push({ points: [35,-65, 35,-75] });
-    lines.push({ points: [35, 65, 35, 75] });
-    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  80, size: 8 });
+    lines.push({ points: [35,-50, 35,-60] });
+    lines.push({ points: [35, 50, 35, 60] });
+    texts.push({ text: 'VCC', x: 20, y: -62, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  65, size: 8 });
     pins = [
       {x:-15,y:-40},{x:-15,y:-25},{x:-15,y:-10},{x:-15,y:5},{x:-15,y:20},{x:-15,y:35},
-      {x:85,y:20},{x:35,y:-75},{x:35,y:75},
+      {x:85,y:20},{x:35,y:-60},{x:35,y:60},
     ];
-    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 90 };
+    labelOffset = { x: 35, y: -75 }; valueOffset = { x: 35, y: 75 };
   }
   else if (type === 'ic_74hc86') {
     // XOR gate symbol: curved input side + output
@@ -1311,11 +1312,11 @@ export function buildExtendedSymbolGeometry(
     paths.push({ data: 'M 2 -20 Q 10 0 2 20', fill: 'none', stroke: '#333' });
     lines.push({ points: [ 0,-10,  5,-10] });
     lines.push({ points: [ 0, 10,  5, 10] });
-    lines.push({ points: [40,  0, 55,  0] });
-    lines.push({ points: [25, 20, 25, 28] });
-    texts.push({ text: 'GND', x: 12, y: 30, size: 8 });
-    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }, { x: 25, y: 28 }];
-    labelOffset = { x: 25, y: -32 }; valueOffset = { x: 25, y: 35 };
+    lines.push({ points: [40,  0, 60,  0] });
+    lines.push({ points: [28, 17, 28, 25] });
+    texts.push({ text: 'GND', x: 16, y: 28, size: 8 });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: 0 }, { x: 28, y: 25 }];
+    labelOffset = { x: 28, y: -32 }; valueOffset = { x: 28, y: 35 };
   }
   else if (type === 'ic_uc3842') {
     rects.push({ x: 0, y: -50, width: 70, height: 100, fill: '#fff', stroke: '#333' });
@@ -1343,48 +1344,48 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [ 0,-25,  5,-20] });
     lines.push({ points: [ 0, 25,  5, 25] });
     lines.push({ points: [30,  0, 50,  0] });
-    lines.push({ points: [30, -8, 30,  8] });
-    lines.push({ points: [30,  8,-25,  8] });
-    texts.push({ text: 'G', x: -30, y:  4, size: 9 });
+    lines.push({ points: [30, -8, 30, 10] });
+    lines.push({ points: [30, 10,-25, 10] });
+    texts.push({ text: 'G', x: -30, y:  6, size: 9 });
     texts.push({ text: 'A', x:  -8, y:-32, size: 9 });
     texts.push({ text: 'K', x:  -8, y: 32, size: 9 });
-    pins = [{ x: 0, y: -25 }, { x: 0, y: 25 }, { x: -25, y: 8 }];
+    pins = [{ x: 0, y: -25 }, { x: 0, y: 25 }, { x: -25, y: 10 }];
     labelOffset = { x: 20, y: -42 }; valueOffset = { x: 20, y: 42 };
   }
   else if (type === 'jfet_n') {
     // N-JFET: channel bar, gate arrow pointing in, D top, S bottom
     lines.push({ points: [20,-20, 20, 20] }); // channel
-    lines.push({ points: [20,-12, 35,-12] }); // drain stub
-    lines.push({ points: [35,-12, 35,-30] }); // drain wire
-    lines.push({ points: [20, 12, 35, 12] }); // source stub
-    lines.push({ points: [35, 12, 35, 30] }); // source wire
+    lines.push({ points: [20,-12, 40,-12] }); // drain stub
+    lines.push({ points: [40,-12, 40,-25] }); // drain wire
+    lines.push({ points: [20, 12, 40, 12] }); // source stub
+    lines.push({ points: [40, 12, 40, 25] }); // source wire
     lines.push({ points: [ 0,  0, 16,  0] }); // gate lead
     lines.push({ points: [16, -8, 16,  8] }); // gate bar
     paths.push({ data: 'M 16 0 L 20 -4 L 20 4 Z', fill: '#333' }); // gate arrow (N: arrow in)
     texts.push({ text: 'G', x: -10, y: -5, size: 9 });
-    texts.push({ text: 'D', x:  37, y: -32, size: 9 });
-    texts.push({ text: 'S', x:  37, y:  25, size: 9 });
-    pins = [{ x: 0, y: 0 }, { x: 35, y: -30 }, { x: 35, y: 30 }];
-    labelOffset = { x: 18, y: -45 }; valueOffset = { x: 18, y: 45 };
+    texts.push({ text: 'D', x:  42, y: -28, size: 9 });
+    texts.push({ text: 'S', x:  42, y:  21, size: 9 });
+    pins = [{ x: 0, y: 0 }, { x: 40, y: -25 }, { x: 40, y: 25 }];
+    labelOffset = { x: 20, y: -40 }; valueOffset = { x: 20, y: 40 };
   }
   else if (type === 'jfet_p') {
     // P-JFET: gate arrow pointing out
     lines.push({ points: [20,-20, 20, 20] });
-    lines.push({ points: [20,-12, 35,-12] });
-    lines.push({ points: [35,-12, 35,-30] });
-    lines.push({ points: [20, 12, 35, 12] });
-    lines.push({ points: [35, 12, 35, 30] });
+    lines.push({ points: [20,-12, 40,-12] });
+    lines.push({ points: [40,-12, 40,-25] });
+    lines.push({ points: [20, 12, 40, 12] });
+    lines.push({ points: [40, 12, 40, 25] });
     lines.push({ points: [ 0,  0, 20,  0] });
     lines.push({ points: [16, -8, 16,  8] });
     paths.push({ data: 'M 20 0 L 16 -4 L 16 4 Z', fill: '#333' }); // gate arrow (P: arrow out)
     texts.push({ text: 'G', x: -10, y: -5, size: 9 });
-    texts.push({ text: 'S', x:  37, y: -32, size: 9 });
-    texts.push({ text: 'D', x:  37, y:  25, size: 9 });
-    pins = [{ x: 0, y: 0 }, { x: 35, y: 30 }, { x: 35, y: -30 }];
-    labelOffset = { x: 18, y: -45 }; valueOffset = { x: 18, y: 45 };
+    texts.push({ text: 'S', x:  42, y: -28, size: 9 });
+    texts.push({ text: 'D', x:  42, y:  21, size: 9 });
+    pins = [{ x: 0, y: 0 }, { x: 40, y: 25 }, { x: 40, y: -25 }];
+    labelOffset = { x: 20, y: -40 }; valueOffset = { x: 20, y: 40 };
   }
   else if (type === 'ic_74hc244') {
-    rects.push({ x: 0, y: -75, width: 70, height: 175, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -55, width: 70, height: 145, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC244', x: 8, y: -5, size: 9 });
     texts.push({ text: 'BUFFER',  x: 12, y:  6, size: 8 });
     ([['A1',-40],['A2',-25],['A3',-10],['A4',5],['A5',20],['A6',35],['A7',50],['A8',65],['/OE1',80]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1395,19 +1396,19 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-75, 35,-85] });
-    lines.push({ points: [35,100, 35,110] });
-    texts.push({ text: 'VCC', x: 20, y: -87, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 115, size: 8 });
+    lines.push({ points: [35,-55, 35,-65] });
+    lines.push({ points: [35, 90, 35,100] });
+    texts.push({ text: 'VCC', x: 20, y: -67, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 105, size: 8 });
     pins = [
       {x:-15,y:-40},{x:-15,y:-25},{x:-15,y:-10},{x:-15,y:5},{x:-15,y:20},{x:-15,y:35},{x:-15,y:50},{x:-15,y:65},{x:-15,y:80},
       {x:85,y:-40},{x:85,y:-25},{x:85,y:-10},{x:85,y:5},{x:85,y:20},{x:85,y:35},{x:85,y:50},{x:85,y:65},
-      {x:35,y:-85},{x:35,y:110},
+      {x:35,y:-65},{x:35,y:100},
     ];
-    labelOffset = { x: 35, y: -100 }; valueOffset = { x: 35, y: 125 };
+    labelOffset = { x: 35, y: -80 }; valueOffset = { x: 35, y: 115 };
   }
   else if (type === 'ic_74hc374') {
-    rects.push({ x: 0, y: -80, width: 70, height: 195, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -65, width: 70, height: 160, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC374', x: 8, y: -5, size: 9 });
     texts.push({ text: 'D-FF x8', x: 10, y:  6, size: 8 });
     ([['D1',-50],['D2',-35],['D3',-20],['D4',-5],['D5',10],['D6',25],['D7',40],['D8',55],['CLK',70],['/OE',85]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1418,19 +1419,19 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-80, 35,-90] });
-    lines.push({ points: [35,115, 35,125] });
-    texts.push({ text: 'VCC', x: 20, y: -92, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 130, size: 8 });
+    lines.push({ points: [35,-65, 35,-75] });
+    lines.push({ points: [35, 95, 35,105] });
+    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 110, size: 8 });
     pins = [
       {x:-15,y:-50},{x:-15,y:-35},{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:-15,y:40},{x:-15,y:55},{x:-15,y:70},{x:-15,y:85},
       {x:85,y:-50},{x:85,y:-35},{x:85,y:-20},{x:85,y:-5},{x:85,y:10},{x:85,y:25},{x:85,y:40},{x:85,y:55},
-      {x:35,y:-90},{x:35,y:125},
+      {x:35,y:-75},{x:35,y:105},
     ];
-    labelOffset = { x: 35, y: -105 }; valueOffset = { x: 35, y: 140 };
+    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 120 };
   }
   else if (type === 'ic_74hc151') {
-    rects.push({ x: 0, y: -85, width: 70, height: 210, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -65, width: 70, height: 185, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC151', x: 8, y: -5, size: 9 });
     texts.push({ text: '8:1 MUX', x: 10, y:  6, size: 8 });
     ([['D0',-50],['D1',-35],['D2',-20],['D3',-5],['D4',10],['D5',25],['D6',40],['D7',55],['S0',70],['S1',85],['S2',100],['/E',115]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1441,20 +1442,20 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'Y',  x: 52, y: -32, size: 8 });
     lines.push({ points: [70,-10, 85,-10] });
     texts.push({ text: '/W', x: 52, y: -17, size: 8 });
-    lines.push({ points: [35,-85, 35,-95] });
-    lines.push({ points: [35,125, 35,135] });
-    texts.push({ text: 'VCC', x: 20, y: -97, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 140, size: 8 });
+    lines.push({ points: [35,-65, 35,-75] });
+    lines.push({ points: [35,120, 35,130] });
+    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 135, size: 8 });
     pins = [
       {x:-15,y:-50},{x:-15,y:-35},{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:-15,y:40},{x:-15,y:55},
       {x:-15,y:70},{x:-15,y:85},{x:-15,y:100},{x:-15,y:115},
       {x:85,y:-25},{x:85,y:-10},
-      {x:35,y:-95},{x:35,y:135},
+      {x:35,y:-75},{x:35,y:130},
     ];
-    labelOffset = { x: 35, y: -110 }; valueOffset = { x: 35, y: 150 };
+    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 145 };
   }
   else if (type === 'ic_74hc283') {
-    rects.push({ x: 0, y: -70, width: 70, height: 175, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -55, width: 70, height: 145, fill: '#fff', stroke: '#333' });
     texts.push({ text: '74HC283', x: 8, y: -5, size: 9 });
     texts.push({ text: '4b ADDER', x: 8, y:  6, size: 7 });
     ([['A1',-40],['A2',-25],['A3',-10],['A4',5],['B1',20],['B2',35],['B3',50],['B4',65],['C0',80]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1465,19 +1466,19 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [70, yy, 85, yy] });
       texts.push({ text: lbl, x: 52, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-70, 35,-80] });
-    lines.push({ points: [35,105, 35,115] });
-    texts.push({ text: 'VCC', x: 20, y: -82, size: 8 });
-    texts.push({ text: 'GND', x: 20, y: 120, size: 8 });
+    lines.push({ points: [35,-55, 35,-65] });
+    lines.push({ points: [35, 90, 35,100] });
+    texts.push({ text: 'VCC', x: 20, y: -67, size: 8 });
+    texts.push({ text: 'GND', x: 20, y: 105, size: 8 });
     pins = [
       {x:-15,y:-40},{x:-15,y:-25},{x:-15,y:-10},{x:-15,y:5},{x:-15,y:20},{x:-15,y:35},{x:-15,y:50},{x:-15,y:65},{x:-15,y:80},
       {x:85,y:-40},{x:85,y:-25},{x:85,y:-10},{x:85,y:5},{x:85,y:20},
-      {x:35,y:-80},{x:35,y:115},
+      {x:35,y:-65},{x:35,y:100},
     ];
-    labelOffset = { x: 35, y: -95 }; valueOffset = { x: 35, y: 130 };
+    labelOffset = { x: 35, y: -80 }; valueOffset = { x: 35, y: 115 };
   }
   else if (type === 'ic_mcp4725') {
-    rects.push({ x: 0, y: -45, width: 70, height: 90, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -30, width: 70, height: 60, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'MCP4725', x: 8, y: -5, size: 9 });
     texts.push({ text: '12b DAC', x: 10, y:  6, size: 8 });
     ([['SDA',-15],['SCL',0],['A0',15]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1486,15 +1487,15 @@ export function buildExtendedSymbolGeometry(
     });
     lines.push({ points: [70, 0, 85, 0] });
     texts.push({ text: 'VOUT', x: 48, y: -7, size: 8 });
-    lines.push({ points: [35,-45, 35,-55] });
-    lines.push({ points: [35, 45, 35, 55] });
-    texts.push({ text: 'VCC', x: 20, y: -57, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  60, size: 8 });
-    pins = [{x:-15,y:-15},{x:-15,y:0},{x:-15,y:15},{x:85,y:0},{x:35,y:-55},{x:35,y:55}];
-    labelOffset = { x: 35, y: -70 }; valueOffset = { x: 35, y: 70 };
+    lines.push({ points: [35,-30, 35,-40] });
+    lines.push({ points: [35, 30, 35, 40] });
+    texts.push({ text: 'VCC', x: 20, y: -42, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  45, size: 8 });
+    pins = [{x:-15,y:-15},{x:-15,y:0},{x:-15,y:15},{x:85,y:0},{x:35,y:-40},{x:35,y:40}];
+    labelOffset = { x: 35, y: -55 }; valueOffset = { x: 35, y: 55 };
   }
   else if (type === 'ic_ina219') {
-    rects.push({ x: 0, y: -50, width: 70, height: 100, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -35, width: 70, height: 70, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'INA219', x: 10, y: -5, size: 9 });
     texts.push({ text: 'I/V MON', x: 8, y:  6, size: 8 });
     ([['IN+',-20],['IN-',-5],['SDA',10],['SCL',25]] as [string,number][]).forEach(([lbl, yy]) => {
@@ -1505,27 +1506,27 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'A0', x: 52, y:  3, size: 8 });
     lines.push({ points: [70, 25, 85, 25] });
     texts.push({ text: 'A1', x: 52, y: 18, size: 8 });
-    lines.push({ points: [35,-50, 35,-60] });
-    lines.push({ points: [35, 50, 35, 60] });
-    texts.push({ text: 'VCC', x: 20, y: -62, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  65, size: 8 });
-    pins = [{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:85,y:10},{x:85,y:25},{x:35,y:-60},{x:35,y:60}];
-    labelOffset = { x: 35, y: -75 }; valueOffset = { x: 35, y: 75 };
+    lines.push({ points: [35,-35, 35,-45] });
+    lines.push({ points: [35, 35, 35, 45] });
+    texts.push({ text: 'VCC', x: 20, y: -47, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  50, size: 8 });
+    pins = [{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:85,y:10},{x:85,y:25},{x:35,y:-45},{x:35,y:45}];
+    labelOffset = { x: 35, y: -60 }; valueOffset = { x: 35, y: 60 };
   }
   else if (type === 'ic_nrf24l01') {
-    rects.push({ x: 0, y: -65, width: 70, height: 130, fill: '#fff', stroke: '#333' });
+    rects.push({ x: 0, y: -45, width: 70, height: 95, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'nRF24L01', x: 5, y: -5, size: 8 });
     texts.push({ text: '2.4GHz RF', x: 5, y:  6, size: 7 });
     ([['CE',-35],['CSN',-20],['SCK',-5],['MOSI',10],['MISO',25],['IRQ',40]] as [string,number][]).forEach(([lbl, yy]) => {
       lines.push({ points: [-15, yy, 0, yy] });
       texts.push({ text: lbl, x: 2, y: yy - 7, size: 8 });
     });
-    lines.push({ points: [35,-65, 35,-75] });
-    lines.push({ points: [35, 65, 35, 75] });
-    texts.push({ text: 'VCC', x: 20, y: -77, size: 8 });
-    texts.push({ text: 'GND', x: 20, y:  80, size: 8 });
-    pins = [{x:-15,y:-35},{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:-15,y:40},{x:35,y:-75},{x:35,y:75}];
-    labelOffset = { x: 35, y: -90 }; valueOffset = { x: 35, y: 90 };
+    lines.push({ points: [35,-45, 35,-55] });
+    lines.push({ points: [35, 50, 35, 60] });
+    texts.push({ text: 'VCC', x: 20, y: -57, size: 8 });
+    texts.push({ text: 'GND', x: 20, y:  65, size: 8 });
+    pins = [{x:-15,y:-35},{x:-15,y:-20},{x:-15,y:-5},{x:-15,y:10},{x:-15,y:25},{x:-15,y:40},{x:35,y:-55},{x:35,y:60}];
+    labelOffset = { x: 35, y: -70 }; valueOffset = { x: 35, y: 75 };
   } else if (type === 'ic_tl431') {
     // TL431 shunt reference — triangular body with ref pin on top
     pins = [
@@ -1558,24 +1559,24 @@ export function buildExtendedSymbolGeometry(
     const lPins = ['RO', '/RE', 'DE', 'DI'];
     lPins.forEach((n, i) => {
       const py = -30 + i * 20;
-      lines.push({ points: [-55, py, -35, py] });
+      lines.push({ points: [-50, py, -35, py] });
       texts.push({ text: n, x: -33, y: py - 4, size: 7 });
     });
     pins = [
-      { x: -55, y: -30 },
-      { x: -55, y: -10 },
-      { x: -55, y:  10 },
-      { x: -55, y:  30 },
-      { x:  55, y:  30 },
-      { x:  55, y:  10 },
-      { x:  55, y: -10 },
-      { x:  55, y: -30 },
+      { x: -50, y: -30 },
+      { x: -50, y: -10 },
+      { x: -50, y:  10 },
+      { x: -50, y:  30 },
+      { x:  50, y:  30 },
+      { x:  50, y:  10 },
+      { x:  50, y: -10 },
+      { x:  50, y: -30 },
     ];
     // Right pins: GND, A, B, VCC (bottom to top order matches pin ids)
     const rPins = ['VCC', 'B', 'A', 'GND'];
     rPins.forEach((n, i) => {
       const py = -30 + i * 20;
-      lines.push({ points: [35, py, 55, py] });
+      lines.push({ points: [35, py, 50, py] });
       texts.push({ text: n, x: 4, y: py - 4, size: 7 });
     });
     labelOffset = { x: 0, y: 55 };
@@ -1583,104 +1584,103 @@ export function buildExtendedSymbolGeometry(
 
   } else if (type === 'ic_si7021') {
     // SI7021 — compact sensor IC box
-    rects.push({ x: -35, y: -35, width: 70, height: 70, fill: '#e8f4ff', stroke: '#0055aa', strokeWidth: 1.5, cornerRadius: 4 });
+    rects.push({ x: -30, y: -35, width: 60, height: 70, fill: '#e8f4ff', stroke: '#0055aa', strokeWidth: 1.5, cornerRadius: 4 });
     texts.push({ text: 'SI7021', x: -18, y: -20, size: 8 });
     texts.push({ text: 'RH+T', x: -12, y: -4, size: 7 });
-    lines.push({ points: [-50, -30, -35, -30] });
-    lines.push({ points: [-50,  30, -35,  30] });
-    lines.push({ points: [35, -10, 50, -10] });
-    lines.push({ points: [35,  10, 50,  10] });
-    texts.push({ text: 'VDD', x: -33, y: -38, size: 7 });
-    texts.push({ text: 'GND', x: -33, y:  22, size: 7 });
+    lines.push({ points: [-40, -30, -30, -30] });
+    lines.push({ points: [-40,  30, -30,  30] });
+    lines.push({ points: [30, -10, 40, -10] });
+    lines.push({ points: [30,  10, 40,  10] });
+    texts.push({ text: 'VDD', x: -28, y: -38, size: 7 });
+    texts.push({ text: 'GND', x: -28, y:  22, size: 7 });
     texts.push({ text: 'SDA', x:  2,  y: -18, size: 7 });
     texts.push({ text: 'SCL', x:  2,  y:   2, size: 7 });
     pins = [
-      { x: -50, y:  30 },
-      { x: -50, y: -30 },
-      { x:  50, y: -10 },
-      { x:  50, y:  10 },
+      { x: -40, y:  30 },
+      { x: -40, y: -30 },
+      { x:  40, y: -10 },
+      { x:  40, y:  10 },
     ];
     labelOffset = { x: 0, y: 45 };
     valueOffset = { x: 0, y: 57 };
 
   } else if (type === 'ic_bmp280') {
     // BMP280 — small pressure sensor box
-    rects.push({ x: -35, y: -40, width: 70, height: 80, fill: '#f0fff0', stroke: '#006600', strokeWidth: 1.5, cornerRadius: 4 });
+    rects.push({ x: -30, y: -40, width: 60, height: 80, fill: '#f0fff0', stroke: '#006600', strokeWidth: 1.5, cornerRadius: 4 });
     texts.push({ text: 'BMP280', x: -22, y: -30, size: 8 });
     texts.push({ text: 'P+T', x: -10, y: -12, size: 7 });
-    lines.push({ points: [-50, -30, -35, -30] });
-    lines.push({ points: [-50,  30, -35,  30] });
-    lines.push({ points: [35, -20, 50, -20] });
-    lines.push({ points: [35,   0, 50,   0] });
-    lines.push({ points: [35,  20, 50,  20] });
-    texts.push({ text: 'VDD', x: -33, y: -38, size: 7 });
-    texts.push({ text: 'GND', x: -33, y:  22, size: 7 });
+    lines.push({ points: [-40, -30, -30, -30] });
+    lines.push({ points: [-40,  30, -30,  30] });
+    lines.push({ points: [30, -20, 40, -20] });
+    lines.push({ points: [30,   0, 40,   0] });
+    lines.push({ points: [30,  20, 40,  20] });
+    texts.push({ text: 'VDD', x: -28, y: -38, size: 7 });
+    texts.push({ text: 'GND', x: -28, y:  22, size: 7 });
     texts.push({ text: 'SDA', x:  2,  y: -28, size: 7 });
     texts.push({ text: 'SCL', x:  2,  y:  -8, size: 7 });
     texts.push({ text: 'CSB', x:  2,  y:  12, size: 7 });
     pins = [
-      { x: -50, y:  30 },
-      { x: -50, y: -30 },
-      { x:  50, y: -20 },
-      { x:  50, y:   0 },
-      { x:  50, y:  20 },
+      { x: -40, y:  30 },
+      { x: -40, y: -30 },
+      { x:  40, y: -20 },
+      { x:  40, y:   0 },
+      { x:  40, y:  20 },
     ];
     labelOffset = { x: 0, y: 50 };
     valueOffset = { x: 0, y: 62 };
 
   } else if (type === 'ic_pca9685') {
     // PCA9685 — 16ch PWM driver, wider box
-    rects.push({ x: -50, y: -55, width: 100, height: 120, fill: '#fff8e8', stroke: '#885500', strokeWidth: 1.5 });
+    rects.push({ x: -50, y: -55, width: 100, height: 110, fill: '#fff8e8', stroke: '#885500', strokeWidth: 1.5 });
     texts.push({ text: 'PCA9685', x: -28, y: -48, size: 8 });
     texts.push({ text: '16ch PWM', x: -26, y: -32, size: 7 });
-    const lPinNames = ['VCC', 'SDA', 'SCL', '/OE', 'GND'];
-    lPinNames.forEach((n, i) => {
-      const py = -40 + i * 20;
-      lines.push({ points: [-65, py, -50, py] });
+    const lPinsPCA: [string, number][] = [['VCC', -40], ['SDA', -20], ['SCL', 0], ['/OE', 20], ['GND', 40]];
+    lPinsPCA.forEach(([n, py]) => {
+      lines.push({ points: [-60, py, -50, py] });
       texts.push({ text: n, x: -48, y: py - 4, size: 6 });
     });
     const rPinNames = ['V+', 'PWM0', 'PWM1', 'PWM2', 'PWM3'];
     rPinNames.forEach((n, i) => {
       const py = -40 + i * 20;
-      lines.push({ points: [50, py, 65, py] });
+      lines.push({ points: [50, py, 60, py] });
       texts.push({ text: n, x: 6, y: py - 4, size: 6 });
     });
     pins = [
-      { x: -65, y: -40 },
-      { x: -65, y: -20 },
-      { x: -65, y:   0 },
-      { x: -65, y:  20 },
-      { x: -65, y:  40 },
-      { x:  65, y: -40 },
-      { x:  65, y: -20 },
-      { x:  65, y:   0 },
-      { x:  65, y:  20 },
-      { x:  65, y:  40 },
+      { x: -60, y: -40 },
+      { x: -60, y:  40 },
+      { x: -60, y: -20 },
+      { x: -60, y:   0 },
+      { x: -60, y:  20 },
+      { x:  60, y: -40 },
+      { x:  60, y: -20 },
+      { x:  60, y:   0 },
+      { x:  60, y:  20 },
+      { x:  60, y:  40 },
     ];
-    labelOffset = { x: 0, y: 72 };
-    valueOffset = { x: 0, y: 84 };
+    labelOffset = { x: 0, y: 68 };
+    valueOffset = { x: 0, y: 80 };
 
   } else if (type === 'ic_ws2812') {
     // WS2812B — RGB LED square with RGB indicator circles
-    rects.push({ x: -30, y: -30, width: 60, height: 60, fill: '#1a1a1a', stroke: '#666', strokeWidth: 1.5, cornerRadius: 3 });
+    rects.push({ x: -28, y: -30, width: 56, height: 60, fill: '#1a1a1a', stroke: '#666', strokeWidth: 1.5, cornerRadius: 3 });
     // RGB dot
     circles.push({ x: -8, y: 0, r: 6, fill: '#ff2020', stroke: '#ff2020' });
     circles.push({ x:  0, y: 0, r: 6, fill: '#20ff20', stroke: '#20ff20' });
     circles.push({ x:  8, y: 0, r: 6, fill: '#2040ff', stroke: '#2040ff' });
     texts.push({ text: 'WS2812B', x: -22, y: -22, size: 6 });
-    lines.push({ points: [-50, -30, -30, -30] });
-    lines.push({ points: [-50,  30, -30,  30] });
-    lines.push({ points: [30, -10, 50, -10] });
-    lines.push({ points: [30,  10, 50,  10] });
-    texts.push({ text: 'VDD', x: -28, y: -38, size: 7 });
-    texts.push({ text: 'GND', x: -28, y:  22, size: 7 });
+    lines.push({ points: [-40, -30, -28, -30] });
+    lines.push({ points: [-40,  30, -28,  30] });
+    lines.push({ points: [28, -10, 40, -10] });
+    lines.push({ points: [28,  10, 40,  10] });
+    texts.push({ text: 'VDD', x: -26, y: -38, size: 7 });
+    texts.push({ text: 'GND', x: -26, y:  22, size: 7 });
     texts.push({ text: 'DIN',  x: 6, y: -18, size: 7 });
     texts.push({ text: 'DOUT', x: 6, y:   2, size: 7 });
     pins = [
-      { x: -50, y: -30 },
-      { x: -50, y:  30 },
-      { x:  50, y: -10 },
-      { x:  50, y:  10 },
+      { x: -40, y: -30 },
+      { x: -40, y:  30 },
+      { x:  40, y: -10 },
+      { x:  40, y:  10 },
     ];
     labelOffset = { x: 0, y: 40 };
     valueOffset = { x: 0, y: 52 };
@@ -1688,29 +1688,29 @@ export function buildExtendedSymbolGeometry(
   } else if (type === 'ujt') {
     // UJT (2N2646) — body bar with emitter diode arrow
     // Interbase bar (B1 to B2) vertical
-    lines.push({ points: [0, -35, 0, 35] });
+    lines.push({ points: [0, -24, 0, 24] });
     // Emitter arrow from left
     lines.push({ points: [-40, 0, -8, 0] });
     // Arrow head pointing right-down to bar
     lines.push({ points: [-8, 0, -2, 10] });
     lines.push({ points: [-8, 0, -2, -10] });
     // B1 bottom
-    lines.push({ points: [0, 35, 0, 40] });
+    lines.push({ points: [0, 24, 0, 30] });
     // B2 top
-    lines.push({ points: [0, -35, 0, -40] });
+    lines.push({ points: [0, -24, 0, -30] });
     // Body circle
     circles.push({ x: 0, y: 0, r: 22, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'UJT', x: 12, y: -4, size: 7 });
     texts.push({ text: 'E',  x: -48, y: -4, size: 7 });
-    texts.push({ text: 'B1', x:   4, y:  34, size: 7 });
-    texts.push({ text: 'B2', x:   4, y: -38, size: 7 });
+    texts.push({ text: 'B1', x:   4, y:  24, size: 7 });
+    texts.push({ text: 'B2', x:   4, y: -28, size: 7 });
     pins = [
       { x: -40, y: 0 },
-      { x:   0, y: 40 },
-      { x:   0, y: -40 },
+      { x:   0, y: 30 },
+      { x:   0, y: -30 },
     ];
-    labelOffset = { x: 0, y: 55 };
-    valueOffset = { x: 0, y: 67 };
+    labelOffset = { x: 0, y: 45 };
+    valueOffset = { x: 0, y: 57 };
 
   } else if (type === 'varactor') {
     // Varactor diode — standard diode symbol + capacitor lines at cathode
@@ -1734,86 +1734,74 @@ export function buildExtendedSymbolGeometry(
     valueOffset = { x: 0, y: 42 };
 
   } else if (type === 'ic_ne555_cmos') {
-    // TLC555 — same layout as NE555 but labelled CMOS
-    rects.push({ x: -45, y: -55, width: 90, height: 110, fill: '#f5f0ff', stroke: '#5500aa', strokeWidth: 1.5 });
-    texts.push({ text: 'TLC555', x: -24, y: -48, size: 8 });
-    texts.push({ text: 'CMOS', x: -16, y: -32, size: 7 });
-    const l555 = ['GND', 'TRIG', 'OUT', 'RST'];
-    l555.forEach((n, i) => {
-      const py = -40 + i * 20;
-      lines.push({ points: [-60, py, -45, py] });
-      texts.push({ text: n, x: -43, y: py - 4, size: 7 });
+    // TLC555 — CMOS 555 timer matching standardIcCatalog coordinates & pin order
+    rects.push({ x: -38, y: -50, width: 76, height: 100, fill: '#f5f0ff', stroke: '#5500aa', strokeWidth: 1.5 });
+    texts.push({ text: 'TLC555', x: -24, y: -42, size: 8 });
+    texts.push({ text: 'CMOS', x: -16, y: -28, size: 7 });
+    ([['RST', -20], ['OUT', 0], ['TRIG', 20], ['GND', 40]] as [string, number][]).forEach(([n, py]) => {
+      lines.push({ points: [-50, py, -38, py] });
+      texts.push({ text: n, x: -35, y: py - 4, size: 7 });
     });
-    const r555 = ['VCC', 'DISCH', 'THR', 'CTRL'];
-    r555.forEach((n, i) => {
-      const py = -40 + i * 20;
-      lines.push({ points: [45, py, 60, py] });
-      texts.push({ text: n, x: 6, y: py - 4, size: 7 });
+    ([['VCC', -40], ['DISCH', -20], ['THR', 0], ['CTRL', 20]] as [string, number][]).forEach(([n, py]) => {
+      lines.push({ points: [38, py, 50, py] });
+      texts.push({ text: n, x: 4, y: py - 4, size: 7 });
     });
     pins = [
-      { x: -60, y: -40 },
-      { x: -60, y: -20 },
-      { x: -60, y:   0 },
-      { x: -60, y:  20 },
-      { x:  60, y: -40 },
-      { x:  60, y: -20 },
-      { x:  60, y:   0 },
-      { x:  60, y:  20 },
+      { x: -50, y:  40 },
+      { x: -50, y:  20 },
+      { x: -50, y:   0 },
+      { x: -50, y: -20 },
+      { x:  50, y: -40 },
+      { x:  50, y: -20 },
+      { x:  50, y:   0 },
+      { x:  50, y:  20 },
     ];
-    labelOffset = { x: 0, y: 65 };
-    valueOffset = { x: 0, y: 77 };
+    labelOffset = { x: 0, y: 62 };
+    valueOffset = { x: 0, y: 74 };
 
   } else if (type === 'ic_74hc590') {
     // 74HC590 — tall DIP box, 15 pins
-    const boxH = 220;
-    rects.push({ x: -50, y: -boxH/2, width: 100, height: boxH, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: '74HC590', x: -28, y: -boxH/2 + 12, size: 8 });
+    rects.push({ x: -45, y: -65, width: 90, height: 190, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: '74HC590', x: -28, y: -56, size: 8 });
     // Right pins: QA..QH, RCO (9 pins)
     const rPins590 = ['QA','QB','QC','QD','QE','QF','QG','QH','RCO'];
     rPins590.forEach((n, i) => {
-      const py = -90 + i * 22;
-      lines.push({ points: [50, py, 65, py] });
-      texts.push({ text: n, x: 4, y: py - 4, size: 7 });
+      const py = -50 + i * 20;
+      lines.push({ points: [45, py, 60, py] });
+      texts.push({ text: n, x: 6, y: py - 4, size: 7 });
     });
     // Left pins: CCLK, RCLK, /OE, MR, VCC, GND (6 pins)
     const lPins590 = ['CCLK','RCLK','/OE','MR','VCC','GND'];
     lPins590.forEach((n, i) => {
-      const py = -60 + i * 24;
-      lines.push({ points: [-65, py, -50, py] });
-      texts.push({ text: n, x: -48, y: py - 4, size: 7 });
+      const py = -50 + i * 20;
+      lines.push({ points: [-60, py, -45, py] });
+      texts.push({ text: n, x: -42, y: py - 4, size: 7 });
     });
     pins = [
-      { x:  65, y: -90 },
-      { x:  65, y: -68 },
-      { x:  65, y: -46 },
-      { x:  65, y: -24 },
-      { x:  65, y:  -2 },
-      { x:  65, y:  20 },
-      { x:  65, y:  42 },
-      { x:  65, y:  64 },
-      { x:  65, y:  86 },
-      { x: -65, y: -60 },
-      { x: -65, y: -36 },
-      { x: -65, y: -12 },
-      { x: -65, y:  12 },
-      { x: -65, y:  36 },
-      { x: -65, y:  60 },
+      { x:  60, y: -50 }, { x:  60, y: -30 }, { x:  60, y: -10 }, { x:  60, y:  10 },
+      { x:  60, y:  30 }, { x:  60, y:  50 }, { x:  60, y:  70 }, { x:  60, y:  90 }, { x: 60, y: 110 },
+      { x: -60, y: -50 }, { x: -60, y: -30 }, { x: -60, y: -10 }, { x: -60, y:  10 },
+      { x: -60, y:  30 }, { x: -60, y:  50 },
     ];
-    labelOffset = { x: 0, y: 118 };
-    valueOffset = { x: 0, y: 130 };
+    labelOffset = { x: 0, y: 132 };
+    valueOffset = { x: 0, y: 144 };
 
   } else if (type === 'ic_ads1115') {
     // ADS1115 — ADC sensor IC box
-    rects.push({ x: -40, y: -45, width: 80, height: 90, fill: '#f0f8ff', stroke: '#004488', strokeWidth: 1.5, cornerRadius: 4 });
+    rects.push({ x: -38, y: -45, width: 76, height: 90, fill: '#f0f8ff', stroke: '#004488', strokeWidth: 1.5, cornerRadius: 4 });
     texts.push({ text: 'ADS1115', x: -26, y: -38, size: 8 });
     texts.push({ text: '16-bit ADC', x: -28, y: -22, size: 7 });
     // Left pins: VDD, AIN0, AIN1, GND
     const lADS = [['VDD',-30],['AIN0',-10],['AIN1',10],['GND',30]] as [string,number][];
-    lADS.forEach(([n,py]) => { lines.push({ points: [-55,py,-40,py] }); texts.push({ text: n, x: -38, y: py-5, size: 7 }); });
+    lADS.forEach(([n,py]) => { lines.push({ points: [-50,py,-38,py] }); texts.push({ text: n, x: -35, y: py-5, size: 7 }); });
     // Right pins: SCL, SDA, ADDR, ALRT
     const rADS = [['SCL',-30],['SDA',-10],['ADDR',10],['ALRT',30]] as [string,number][];
-    rADS.forEach(([n,py]) => { lines.push({ points: [40,py,55,py] }); texts.push({ text: n, x: 4, y: py-5, size: 7 }); });
-    pins = [{x:-55,y:-30},{x:-55,y:-10},{x:-55,y:10},{x:-55,y:30},{x:55,y:-30},{x:55,y:-10},{x:55,y:10},{x:55,y:30}];
+    rADS.forEach(([n,py]) => { lines.push({ points: [38,py,50,py] }); texts.push({ text: n, x: 4, y: py-5, size: 7 }); });
+    pins = [
+      {x:-50,y:-30},{x:-50,y:30},
+      {x:50,y:-30},{x:50,y:-10},{x:50,y:10},{x:50,y:30},
+      {x:-50,y:-10},{x:-50,y:10}
+    ];
     labelOffset = { x: 0, y: 55 };
     valueOffset = { x: 0, y: 67 };
 
@@ -1823,166 +1811,156 @@ export function buildExtendedSymbolGeometry(
     texts.push({ text: 'MPU-6050', x: -28, y: -42, size: 8 });
     texts.push({ text: 'IMU', x: -10, y: -26, size: 7 });
     // Left: VCC, GND
-    lines.push({ points: [-55,-40,-38,-40] }); texts.push({ text: 'VCC', x: -36, y: -48, size: 7 });
-    lines.push({ points: [-55,40,-38,40] });   texts.push({ text: 'GND', x: -36, y:  32, size: 7 });
+    lines.push({ points: [-50,-40,-38,-40] }); texts.push({ text: 'VCC', x: -36, y: -48, size: 7 });
+    lines.push({ points: [-50, 40,-38, 40] }); texts.push({ text: 'GND', x: -36, y:  32, size: 7 });
     // Right: SCL, SDA, AD0, INT
     const rMPU = [['SCL',-30],['SDA',-10],['AD0',10],['INT',30]] as [string,number][];
-    rMPU.forEach(([n,py]) => { lines.push({ points: [38,py,55,py] }); texts.push({ text: n, x: 4, y: py-5, size: 7 }); });
-    pins = [{x:-55,y:-40},{x:-55,y:40},{x:55,y:-30},{x:55,y:-10},{x:55,y:10},{x:55,y:30}];
+    rMPU.forEach(([n,py]) => { lines.push({ points: [38,py,50,py] }); texts.push({ text: n, x: 4, y: py-5, size: 7 }); });
+    pins = [{x:-50,y:-40},{x:-50,y:40},{x:50,y:-30},{x:50,y:-10},{x:50,y:10},{x:50,y:30}];
     labelOffset = { x: 0, y: 60 };
     valueOffset = { x: 0, y: 72 };
 
   } else if (type === 'ic_hc05') {
     // HC-05 Bluetooth — module box with BT symbol
-    rects.push({ x: -42, y: -50, width: 84, height: 100, fill: '#e8f0ff', stroke: '#0022cc', strokeWidth: 1.5, cornerRadius: 5 });
+    rects.push({ x: -38, y: -50, width: 76, height: 100, fill: '#e8f0ff', stroke: '#0022cc', strokeWidth: 1.5, cornerRadius: 5 });
     texts.push({ text: 'HC-05', x: -18, y: -42, size: 9 });
     texts.push({ text: 'BT', x: -8, y: -24, size: 8 });
     // BT lightning bolt simplified
     lines.push({ points: [4,-18,-2,-4] });
     lines.push({ points: [-2,-4,4,4] });
     // Left: VCC, GND
-    lines.push({ points: [-57,-40,-42,-40] }); texts.push({ text: 'VCC', x: -40, y: -48, size: 7 });
-    lines.push({ points: [-57, 40,-42, 40] }); texts.push({ text: 'GND', x: -40, y:  32, size: 7 });
+    lines.push({ points: [-50,-40,-38,-40] }); texts.push({ text: 'VCC', x: -36, y: -48, size: 7 });
+    lines.push({ points: [-50, 40,-38, 40] }); texts.push({ text: 'GND', x: -36, y:  32, size: 7 });
     // Right: TXD, RXD, EN, STATE
     const rHC = [['TXD',-20],['RXD',0],['EN',20],['STATE',40]] as [string,number][];
-    rHC.forEach(([n,py]) => { lines.push({ points: [42,py,57,py] }); texts.push({ text: n, x: 5, y: py-5, size: 7 }); });
-    pins = [{x:-57,y:-40},{x:-57,y:40},{x:57,y:-20},{x:57,y:0},{x:57,y:20},{x:57,y:40}];
+    rHC.forEach(([n,py]) => { lines.push({ points: [38,py,50,py] }); texts.push({ text: n, x: 4, y: py-5, size: 7 }); });
+    pins = [{x:-50,y:-40},{x:-50,y:40},{x:50,y:-20},{x:50,y:0},{x:50,y:20},{x:50,y:40}];
     labelOffset = { x: 0, y: 60 };
     valueOffset = { x: 0, y: 72 };
 
   } else if (type === 'ic_74hc21') {
     // 74HC21 — AND gate body with 4 inputs
-    // Gate body (D-shape)
     paths.push({ data: 'M -20 -35 L -20 35 L 0 35 Q 35 35 35 0 Q 35 -35 0 -35 Z', fill: '#fff', stroke: '#333' });
-    // Input lines
-    [[-30],[-10],[10],[30]].forEach(([py]) => lines.push({ points: [-40,py,-20,py] }));
-    // Output
+    [[-30],[-10],[10],[30]].forEach(([py]) => lines.push({ points: [-50,py,-20,py] }));
     lines.push({ points: [35,0,50,0] });
+    lines.push({ points: [0,-35,0,-50] });
+    lines.push({ points: [0, 35,0, 50] });
     texts.push({ text: '&', x: 2, y: -4, size: 12 });
     texts.push({ text: '×4', x: 4, y: 12, size: 7 });
-    pins = [{x:-40,y:-30},{x:-40,y:-10},{x:-40,y:10},{x:-40,y:30},{x:50,y:0},{x:0,y:-50},{x:0,y:50}];
-    labelOffset = { x: 0, y: 50 };
-    valueOffset = { x: 0, y: 62 };
+    pins = [{x:-50,y:-30},{x:-50,y:-10},{x:-50,y:10},{x:-50,y:30},{x:50,y:0},{x:0,y:-50},{x:0,y:50}];
+    labelOffset = { x: 0, y: 60 };
+    valueOffset = { x: 0, y: 72 };
 
   } else if (type === 'ic_lm2575') {
     // LM2575 — buck converter box with arrow
-    rects.push({ x: -40, y: -35, width: 80, height: 70, fill: '#f5ffe8', stroke: '#336600', strokeWidth: 1.5 });
-    texts.push({ text: 'LM2575', x: -24, y: -28, size: 8 });
-    texts.push({ text: 'BUCK', x: -14, y: -10, size: 8 });
-    // Arrow body (step-down symbol)
+    rects.push({ x: -38, y: -32, width: 76, height: 64, fill: '#f5ffe8', stroke: '#336600', strokeWidth: 1.5 });
+    texts.push({ text: 'LM2575', x: -24, y: -25, size: 8 });
+    texts.push({ text: 'BUCK', x: -14, y: -8, size: 8 });
     lines.push({ points: [-10,8,10,8] });
     lines.push({ points: [10,8,4,2] });
     lines.push({ points: [10,8,4,14] });
-    // Left: VIN, /ON
-    lines.push({ points: [-55,-20,-40,-20] }); texts.push({ text: 'VIN', x: -38, y: -28, size: 7 });
-    lines.push({ points: [-55, 20,-40, 20] }); texts.push({ text: '/ON', x: -38, y:  12, size: 7 });
-    // Right: VOUT, FB
-    lines.push({ points: [40,-20,55,-20] }); texts.push({ text: 'VOUT', x: 4, y: -28, size: 7 });
-    lines.push({ points: [40, 20,55, 20] }); texts.push({ text: 'FB', x: 4, y:  12, size: 7 });
-    // Bottom: GND
-    lines.push({ points: [0,35,0,45] }); texts.push({ text: 'GND', x: -10, y: 48, size: 7 });
-    pins = [{x:-55,y:-20},{x:55,y:-20},{x:0,y:45},{x:55,y:20},{x:-55,y:20}];
+    lines.push({ points: [-50,-20,-38,-20] }); texts.push({ text: 'VIN', x: -36, y: -28, size: 7 });
+    lines.push({ points: [-50, 20,-38, 20] }); texts.push({ text: '/ON', x: -36, y:  12, size: 7 });
+    lines.push({ points: [38,-20,50,-20] }); texts.push({ text: 'VOUT', x: 4, y: -28, size: 7 });
+    lines.push({ points: [38, 20,50, 20] }); texts.push({ text: 'FB', x: 4, y:  12, size: 7 });
+    lines.push({ points: [0,32,0,40] }); texts.push({ text: 'GND', x: -10, y: 43, size: 7 });
+    pins = [{x:-50,y:-20},{x:50,y:-20},{x:0,y:40},{x:50,y:20},{x:-50,y:20}];
     labelOffset = { x: 0, y: 55 };
     valueOffset = { x: 0, y: 67 };
 
   } else if (type === 'ic_tps61023') {
     // TPS61023 — boost converter box with up-arrow
-    rects.push({ x: -40, y: -35, width: 80, height: 70, fill: '#fff8e0', stroke: '#886600', strokeWidth: 1.5 });
-    texts.push({ text: 'TPS61023', x: -30, y: -28, size: 7 });
-    texts.push({ text: 'BOOST', x: -16, y: -10, size: 8 });
-    // Up arrow
+    rects.push({ x: -38, y: -32, width: 76, height: 64, fill: '#fff8e0', stroke: '#886600', strokeWidth: 1.5 });
+    texts.push({ text: 'TPS61023', x: -30, y: -25, size: 7 });
+    texts.push({ text: 'BOOST', x: -16, y: -8, size: 8 });
     lines.push({ points: [-10,8,10,8] });
     lines.push({ points: [0,8,0,2] });
     lines.push({ points: [-5,4,0,-2] });
     lines.push({ points: [5,4,0,-2] });
-    // Left: VIN, EN
-    lines.push({ points: [-55,-20,-40,-20] }); texts.push({ text: 'VIN', x: -38, y: -28, size: 7 });
-    lines.push({ points: [-55, 20,-40, 20] }); texts.push({ text: 'EN',  x: -38, y:  12, size: 7 });
-    // Right: VOUT, FB
-    lines.push({ points: [40,-20,55,-20] }); texts.push({ text: 'VOUT', x: 4, y: -28, size: 7 });
-    lines.push({ points: [40, 20,55, 20] }); texts.push({ text: 'FB',   x: 4, y:  12, size: 7 });
-    // Bottom: GND
-    lines.push({ points: [0,35,0,45] }); texts.push({ text: 'GND', x: -10, y: 48, size: 7 });
-    pins = [{x:-55,y:-20},{x:55,y:-20},{x:0,y:45},{x:-55,y:20},{x:55,y:20}];
+    lines.push({ points: [-50,-20,-38,-20] }); texts.push({ text: 'VIN', x: -36, y: -28, size: 7 });
+    lines.push({ points: [-50, 20,-38, 20] }); texts.push({ text: 'EN',  x: -36, y:  12, size: 7 });
+    lines.push({ points: [38,-20,50,-20] }); texts.push({ text: 'VOUT', x: 4, y: -28, size: 7 });
+    lines.push({ points: [38, 20,50, 20] }); texts.push({ text: 'FB',   x: 4, y:  12, size: 7 });
+    lines.push({ points: [0,32,0,40] }); texts.push({ text: 'GND', x: -10, y: 43, size: 7 });
+    pins = [{x:-50,y:-20},{x:50,y:-20},{x:0,y:40},{x:-50,y:20},{x:50,y:20}];
     labelOffset = { x: 0, y: 55 };
     valueOffset = { x: 0, y: 67 };
 
   } else if (type === 'put') {
     // PUT (2N6027) — resembles SCR/thyristor symbol with gate
-    // Vertical bar (anode to cathode)
-    lines.push({ points: [0,-40,0,-12] });
-    lines.push({ points: [0, 12,0, 40] });
-    // Triangle (anode at top)
+    lines.push({ points: [0,-30,0,-12] });
+    lines.push({ points: [0, 12,0, 30] });
     paths.push({ data: 'M -12 -12 L 12 -12 L 0 12 Z', fill: '#fff', stroke: '#333' });
-    // Gate line from left to midpoint
     lines.push({ points: [-40,0,-8,0] });
     lines.push({ points: [-8,0,-8,-12] });
-    // Body circle
-    circles.push({ x: 0, y: 0, r: 20, fill: '#fff', stroke: '#333' });
+    circles.push({ x: 0, y: 0, r: 18, fill: '#fff', stroke: '#333' });
     texts.push({ text: 'PUT', x: 10, y: -4, size: 7 });
-    texts.push({ text: 'A', x: -6, y: -38, size: 7 });
-    texts.push({ text: 'K', x: -6, y:  36, size: 7 });
+    texts.push({ text: 'A', x: -6, y: -28, size: 7 });
+    texts.push({ text: 'K', x: -6, y:  26, size: 7 });
     texts.push({ text: 'G', x: -48, y: -4, size: 7 });
-    pins = [{x:0,y:-40},{x:0,y:40},{x:-40,y:0}];
-    labelOffset = { x: 0, y: 52 };
-    valueOffset = { x: 0, y: 64 };
+    pins = [{x:0,y:-30},{x:0,y:30},{x:-40,y:0}];
+    labelOffset = { x: 0, y: 44 };
+    valueOffset = { x: 0, y: 56 };
 
   } else if (type === 'ic_74hc30') {
     // 74HC30 — 8-input NAND gate with bubble
-    paths.push({ data: 'M -20 -50 L -20 50 L 5 50 Q 45 50 45 0 Q 45 -50 5 -50 Z', fill: '#fff', stroke: '#333' });
-    // Bubble
-    circles.push({ x: 52, y: 0, r: 5, fill: '#fff', stroke: '#333' });
-    // 6 left input lines + 2 top/bottom
-    [[-40,-25,-10,-25],[-40,-10,-20,-10],[-40,5,-20,5],[-40,20,-20,20],[-40,35,-20,35],[-40,-40,-20,-40]].forEach(([x1,y1,x2,y2]) => lines.push({ points: [x1,y1,x2,y2] }));
-    // G and H from top/bottom
-    lines.push({ points: [-10,-50,-10,-58] });
-    lines.push({ points: [10,-50,10,-58] });
-    // Output
-    lines.push({ points: [57,0,70,0] });
-    texts.push({ text: '&8', x: 0, y: -4, size: 10 });
-    pins = [{x:-40,y:-40},{x:-40,y:-25},{x:-40,y:-10},{x:-40,y:5},{x:-40,y:20},{x:-40,y:35},{x:-10,y:-58},{x:10,y:-58},{x:70,y:0},{x:0,y:-65},{x:10,y:65}];
-    labelOffset = { x: 0, y: 70 };
-    valueOffset = { x: 0, y: 82 };
+    paths.push({ data: 'M -25 -45 L -25 45 L 5 45 Q 38 45 38 0 Q 38 -45 5 -45 Z', fill: '#fff', stroke: '#333' });
+    circles.push({ x: 43, y: 0, r: 4, fill: '#fff', stroke: '#333' });
+    [[-40],[-25],[-10],[5],[20],[35]].forEach(([py]) => lines.push({ points: [-50,py,-25,py] }));
+    lines.push({ points: [0,-45,0,-50] });
+    lines.push({ points: [0, 45,0, 50] });
+    lines.push({ points: [25,-34,25,-50] });
+    lines.push({ points: [25, 34,25, 50] });
+    lines.push({ points: [47,0,50,0] });
+    texts.push({ text: '&8', x: -4, y: -4, size: 10 });
+    pins = [{x:-50,y:-40},{x:-50,y:-25},{x:-50,y:-10},{x:-50,y:5},{x:-50,y:20},{x:-50,y:35},{x:0,y:-50},{x:0,y:50},{x:50,y:0},{x:25,y:-50},{x:25,y:50}];
+    labelOffset = { x: 0, y: 62 };
+    valueOffset = { x: 0, y: 74 };
 
   } else if (type === 'ic_cd4040') {
     // CD4040 — tall counter box
-    const bh4040 = 180;
+    const bh4040 = 160;
     rects.push({ x: -48, y: -bh4040/2, width: 96, height: bh4040, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
     texts.push({ text: 'CD4040', x: -22, y: -bh4040/2+12, size: 8 });
     texts.push({ text: '12-bit', x: -16, y: -bh4040/2+25, size: 7 });
-    // Left: CLK, RST, VDD, VSS
-    const lCD4040 = [['CLK',-70],['RST',-50],['VDD',60],['VSS',80]] as [string,number][];
-    lCD4040.forEach(([n,py]) => { lines.push({ points: [-63,py,-48,py] }); texts.push({ text: n, x: -46, y: py-5, size: 7 }); });
-    // Right: Q1-Q8
+    const lCD4040 = [['CLK',-50],['RST',-30],['VDD',50],['VSS',70]] as [string,number][];
+    lCD4040.forEach(([n,py]) => { lines.push({ points: [-60,py,-48,py] }); texts.push({ text: n, x: -46, y: py-5, size: 7 }); });
     for (let i=0; i<8; i++) {
-      const py = -55 + i*17;
-      lines.push({ points: [48,py,63,py] });
-      texts.push({ text: `Q${i+1}`, x: 4, y: py-5, size: 7 });
+      const py = -70 + i*20;
+      lines.push({ points: [48,py,60,py] });
+      texts.push({ text: `Q${i+1}`, x: 18, y: py-5, size: 7 });
     }
     pins = [
-      {x:-63,y:-70},{x:-63,y:-50},{x:-63,y:60},{x:-63,y:80},
-      {x:63,y:-55},{x:63,y:-38},{x:63,y:-21},{x:63,y:-4},{x:63,y:13},{x:63,y:30},{x:63,y:47},{x:63,y:64}
+      {x:-60,y:-50},{x:-60,y:-30},{x:-60,y:50},{x:-60,y:70},
+      {x:60,y:-70},{x:60,y:-50},{x:60,y:-30},{x:60,y:-10},{x:60,y:10},{x:60,y:30},{x:60,y:50},{x:60,y:70}
     ];
-    labelOffset = { x: 0, y: 100 };
-    valueOffset = { x: 0, y: 112 };
+    labelOffset = { x: 0, y: 92 };
+    valueOffset = { x: 0, y: 104 };
 
-  } else if (type === 'ic_opa2134') {
-    // OPA2134 dual op-amp — two triangles stacked
-    // Channel 1 triangle
-    paths.push({ data: 'M -30 -40 L -30 -10 L 5 -25 Z', fill: '#fff', stroke: '#333' });
-    lines.push({ points: [-50,-35,-30,-35] }); texts.push({ text: 'IN1-', x: -48, y: -40, size: 6 });
-    lines.push({ points: [-50,-15,-30,-15] }); texts.push({ text: 'IN1+', x: -48, y: -20, size: 6 });
-    lines.push({ points: [5,-25,20,-25] });    texts.push({ text: 'OUT1', x: 4, y: -32, size: 6 });
-    // Channel 2 triangle
-    paths.push({ data: 'M -30 10 L -30 40 L 5 25 Z', fill: '#fff', stroke: '#333' });
-    lines.push({ points: [-50,15,-30,15] }); texts.push({ text: 'IN2+', x: -48, y: 10, size: 6 });
-    lines.push({ points: [-50,35,-30,35] }); texts.push({ text: 'IN2-', x: -48, y: 30, size: 6 });
-    lines.push({ points: [5,25,20,25] });    texts.push({ text: 'OUT2', x: 4, y: 20, size: 6 });
-    // Power supply rails
-    lines.push({ points: [-12,-50,-12,-42] }); texts.push({ text: 'V+', x: -10, y: -52, size: 7 });
-    lines.push({ points: [-12, 50,-12, 42] }); texts.push({ text: 'V-', x: -10, y:  58, size: 7 });
-    texts.push({ text: 'OPA2134', x: -24, y: -3, size: 7 });
-    pins = [{x:-50,y:-35},{x:-50,y:-15},{x:20,y:-25},{x:-50,y:15},{x:-50,y:35},{x:20,y:25},{x:-12,y:-50},{x:-12,y:50}];
+  } else if (type === 'ic_opa2134' || type === 'ic_tl082' || type === 'ic_tl072' || type === 'ic_lm833' || type === 'ic_lf353') {
+    // Dual Op-Amp shared builder (compact layout for ic_tl072, standard 50px layout for OPA2134/TL082/LM833/LF353)
+    const compact = type === 'ic_tl072';
+    const outX = compact ? 20 : 50;
+    const triX = compact ? 5 : 25;
+    const pwrX = compact ? -12 : 0;
+    const y1m = compact ? -35 : -30;
+    const y1p = compact ? -15 : -10;
+    const y1o = compact ? -25 : -20;
+    const y2p = compact ? 15 : 10;
+    const y2m = compact ? 35 : 30;
+    const y2o = compact ? 25 : 20;
+    paths.push({ data: `M -30 -40 L -30 -5 L ${triX} ${y1o} Z`, fill: '#fff', stroke: '#333' });
+    lines.push({ points: [-50, y1m, -30, y1m] }); texts.push({ text: '1-', x: -48, y: y1m - 5, size: 6 });
+    lines.push({ points: [-50, y1p, -30, y1p] }); texts.push({ text: '1+', x: -48, y: y1p - 5, size: 6 });
+    lines.push({ points: [triX, y1o, outX, y1o] }); texts.push({ text: '1OUT', x: triX, y: y1o - 7, size: 6 });
+    paths.push({ data: `M -30 5 L -30 40 L ${triX} ${y2o} Z`, fill: '#fff', stroke: '#333' });
+    lines.push({ points: [-50, y2p, -30, y2p] }); texts.push({ text: '2+', x: -48, y: y2p - 5, size: 6 });
+    lines.push({ points: [-50, y2m, -30, y2m] }); texts.push({ text: '2-', x: -48, y: y2m - 5, size: 6 });
+    lines.push({ points: [triX, y2o, outX, y2o] }); texts.push({ text: '2OUT', x: triX, y: y2o - 7, size: 6 });
+    lines.push({ points: [pwrX, -50, pwrX, -38] }); texts.push({ text: 'V+', x: pwrX + 2, y: -52, size: 7 });
+    lines.push({ points: [pwrX,  50, pwrX,  38] }); texts.push({ text: 'V-', x: pwrX + 2, y:  58, size: 7 });
+    texts.push({ text: type.replace('ic_', '').toUpperCase(), x: -24, y: -3, size: 7 });
+    pins = [{x:-50,y:y1m},{x:-50,y:y1p},{x:outX,y:y1o},{x:-50,y:y2p},{x:-50,y:y2m},{x:outX,y:y2o},{x:pwrX,y:-50},{x:pwrX,y:50}];
     labelOffset = { x: 0, y: 65 };
     valueOffset = { x: 0, y: 77 };
   } else if (type === 'ic_cd4066') {
@@ -2066,9 +2044,9 @@ export function buildExtendedSymbolGeometry(
 
   } else if (type === 'ic_mcp3008') {
     // MCP3008 8-Channel 10-Bit ADC
-    rects.push({ x: -45, y: -65, width: 90, height: 130, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: 'MCP3008', x: -28, y: -58, size: 8 });
-    texts.push({ text: '10-Bit ADC', x: -26, y: -44, size: 6 });
+    rects.push({ x: -45, y: -60, width: 90, height: 118, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: 'MCP3008', x: -28, y: -52, size: 8 });
+    texts.push({ text: '10-Bit ADC', x: -26, y: -40, size: 6 });
     const lPins3008 = [['CH0',-50],['CH1',-30],['CH2',-10],['CH3',10],['CH4',30],['CH5',50]] as [string,number][];
     lPins3008.forEach(([n,py]) => {
       lines.push({ points: [-60,py,-45,py] });
@@ -2079,52 +2057,52 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [45,py,60,py] });
       texts.push({ text: n, x: 10, y: py-4, size: 6 });
     });
-    lines.push({ points: [0,65,0,70] }); texts.push({ text: 'GND', x: -8, y: 56, size: 6 });
-    pins = [{x:-60,y:-50},{x:-60,y:-30},{x:-60,y:-10},{x:-60,y:10},{x:-60,y:30},{x:-60,y:50},{x:60,y:-50},{x:60,y:-30},{x:60,y:-10},{x:60,y:10},{x:60,y:30},{x:60,y:50},{x:0,y:70}];
+    lines.push({ points: [0,58,0,65] }); texts.push({ text: 'GND', x: -8, y: 50, size: 6 });
+    pins = [{x:-60,y:-50},{x:-60,y:-30},{x:-60,y:-10},{x:-60,y:10},{x:-60,y:30},{x:-60,y:50},{x:60,y:-50},{x:60,y:-30},{x:60,y:-10},{x:60,y:10},{x:60,y:30},{x:60,y:50},{x:0,y:65}];
     labelOffset = { x: 0, y: 75 };
     valueOffset = { x: 0, y: 87 };
 
-  } else if (type === 'ic_74hc164') {
+  } else if (type === 'ic_74hc164' || type === 'IC74HC164') {
     // 74HC164 8-Bit Shift Register
-    rects.push({ x: -45, y: -65, width: 90, height: 130, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: '74HC164', x: -26, y: -58, size: 8 });
-    texts.push({ text: '8-Bit Shift', x: -24, y: -44, size: 6 });
+    rects.push({ x: -42, y: -52, width: 84, height: 110, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: '74HC164', x: -26, y: -44, size: 8 });
+    texts.push({ text: '8-Bit Shift', x: -24, y: -32, size: 6 });
     const lPins164 = [['A',-30],['B',-10],['CP',10],['/MR',30]] as [string,number][];
     lPins164.forEach(([n,py]) => {
-      lines.push({ points: [-50,py,-45,py] });
-      texts.push({ text: n, x: -42, y: py-4, size: 6 });
+      lines.push({ points: [-50,py,-42,py] });
+      texts.push({ text: n, x: -39, y: py-4, size: 6 });
     });
     const rPins164 = [['Q0',-50],['Q1',-35],['Q2',-20],['Q3',-5],['Q4',10],['Q5',25],['Q6',40],['Q7',55]] as [string,number][];
     rPins164.forEach(([n,py]) => {
-      lines.push({ points: [45,py,50,py] });
-      texts.push({ text: n, x: 22, y: py-4, size: 6 });
+      lines.push({ points: [42,py,50,py] });
+      texts.push({ text: n, x: 20, y: py-4, size: 6 });
     });
-    lines.push({ points: [0,-65,0,-70] }); texts.push({ text: 'VCC', x: -8, y: -58, size: 6 });
-    lines.push({ points: [0,65,0,70] });   texts.push({ text: 'GND', x: -8, y: 56, size: 6 });
-    pins = [{x:-50,y:-30},{x:-50,y:-10},{x:-50,y:10},{x:-50,y:30},{x:50,y:-50},{x:50,y:-35},{x:50,y:-20},{x:50,y:-5},{x:50,y:10},{x:50,y:25},{x:50,y:40},{x:50,y:55},{x:0,y:-70},{x:0,y:70}];
+    lines.push({ points: [0,-52,0,-60] }); texts.push({ text: 'VCC', x: -8, y: -49, size: 6 });
+    lines.push({ points: [0, 58,0, 65] }); texts.push({ text: 'GND', x: -8, y:  50, size: 6 });
+    pins = [{x:-50,y:-30},{x:-50,y:-10},{x:-50,y:10},{x:-50,y:30},{x:50,y:-50},{x:50,y:-35},{x:50,y:-20},{x:50,y:-5},{x:50,y:10},{x:50,y:25},{x:50,y:40},{x:50,y:55},{x:0,y:-60},{x:0,y:65}];
     labelOffset = { x: 0, y: 75 };
     valueOffset = { x: 0, y: 87 };
 
   } else if (type === 'ic_lm3914') {
-    // LM3914 Dot/Bar Display Driver
-    rects.push({ x: -45, y: -60, width: 90, height: 120, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: 'LM3914', x: -24, y: -52, size: 8 });
-    texts.push({ text: 'Dot/Bar', x: -20, y: -38, size: 7 });
-    const lPins3914 = [['SIG',-30],['RLO',-10],['RHI',10],['MODE',30]] as [string,number][];
+    // LM3914 Dot/Bar Display Driver (15 raw = 22.5px spacing on L1..L10)
+    rects.push({ x: -42, y: -80, width: 84, height: 160, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: 'LM3914', x: -24, y: -72, size: 8 });
+    texts.push({ text: 'Dot/Bar', x: -20, y: -58, size: 7 });
+    const lPins3914 = [['SIG',-45],['RLO',-15],['RHI',15],['MODE',45]] as [string,number][];
     lPins3914.forEach(([n,py]) => {
-      lines.push({ points: [-50,py,-45,py] });
-      texts.push({ text: n, x: -42, y: py-4, size: 6 });
+      lines.push({ points: [-50,py,-42,py] });
+      texts.push({ text: n, x: -39, y: py-4, size: 6 });
     });
-    const rPins3914 = [['L1',-45],['L2',-35],['L3',-25],['L4',-15],['L5',-5],['L6',5],['L7',15],['L8',25],['L9',35],['L10',45]] as [string,number][];
+    const rPins3914 = [['L1',-70],['L2',-55],['L3',-40],['L4',-25],['L5',-10],['L6',5],['L7',20],['L8',35],['L9',50],['L10',65]] as [string,number][];
     rPins3914.forEach(([n,py]) => {
-      lines.push({ points: [45,py,50,py] });
-      texts.push({ text: n, x: 22, y: py-4, size: 6 });
+      lines.push({ points: [42,py,50,py] });
+      texts.push({ text: n, x: 20, y: py-4, size: 6 });
     });
-    lines.push({ points: [0,-60,0,-65] }); texts.push({ text: 'V+', x: -6, y: -54, size: 6 });
-    lines.push({ points: [0,60,0,65] });   texts.push({ text: 'V-', x: -6, y: 52, size: 6 });
-    pins = [{x:-50,y:-30},{x:-50,y:-10},{x:-50,y:10},{x:-50,y:30},{x:50,y:-45},{x:50,y:-35},{x:50,y:-25},{x:50,y:-15},{x:50,y:-5},{x:50,y:5},{x:50,y:15},{x:50,y:25},{x:50,y:35},{x:50,y:45},{x:0,y:-65},{x:0,y:65}];
-    labelOffset = { x: 0, y: 70 };
-    valueOffset = { x: 0, y: 82 };
+    lines.push({ points: [0,-80,0,-90] }); texts.push({ text: 'V+', x: -6, y: -74, size: 6 });
+    lines.push({ points: [0, 80,0, 90] }); texts.push({ text: 'V-', x: -6, y:  70, size: 6 });
+    pins = [{x:-50,y:-45},{x:-50,y:-15},{x:-50,y:15},{x:-50,y:45},{x:50,y:-70},{x:50,y:-55},{x:50,y:-40},{x:50,y:-25},{x:50,y:-10},{x:50,y:5},{x:50,y:20},{x:50,y:35},{x:50,y:50},{x:50,y:65},{x:0,y:-90},{x:0,y:90}];
+    labelOffset = { x: 0, y: 98 };
+    valueOffset = { x: 0, y: 110 };
 
   } else if (type === 'ic_tda2030') {
     // TDA2030 Audio Amplifier
@@ -2182,9 +2160,9 @@ export function buildExtendedSymbolGeometry(
     valueOffset = { x: 22, y: 25 };
   } else if (type === 'ic_ne556') {
     // NE556 Dual Timer
-    rects.push({ x: -48, y: -60, width: 96, height: 120, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: 'NE556', x: -22, y: -52, size: 8 });
-    texts.push({ text: 'Dual Timer', x: -26, y: -38, size: 6 });
+    rects.push({ x: -48, y: -50, width: 96, height: 100, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: 'NE556', x: -22, y: -42, size: 8 });
+    texts.push({ text: 'Dual Timer', x: -26, y: -28, size: 6 });
     const lPins556 = [['1DIS',-45],['1THR',-30],['1CV',-15],['1RST',0],['1TRG',15],['1OUT',30]] as [string,number][];
     lPins556.forEach(([n,py]) => {
       lines.push({ points: [-60,py,-48,py] });
@@ -2195,11 +2173,11 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [48,py,60,py] });
       texts.push({ text: n, x: 22, y: py-4, size: 6 });
     });
-    lines.push({ points: [0,-60,0,-65] }); texts.push({ text: 'VCC', x: -8, y: -54, size: 6 });
-    lines.push({ points: [0,60,0,65] });   texts.push({ text: 'GND', x: -8, y: 52, size: 6 });
-    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:60,y:-45},{x:60,y:-30},{x:60,y:-15},{x:60,y:0},{x:60,y:15},{x:60,y:30},{x:0,y:-65},{x:0,y:65}];
-    labelOffset = { x: 0, y: 72 };
-    valueOffset = { x: 0, y: 84 };
+    lines.push({ points: [0,-50,0,-55] }); texts.push({ text: 'VCC', x: -8, y: -46, size: 6 });
+    lines.push({ points: [0, 50,0, 55] }); texts.push({ text: 'GND', x: -8, y:  42, size: 6 });
+    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:60,y:-45},{x:60,y:-30},{x:60,y:-15},{x:60,y:0},{x:60,y:15},{x:60,y:30},{x:0,y:-55},{x:0,y:55}];
+    labelOffset = { x: 0, y: 65 };
+    valueOffset = { x: 0, y: 77 };
 
   } else if (type === 'ic_lm339') {
     // LM339 Quad Comparator
@@ -2220,9 +2198,9 @@ export function buildExtendedSymbolGeometry(
 
   } else if (type === 'ic_74hc85') {
     // 74HC85 4-Bit Magnitude Comparator
-    rects.push({ x: -48, y: -70, width: 96, height: 140, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: '74HC85', x: -24, y: -62, size: 8 });
-    texts.push({ text: '4-Bit Comp', x: -28, y: -48, size: 6 });
+    rects.push({ x: -48, y: -55, width: 96, height: 120, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: '74HC85', x: -24, y: -48, size: 8 });
+    texts.push({ text: '4-Bit Comp', x: -28, y: -36, size: 6 });
     const lPins85 = [['A0',-45],['A1',-30],['A2',-15],['A3',0],['B0',15],['B1',30],['B2',45],['B3',60]] as [string,number][];
     lPins85.forEach(([n,py]) => {
       lines.push({ points: [-60,py,-48,py] });
@@ -2231,17 +2209,17 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [48,-30,60,-30] }); texts.push({ text: 'A>B', x: 20, y: -34, size: 6 });
     lines.push({ points: [48,0,60,0] });     texts.push({ text: 'A=B', x: 20, y: -4, size: 6 });
     lines.push({ points: [48,30,60,30] });   texts.push({ text: 'A<B', x: 20, y: 26, size: 6 });
-    lines.push({ points: [0,-70,0,-75] });   texts.push({ text: 'VCC', x: -8, y: -64, size: 6 });
-    lines.push({ points: [0,70,0,75] });     texts.push({ text: 'GND', x: -8, y: 62, size: 6 });
-    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:-60,y:45},{x:-60,y:60},{x:60,y:-30},{x:60,y:0},{x:60,y:30},{x:0,y:-75},{x:0,y:75}];
+    lines.push({ points: [0,-55,0,-65] });   texts.push({ text: 'VCC', x: -8, y: -52, size: 6 });
+    lines.push({ points: [0, 65,0, 75] });   texts.push({ text: 'GND', x: -8, y:  57, size: 6 });
+    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:-60,y:45},{x:-60,y:60},{x:60,y:-30},{x:60,y:0},{x:60,y:30},{x:0,y:-65},{x:0,y:75}];
     labelOffset = { x: 0, y: 80 };
     valueOffset = { x: 0, y: 92 };
 
   } else if (type === 'ic_74hc193') {
     // 74HC193 Synchronous 4-Bit Up/Down Counter
-    rects.push({ x: -48, y: -70, width: 96, height: 140, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
-    texts.push({ text: '74HC193', x: -26, y: -62, size: 8 });
-    texts.push({ text: 'Up/Down', x: -22, y: -48, size: 6 });
+    rects.push({ x: -48, y: -55, width: 96, height: 120, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    texts.push({ text: '74HC193', x: -26, y: -48, size: 8 });
+    texts.push({ text: 'Up/Down', x: -22, y: -36, size: 6 });
     const lPins193 = [['CPU',-45],['CPD',-30],['MR',-15],['/PL',0],['D0',15],['D1',30],['D2',45],['D3',60]] as [string,number][];
     lPins193.forEach(([n,py]) => {
       lines.push({ points: [-60,py,-48,py] });
@@ -2252,9 +2230,9 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [48,py,60,py] });
       texts.push({ text: n, x: 20, y: py-4, size: 6 });
     });
-    lines.push({ points: [0,-70,0,-75] }); texts.push({ text: 'VCC', x: -8, y: -64, size: 6 });
-    lines.push({ points: [0,70,0,75] });   texts.push({ text: 'GND', x: -8, y: 62, size: 6 });
-    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:-60,y:45},{x:-60,y:60},{x:60,y:-45},{x:60,y:-30},{x:60,y:-15},{x:60,y:0},{x:60,y:30},{x:60,y:45},{x:0,y:-75},{x:0,y:75}];
+    lines.push({ points: [0,-55,0,-65] }); texts.push({ text: 'VCC', x: -8, y: -52, size: 6 });
+    lines.push({ points: [0, 65,0, 75] }); texts.push({ text: 'GND', x: -8, y:  57, size: 6 });
+    pins = [{x:-60,y:-45},{x:-60,y:-30},{x:-60,y:-15},{x:-60,y:0},{x:-60,y:15},{x:-60,y:30},{x:-60,y:45},{x:-60,y:60},{x:60,y:-45},{x:60,y:-30},{x:60,y:-15},{x:60,y:0},{x:60,y:30},{x:60,y:45},{x:0,y:-65},{x:0,y:75}];
     labelOffset = { x: 0, y: 80 };
     valueOffset = { x: 0, y: 92 };
 
@@ -2359,21 +2337,8 @@ export function buildExtendedSymbolGeometry(
     labelOffset = { x: 0, y: 28 };
     valueOffset = { x: 0, y: 40 };
   } else if (type === 'ic_tl082' || type === 'ic_tl072' || type === 'ic_lm833' || type === 'ic_lf353') {
-    // Dual Op-Amp (TL082, LM833, LF353)
-    paths.push({ data: 'M -30 -40 L -30 -10 L 5 -25 Z', fill: '#fff', stroke: '#333' });
-    lines.push({ points: [-50,-35,-30,-35] }); texts.push({ text: '1-', x: -48, y: -40, size: 6 });
-    lines.push({ points: [-50,-15,-30,-15] }); texts.push({ text: '1+', x: -48, y: -20, size: 6 });
-    lines.push({ points: [5,-25,20,-25] });    texts.push({ text: '1OUT', x: 4, y: -32, size: 6 });
-    paths.push({ data: 'M -30 10 L -30 40 L 5 25 Z', fill: '#fff', stroke: '#333' });
-    lines.push({ points: [-50,15,-30,15] }); texts.push({ text: '2+', x: -48, y: 10, size: 6 });
-    lines.push({ points: [-50,35,-30,35] }); texts.push({ text: '2-', x: -48, y: 30, size: 6 });
-    lines.push({ points: [5,25,20,25] });    texts.push({ text: '2OUT', x: 4, y: 20, size: 6 });
-    lines.push({ points: [-12,-50,-12,-42] }); texts.push({ text: 'V+', x: -10, y: -52, size: 7 });
-    lines.push({ points: [-12, 50,-12, 42] }); texts.push({ text: 'V-', x: -10, y:  58, size: 7 });
-    texts.push({ text: type.replace('ic_', '').toUpperCase(), x: -24, y: -3, size: 7 });
-    pins = [{x:-50,y:-35},{x:-50,y:-15},{x:20,y:-25},{x:-50,y:15},{x:-50,y:35},{x:20,y:25},{x:-12,y:-50},{x:-12,y:50}];
-    labelOffset = { x: 0, y: 65 };
-    valueOffset = { x: 0, y: 77 };
+    // Removed standalone duplicate dual-opamp branch — merged into shared dual-opamp builder with ic_opa2134 above
+    return null;
 
   } else if (type === 'ic_tl084') {
     // TL084 Quad Op-Amp box DIP14
@@ -2440,14 +2405,14 @@ export function buildExtendedSymbolGeometry(
 
   } else if (type === 'ic_ref02') {
     // REF02 Precision +5V Reference
-    rects.push({ x: -35, y: -35, width: 70, height: 70, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
+    rects.push({ x: -30, y: -35, width: 60, height: 70, fill: '#fff', stroke: '#333', strokeWidth: 1.5 });
     texts.push({ text: 'REF02', x: -18, y: -26, size: 8 });
     texts.push({ text: '+5.0V', x: -16, y: -12, size: 7 });
-    lines.push({ points: [-45,-20,-35,-20] }); texts.push({ text: 'VIN', x: -33, y: -24, size: 6 });
-    lines.push({ points: [-45, 20,-35, 20] }); texts.push({ text: 'GND', x: -33, y:  16, size: 6 });
-    lines.push({ points: [35,-20,45,-20] });   texts.push({ text: 'VOUT', x: 8, y: -24, size: 6 });
-    lines.push({ points: [35, 20,45, 20] });   texts.push({ text: 'TRIM', x: 8, y:  16, size: 6 });
-    pins = [{x:-45,y:-20},{x:-45,y:20},{x:45,y:-20},{x:45,y:20}];
+    lines.push({ points: [-40,-20,-30,-20] }); texts.push({ text: 'VIN', x: -28, y: -24, size: 6 });
+    lines.push({ points: [-40, 20,-30, 20] }); texts.push({ text: 'GND', x: -28, y:  16, size: 6 });
+    lines.push({ points: [30,-20,40,-20] });   texts.push({ text: 'VOUT', x: 6, y: -24, size: 6 });
+    lines.push({ points: [30, 20,40, 20] });   texts.push({ text: 'TRIM', x: 6, y:  16, size: 6 });
+    pins = [{x:-40,y:-20},{x:-40,y:20},{x:40,y:-20},{x:40,y:20}];
     labelOffset = { x: 0, y: 45 };
     valueOffset = { x: 0, y: 57 };
 
@@ -2583,17 +2548,46 @@ export function buildExtendedSymbolGeometry(
     labelOffset = { x: 0, y: 40 };
     valueOffset = { x: 0, y: 52 };
 
-  } else if (type === 'ic_74hc02') {
-    // 74HC02 2-Input NOR Gate
+  } else if (type === 'ic_74hc02' || type === 'ic_cd4001') {
+    // 74HC02 / CD4001 2-Input NOR Gate
     paths.push({ data: 'M -20 -25 Q -10 0 -20 25 Q 10 25 25 0 Q 10 -25 -20 -25 Z', fill: '#fff', stroke: '#333' });
     circles.push({ x: 29, y: 0, r: 4, fill: '#fff', stroke: '#333' });
     lines.push({ points: [-40, -15, -16, -15] });
     lines.push({ points: [-40,  15, -16,  15] });
-    lines.push({ points: [33, 0, 45, 0] });
+    lines.push({ points: [33, 0, 40, 0] });
     lines.push({ points: [0, -22, 0, -30] });
     lines.push({ points: [0,  22, 0,  30] });
-    texts.push({ text: '74HC02', x: -16, y: -4, size: 6 });
-    pins = [{x:-40,y:-15},{x:-40,y:15},{x:45,y:0},{x:0,y:-30},{x:0,y:30}];
+    texts.push({ text: type === 'ic_cd4001' ? 'CD4001' : '74HC02', x: -16, y: -4, size: 6 });
+    pins = [{x:-40,y:-15},{x:-40,y:15},{x:40,y:0},{x:0,y:-30},{x:0,y:30}];
+    labelOffset = { x: 0, y: 40 };
+    valueOffset = { x: 0, y: 52 };
+
+  } else if (type === 'ic_cd4011') {
+    // CD4011 2-Input NAND Gate
+    paths.push({ data: 'M -20 -25 L 0 -25 Q 25 -25 25 0 Q 25 25 0 25 L -20 25 Z', fill: '#fff', stroke: '#333' });
+    circles.push({ x: 29, y: 0, r: 4, fill: '#fff', stroke: '#333' });
+    lines.push({ points: [-40, -15, -20, -15] });
+    lines.push({ points: [-40,  15, -20,  15] });
+    lines.push({ points: [33, 0, 40, 0] });
+    lines.push({ points: [0, -25, 0, -30] });
+    lines.push({ points: [0,  25, 0,  30] });
+    texts.push({ text: 'CD4011', x: -16, y: -4, size: 6 });
+    pins = [{x:-40,y:-15},{x:-40,y:15},{x:40,y:0},{x:0,y:-30},{x:0,y:30}];
+    labelOffset = { x: 0, y: 40 };
+    valueOffset = { x: 0, y: 52 };
+
+  } else if (type === 'ic_74hc126') {
+    // 74HC126 3-State Buffer Gate (Active-H OE)
+    paths.push({ data: 'M -20 -20 L -20 20 L 20 0 Z', fill: '#fff', stroke: '#333' });
+    lines.push({ points: [-40,   0, -20,   0] }); // A
+    lines.push({ points: [  0, -30,   0, -10] }); // OE enable to top slope
+    lines.push({ points: [ 20,   0,  40,   0] }); // Y
+    lines.push({ points: [-20, -30, -20, -20] }); // VCC
+    lines.push({ points: [  0,  10,   0,  30] }); // GND
+    texts.push({ text: 'OE',  x:  3, y: -28, size: 6 });
+    texts.push({ text: 'VCC', x: -34, y: -28, size: 6 });
+    texts.push({ text: 'GND', x:  3, y:  22, size: 6 });
+    pins = [{x:-40,y:0},{x:0,y:-30},{x:40,y:0},{x:-20,y:-30},{x:0,y:30}];
     labelOffset = { x: 0, y: 40 };
     valueOffset = { x: 0, y: 52 };
 
@@ -2603,9 +2597,9 @@ export function buildExtendedSymbolGeometry(
     paths.push({ data: 'M -20 -25 L 0 -25 Q 25 -25 25 0 Q 25 25 0 25 L -20 25 Z', fill: '#fff', stroke: '#333' });
     if (isNand) {
       circles.push({ x: 29, y: 0, r: 4, fill: '#fff', stroke: '#333' });
-      lines.push({ points: [33, 0, 45, 0] });
+      lines.push({ points: [33, 0, 40, 0] });
     } else {
-      lines.push({ points: [25, 0, 45, 0] });
+      lines.push({ points: [25, 0, 40, 0] });
     }
     lines.push({ points: [-40, -20, -20, -20] });
     lines.push({ points: [-40,   0, -20,   0] });
@@ -2613,7 +2607,7 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [0, -25, 0, -35] });
     lines.push({ points: [0,  25, 0,  35] });
     texts.push({ text: type.replace('ic_', '').toUpperCase(), x: -16, y: -4, size: 6 });
-    pins = [{x:-40,y:-20},{x:-40,y:0},{x:-40,y:20},{x:45,y:0},{x:0,y:-35},{x:0,y:35}];
+    pins = [{x:-40,y:-20},{x:-40,y:0},{x:-40,y:20},{x:40,y:0},{x:0,y:-35},{x:0,y:35}];
     labelOffset = { x: 0, y: 45 };
     valueOffset = { x: 0, y: 57 };
 
@@ -2640,11 +2634,11 @@ export function buildExtendedSymbolGeometry(
     lines.push({ points: [-40, -20, -16, -20] });
     lines.push({ points: [-40,   0, -15,   0] });
     lines.push({ points: [-40,  20, -16,  20] });
-    lines.push({ points: [36, 0, 45, 0] });
+    lines.push({ points: [36, 0, 40, 0] });
     lines.push({ points: [0, -26, 0, -35] });
     lines.push({ points: [0,  26, 0,  35] });
     texts.push({ text: '74HC27', x: -14, y: -4, size: 6 });
-    pins = [{x:-40,y:-20},{x:-40,y:0},{x:-40,y:20},{x:45,y:0},{x:0,y:-35},{x:0,y:35}];
+    pins = [{x:-40,y:-20},{x:-40,y:0},{x:-40,y:20},{x:40,y:0},{x:0,y:-35},{x:0,y:35}];
     labelOffset = { x: 0, y: 45 };
     valueOffset = { x: 0, y: 57 };
 
@@ -2682,14 +2676,14 @@ export function buildExtendedSymbolGeometry(
     valueOffset = { x: 0, y: 72 };
 
   } else if ([
-    'ic_74hc154', 'ic_74hc42', 'ic_cd4028',
+    'ic_74hc154', 'ic_74hc42', 'ic_74hc238', 'ic_cd4028',
     'ic_74hc73', 'ic_74hc76', 'ic_cd4027',
-    'ic_74hc174', 'ic_74hc175', 'ic_74hc273', 'ic_74hc373', 'ic_74hc574',
+    'ic_74hc174', 'ic_74hc175', 'ic_74hc273', 'ic_74hc373', 'ic_74hc541', 'ic_74hc574',
     'ic_74hc93', 'ic_74hc160', 'ic_74hc161', 'ic_74hc163', 'ic_74hc191', 'ic_74hc192',
     'ic_74hc166', 'ic_74hc299',
     'ic_74hc181',
     'ic_74hc280', 'ic_74hc688',
-    'ic_cd4012', 'ic_cd4023'
+    'ic_cd4012', 'ic_cd4023', 'ic_cd4511'
   ].includes(type)) {
     // Logic ICs & Decoders / Registers / Counters
     const libDef = standardICLibrary.find(c => c.id === type);
@@ -3648,20 +3642,22 @@ export function buildExtendedSymbolGeometry(
     ];
     texts.push({ text: 'ATTINY85', x: 0, y: 0, size: 9 });
   } else if (type === 'ic_pic16f84a') {
-    rects.push({ x: -45, y: -50, width: 90, height: 100 });
-    circles.push({ x: 0, y: -50, r: 4, stroke: '#64748b' });
-    const yOffsets = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+    rects.push({ x: -45, y: -70, width: 90, height: 140 });
+    circles.push({ x: 0, y: -70, r: 4, stroke: '#64748b' });
+    const yOffsets = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
     yOffsets.forEach(y => {
       lines.push({ points: [-55, y, -45, y] });
       lines.push({ points: [45, y, 55, y] });
     });
     pins = [
-      { x: -55, y: -40 }, { x: -55, y: -30 }, { x: -55, y: -20 }, { x: -55, y: -10 }, { x: -55, y: 0 },
-      { x: -55, y: 10 }, { x: -55, y: 20 }, { x: -55, y: 30 }, { x: -55, y: 40 },
-      { x: 55, y: 40 }, { x: 55, y: 30 }, { x: 55, y: 20 }, { x: 55, y: 10 }, { x: 55, y: 0 },
-      { x: 55, y: -10 }, { x: 55, y: -20 }, { x: 55, y: -30 }, { x: 55, y: -40 },
+      { x: -55, y: -60 }, { x: -55, y: -45 }, { x: -55, y: -30 }, { x: -55, y: -15 }, { x: -55, y: 0 },
+      { x: -55, y: 15 }, { x: -55, y: 30 }, { x: -55, y: 45 }, { x: -55, y: 60 },
+      { x: 55, y: 60 }, { x: 55, y: 45 }, { x: 55, y: 30 }, { x: 55, y: 15 }, { x: 55, y: 0 },
+      { x: 55, y: -15 }, { x: 55, y: -30 }, { x: 55, y: -45 }, { x: 55, y: -60 },
     ];
     texts.push({ text: 'PIC16F84A', x: 0, y: 0, size: 8 });
+    labelOffset = { x: 0, y: 80 };
+    valueOffset = { x: 0, y: 92 };
   } else if (type === 'ic_pic16f877a' || type === 'ic_stm32f103c8t6') {
     const title = type === 'ic_pic16f877a' ? 'PIC16F877A' : 'STM32F103';
     rects.push({ x: -50, y: -60, width: 100, height: 120 });
@@ -3727,57 +3723,26 @@ export function buildExtendedSymbolGeometry(
     ];
     const lbl = type === 'optocoupler_4n25' ? '4N25' : (type === 'optocoupler_moc3021' ? 'MOC3021' : 'MOC3041');
     texts.push({ text: lbl, x: 15, y: 0, size: 7 });
-  } else if (type === 'display_ili9341') {
-    rects.push({ x: -40, y: -50, width: 80, height: 100 });
-    rects.push({ x: -20, y: -45, width: 55, height: 90, stroke: '#38bdf8' }); // Screen area
-    [-40, -30, -20, -10, 0, 10, 20, 30, 40].forEach(y => lines.push({ points: [-50, y, -40, y] }));
-    pins = [
-      { x: -50, y: -40 }, { x: -50, y: -30 }, { x: -50, y: -20 }, { x: -50, y: -10 },
-      { x: -50, y: 0 }, { x: -50, y: 10 }, { x: -50, y: 20 }, { x: -50, y: 30 }, { x: -50, y: 40 },
-    ];
-    texts.push({ text: 'ILI9341', x: 8, y: 0, size: 8 });
-  } else if (type === 'display_st7789') {
-    rects.push({ x: -35, y: -40, width: 70, height: 80 });
-    rects.push({ x: -15, y: -35, width: 45, height: 70, stroke: '#38bdf8' });
-    [-30, -20, -10, 0, 10, 20, 30].forEach(y => lines.push({ points: [-45, y, -35, y] }));
-    pins = [
-      { x: -45, y: -30 }, { x: -45, y: -20 }, { x: -45, y: -10 }, { x: -45, y: 0 },
-      { x: -45, y: 10 }, { x: -45, y: 20 }, { x: -45, y: 30 },
-    ];
-    texts.push({ text: 'ST7789', x: 8, y: 0, size: 8 });
-  } else if (type === 'display_ssd1306') {
-    rects.push({ x: -30, y: -25, width: 60, height: 50 });
-    rects.push({ x: -10, y: -20, width: 35, height: 40, stroke: '#e2e8f0' });
-    [-15, -5, 5, 15].forEach(y => lines.push({ points: [-40, y, -30, y] }));
-    pins = [
-      { x: -40, y: -15 }, { x: -40, y: -5 }, { x: -40, y: 5 }, { x: -40, y: 15 },
-    ];
-    texts.push({ text: 'SSD1306', x: 7, y: 0, size: 7 });
-  } else if (type === 'display_nokia5110') {
-    rects.push({ x: -40, y: -45, width: 80, height: 90 });
-    rects.push({ x: -20, y: -40, width: 55, height: 80, stroke: '#4ade80' });
-    [-35, -25, -15, -5, 5, 15, 25, 35].forEach(y => lines.push({ points: [-50, y, -40, y] }));
-    pins = [
-      { x: -50, y: -35 }, { x: -50, y: -25 }, { x: -50, y: -15 }, { x: -50, y: -5 },
-      { x: -50, y: 5 }, { x: -50, y: 15 }, { x: -50, y: 25 }, { x: -50, y: 35 },
-    ];
-    texts.push({ text: 'NOKIA 5110', x: 8, y: 0, size: 7 });
-  } else if (type === 'display_lcd1602_i2c') {
-    rects.push({ x: -50, y: -20, width: 100, height: 40 });
-    rects.push({ x: -30, y: -14, width: 74, height: 28, stroke: '#22c55e' });
-    [-15, -5, 5, 15].forEach(y => lines.push({ points: [-60, y, -50, y] }));
-    pins = [
-      { x: -60, y: -15 }, { x: -60, y: -5 }, { x: -60, y: 5 }, { x: -60, y: 15 },
-    ];
-    texts.push({ text: 'LCD 1602 I2C', x: 5, y: 0, size: 8 });
-  } else if (type === 'display_lcd2004_i2c') {
-    rects.push({ x: -55, y: -25, width: 110, height: 50 });
-    rects.push({ x: -35, y: -19, width: 84, height: 38, stroke: '#22c55e' });
-    [-15, -5, 5, 15].forEach(y => lines.push({ points: [-65, y, -55, y] }));
-    pins = [
-      { x: -65, y: -15 }, { x: -65, y: -5 }, { x: -65, y: 5 }, { x: -65, y: 15 },
-    ];
-    texts.push({ text: 'LCD 2004 I2C', x: 5, y: 0, size: 8 });
+  } else if (type.startsWith('display_')) {
+    const displaySpecs: Record<string, { w: number; h: number; pinX: number; screenStroke: string; title: string; titleSize: number; titleX: number; ys: number[] }> = {
+      display_ili9341:    { w: 80,  h: 140, pinX: -50, screenStroke: '#38bdf8', title: 'ILI9341',      titleSize: 8, titleX: 8, ys: [-60, -45, -30, -15, 0, 15, 30, 45, 60] },
+      display_st7789:     { w: 70,  h: 110, pinX: -45, screenStroke: '#38bdf8', title: 'ST7789',       titleSize: 8, titleX: 8, ys: [-45, -30, -15, 0, 15, 30, 45] },
+      display_ssd1306:    { w: 60,  h: 80,  pinX: -40, screenStroke: '#e2e8f0', title: 'SSD1306',      titleSize: 7, titleX: 7, ys: [-30, -10, 10, 30] },
+      display_nokia5110:  { w: 80,  h: 120, pinX: -50, screenStroke: '#4ade80', title: 'NOKIA 5110',   titleSize: 7, titleX: 8, ys: [-50, -35, -20, -5, 10, 25, 40, 55] },
+      display_lcd1602_i2c:{ w: 100, h: 80,  pinX: -60, screenStroke: '#22c55e', title: 'LCD 1602 I2C', titleSize: 8, titleX: 5, ys: [-30, -10, 10, 30] },
+      display_lcd2004_i2c:{ w: 110, h: 80,  pinX: -65, screenStroke: '#22c55e', title: 'LCD 2004 I2C', titleSize: 8, titleX: 5, ys: [-30, -10, 10, 30] },
+    };
+    const spec = displaySpecs[type];
+    if (!spec) return null;
+    const halfW = spec.w / 2;
+    const halfH = spec.h / 2;
+    rects.push({ x: -halfW, y: -halfH, width: spec.w, height: spec.h });
+    rects.push({ x: -halfW + 20, y: -halfH + 6, width: spec.w - 26, height: spec.h - 12, stroke: spec.screenStroke });
+    spec.ys.forEach(y => lines.push({ points: [spec.pinX, y, -halfW, y] }));
+    pins = spec.ys.map(y => ({ x: spec.pinX, y }));
+    texts.push({ text: spec.title, x: spec.titleX, y: 0, size: spec.titleSize });
+    labelOffset = { x: 0, y: halfH + 12 };
+    valueOffset = { x: 0, y: halfH + 24 };
   } else if (type === 'ic_ne5534a' || type === 'ic_opa134' || type === 'ic_opa627' || type === 'ic_lt1028' || type === 'ic_ad823' || type === 'ic_lm392' || type === 'ic_tl062' || type === 'ic_lm301a' || type === 'ic_lf411') {
     // Standard 8-pin precision op-amp DIP
     rects.push({ x: -35, y: -40, width: 70, height: 80 });
@@ -3820,12 +3785,11 @@ export function buildExtendedSymbolGeometry(
       { x: -55, y: 45 }
     ];
     texts.push({ text: 'MAX6921', x: 0, y: 0, size: 8 });
-  } else if (type === 'ic_uln2004' || type === 'ic_cd4511') {
-    const title = type === 'ic_uln2004' ? 'ULN2004' : 'CD4511';
+  } else if (type === 'ic_uln2004') {
+    const title = 'ULN2004';
     rects.push({ x: -40, y: -70, width: 80, height: 140 });
     circles.push({ x: 0, y: -70, r: 4, stroke: '#64748b' });
-    // ULN2004 & CD4511 have 8 pins per side (16 pins total)
-    // For ULN2004:
+    // ULN2004 has 8 pins per side (16 pins total):
     // Left: IN1..IN7, GND (-45, -30, -15, 0, 15, 30, 45, 60)
     // Right: COM, OUT7..OUT1 (60, 45, 30, 15, 0, -15, -30, -45)
     const y16 = [-45, -30, -15, 0, 15, 30, 45, 60];
@@ -3833,17 +3797,10 @@ export function buildExtendedSymbolGeometry(
       lines.push({ points: [-50, y, -40, y] });
       lines.push({ points: [40, y, 50, y] });
     });
-    if (type === 'ic_uln2004') {
-      pins = [
-        { x: -50, y: -45 }, { x: -50, y: -30 }, { x: -50, y: -15 }, { x: -50, y: 0 }, { x: -50, y: 15 }, { x: -50, y: 30 }, { x: -50, y: 45 }, { x: -50, y: 60 },
-        { x: 50, y: 60 }, { x: 50, y: 45 }, { x: 50, y: 30 }, { x: 50, y: 15 }, { x: 50, y: 0 }, { x: 50, y: -15 }, { x: 50, y: -30 }, { x: 50, y: -45 },
-      ];
-    } else {
-      pins = [
-        { x: -50, y: -45 }, { x: -50, y: -30 }, { x: -50, y: -15 }, { x: -50, y: 0 }, { x: -50, y: 15 }, { x: -50, y: 30 }, { x: -50, y: 45 }, { x: -50, y: 60 },
-        { x: 50, y: -45 }, { x: 50, y: -30 }, { x: 50, y: -15 }, { x: 50, y: 0 }, { x: 50, y: 15 }, { x: 50, y: 30 }, { x: 50, y: 45 }, { x: 50, y: 60 },
-      ];
-    }
+    pins = [
+      { x: -50, y: -45 }, { x: -50, y: -30 }, { x: -50, y: -15 }, { x: -50, y: 0 }, { x: -50, y: 15 }, { x: -50, y: 30 }, { x: -50, y: 45 }, { x: -50, y: 60 },
+      { x: 50, y: 60 }, { x: 50, y: 45 }, { x: 50, y: 30 }, { x: 50, y: 15 }, { x: 50, y: 0 }, { x: 50, y: -15 }, { x: 50, y: -30 }, { x: 50, y: -45 },
+    ];
     texts.push({ text: title, x: 0, y: 0, size: 8 });
   } else if (type === 'ic_sn74lvc245') {
     rects.push({ x: -45, y: -65, width: 90, height: 130 });

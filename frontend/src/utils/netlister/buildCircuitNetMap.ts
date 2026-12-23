@@ -86,6 +86,58 @@ export function buildCircuitNetMap(
 
   let finalNets = nets.filter((net) => net.size > 0);
 
+  const mergeNetGroup = (currentNets: Set<string>[], groupNodes: Set<string>): Set<string>[] => {
+    const merged = new Set<string>(groupNodes);
+    const remaining: Set<string>[] = [];
+    for (const net of currentNets) {
+      let overlaps = false;
+      for (const gn of net) {
+        if (merged.has(gn)) {
+          overlaps = true;
+          break;
+        }
+      }
+      if (overlaps) {
+        net.forEach((gp) => merged.add(gp));
+      } else {
+        remaining.push(net);
+      }
+    }
+    remaining.push(merged);
+    return remaining;
+  };
+
+  // Merge nets connected via 3-pin Junction components
+  const junctionComponents = components.filter((c) => c.type === 'Junction');
+  for (const junc of junctionComponents) {
+    const jPins = getComponentPins(junc);
+    const jGridSet = new Set(jPins.map((p) => p.gridNode));
+    const groupNodes = new Set<string>();
+    let hasConnection = false;
+
+    for (const jPin of jPins) {
+      for (const net of finalNets) {
+        if (net.has(jPin.gridNode)) {
+          hasConnection = true;
+          net.forEach((gp) => groupNodes.add(gp));
+        }
+      }
+      if (jPin.p) {
+        for (const other of allPins) {
+          if (!jGridSet.has(other.gridNode) && isPointOnSegment(other.p, jPin.p, jPin.p, PIN_TOLERANCE)) {
+            hasConnection = true;
+            groupNodes.add(other.gridNode);
+          }
+        }
+      }
+    }
+
+    if (hasConnection) {
+      jGridSet.forEach((gn) => groupNodes.add(gn));
+      finalNets = mergeNetGroup(finalNets, groupNodes);
+    }
+  }
+
   // Merge nets connected via electrical NetLabel components sharing the same net name
   const labelComponents = components.filter((c) => c.type === 'NetLabel' && c.value?.trim());
   if (labelComponents.length > 0) {
@@ -118,24 +170,7 @@ export function buildCircuitNetMap(
     }
 
     for (const groupNodes of labelGroups.values()) {
-      const merged = new Set<string>(groupNodes);
-      const remaining: Set<string>[] = [];
-      for (const net of finalNets) {
-        let overlaps = false;
-        for (const gn of net) {
-          if (merged.has(gn)) {
-            overlaps = true;
-            break;
-          }
-        }
-        if (overlaps) {
-          net.forEach((gp) => merged.add(gp));
-        } else {
-          remaining.push(net);
-        }
-      }
-      remaining.push(merged);
-      finalNets = remaining;
+      finalNets = mergeNetGroup(finalNets, groupNodes);
     }
   }
 

@@ -542,8 +542,12 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
       );
     }
 
-    if (activeComponent.type === 'switch_spst') {
-      const isClosed = activeComponent.props?.closed === true;
+    if (activeComponent.type === 'switch_spst' || activeComponent.type === 'PushButton' || activeComponent.type === 'SwitchSPST') {
+      const isClosed = activeComponent.type === 'switch_spst'
+        ? activeComponent.props?.closed === true
+        : activeComponent.type === 'PushButton'
+          ? (activeComponent.props?.closed === true || /^(closed|on|pressed|1)$/i.test(String(activeComponent.value || '').trim()))
+          : activeComponent.value !== 'Open';
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
@@ -554,6 +558,9 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
             onClick={() => {
               const newClosed = !isClosed;
               useSchematicStore.getState().updateComponentProp(activeComponent.id, 'closed', newClosed);
+              if (activeComponent.type !== 'switch_spst') {
+                useSchematicStore.getState().updateComponentValue(activeComponent.id, newClosed ? 'Closed' : 'Open');
+              }
             }}
             style={{
               padding: '8px 12px',
@@ -567,6 +574,37 @@ const ComponentPropertiesEditor: React.FC<ComponentPropertiesEditorProps> = ({
             }}
           >
             {isClosed ? 'CLOSED (ON)' : 'OPEN (OFF)'}
+          </button>
+        </div>
+      );
+    }
+
+    if (activeComponent.type === 'SPDTSwitch') {
+      const isNC = activeComponent.props?.closed === true || /^(nc|closed|on|1)$/i.test(String(activeComponent.value || '').trim());
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#94a3b8' }}>
+            Switch Position
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const nextNC = !isNC;
+              useSchematicStore.getState().updateComponentProp(activeComponent.id, 'closed', nextNC);
+              useSchematicStore.getState().updateComponentValue(activeComponent.id, nextNC ? 'NC' : 'NO');
+            }}
+            style={{
+              padding: '8px 12px',
+              borderRadius: 6,
+              border: 'none',
+              fontWeight: 700,
+              fontSize: 13,
+              cursor: 'pointer',
+              background: isNC ? '#f59e0b' : '#22c55e',
+              color: '#fff'
+            }}
+          >
+            {isNC ? 'COM → NC' : 'COM → NO'}
           </button>
         </div>
       );

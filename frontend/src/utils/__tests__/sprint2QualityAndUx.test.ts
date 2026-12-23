@@ -40,7 +40,8 @@ describe('Sprint 2 quality, worker MIME, mobile layout, and inline quick-edit gu
     expect(REEXPORTED_SUBCKTS.LM35).toContain('temper * 0.01');
     expect(REEXPORTED_SUBCKTS.HC126_SUB).toContain('V(Y,GND)/1e8');
     expect(REEXPORTED_SUBCKTS.HC688_SUB).toContain('(V(P0,GND)>2.0)==(V(Q0,GND)>2.0)');
-    expect(REEXPORTED_SUBCKTS.HC132_SUB).toContain('Y_INT');
+    expect(REEXPORTED_SUBCKTS.HC132_SUB).toContain('B_SCHMITT');
+    expect(REEXPORTED_SUBCKTS.HC132_SUB).toContain('y_state');
 
     const nl = generateNetlist(
       [

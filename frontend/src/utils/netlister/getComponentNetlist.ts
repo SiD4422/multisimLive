@@ -516,6 +516,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
         subckts: [SUBCKT_DEFINITIONS.TRIAC]
       };
     }
+    case 'DIAC':
     case 'diac': {
       const [a1 = '0', a2 = '0'] = nodes;
       return {
@@ -826,6 +827,7 @@ export function getComponentNetlist(comp: SchematicComponent, nodes: string[]): 
       const [ch0='0', ch1='0', ch2='0', ch3='0', ch4='0', ch5='0', vdd='0', vref='0', clk='0', dout='0', din='0', cs='0', gnd='0'] = nodes;
       return { line: `X_${comp.id} ${ch0} ${ch1} ${ch2} ${ch3} ${ch4} ${ch5} ${vdd} ${vref} ${clk} ${dout} ${din} ${cs} ${gnd} MCP3008_SUB`, subckts: [SUBCKT_DEFINITIONS.MCP3008_SUB] };
     }
+    case 'IC74HC164':
     case 'ic_74hc164': {
       const [dsa='0', dsb='0', cp='0', clr='0', q0='0', q1='0', q2='0', q3='0', q4='0', q5='0', q6='0', q7='0', vcc='0', gnd='0'] = nodes;
       return { line: `X_${comp.id} ${dsa} ${dsb} ${cp} ${clr} ${q0} ${q1} ${q2} ${q3} ${q4} ${q5} ${q6} ${q7} ${vcc} ${gnd} HC164_SUB`, subckts: [SUBCKT_DEFINITIONS.DFF_7474, SUBCKT_DEFINITIONS.HC164_SUB] };

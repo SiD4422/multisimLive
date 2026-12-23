@@ -18,9 +18,9 @@ export function buildCoreSymbolGeometry(
     lines.push({ points: [43.5, 0, 60, 0] }); // Lead 2
     pins = [{ x: 0, y: 0 }, { x: 60, y: 0 }];
     if (type === 'Potentiometer') {
-      paths.push({ data: "M 28.5 -20 L 28.5 -11", fill: "transparent" }); // Wiper line
-      paths.push({ data: "M 25 -11 L 28.5 -5 L 32 -11 Z", fill: "transparent" }); // Empty arrow head touching zig-zag peak
-      pins.push({ x: 28.5, y: -20 });
+      paths.push({ data: "M 30 -20 L 30 -11", fill: "transparent" }); // Wiper line
+      paths.push({ data: "M 26.5 -11 L 30 -5 L 33.5 -11 Z", fill: "transparent" }); // Empty arrow head
+      pins.push({ x: 30, y: -20 });
       labelOffset = { x: 5, y: -45 }; // Move label further up for slider
     }
   }
@@ -124,15 +124,15 @@ export function buildCoreSymbolGeometry(
     paths.push({ data: "M 15 15 L 30 20 L 20 30 Z", fill: strokeColor });
     paths.push({ data: "M 20 10 L 10 20", fill: "transparent" });
 
-    // Leads
-    paths.push({ data: "M 40 -40 L 40 -60", fill: "transparent" });
-    pins.push({ x: 40, y: -60 });
-    paths.push({ data: "M 40 40 L 40 60", fill: "transparent" });
-    pins.push({ x: 40, y: 60 });
+    // Leads strictly ordered [Left AC, Right AC, Top +, Bottom -] matching getComponentPins
     paths.push({ data: "M 0 0 L -20 0", fill: "transparent" });
     pins.push({ x: -20, y: 0 });
     paths.push({ data: "M 80 0 L 100 0", fill: "transparent" });
     pins.push({ x: 100, y: 0 });
+    paths.push({ data: "M 40 -40 L 40 -60", fill: "transparent" });
+    pins.push({ x: 40, y: -60 });
+    paths.push({ data: "M 40 40 L 40 60", fill: "transparent" });
+    pins.push({ x: 40, y: 60 });
 
     texts.push({ text: '+', x: 45, y: -55, size: 14 });
     texts.push({ text: '-', x: 47, y: 45, size: 16 });
@@ -144,28 +144,16 @@ export function buildCoreSymbolGeometry(
   }
   // --- THREE-PHASE SOURCES ---
   else if (type === 'ThreePhaseDelta' || type === 'ThreePhaseWye') {
-    // Box body
-    paths.push({ data: "M 0 -20 L 60 -20 L 60 40 L 0 40 Z", fill: "#fff" });
-    // Label inside
-    texts.push({ text: type === 'ThreePhaseWye' ? 'Y' : 'Δ', x: 22, y: 2, size: 24 });
-    // Phase A — top-left terminal
-    paths.push({ data: "M 0 -20 L -20 -20", fill: "transparent" });
-    pins.push({ x: -20, y: -20 });
-    texts.push({ text: 'A', x: -16, y: -30, size: 11 });
-    // Phase B — top-right terminal
-    paths.push({ data: "M 60 -20 L 80 -20", fill: "transparent" });
-    pins.push({ x: 80, y: -20 });
-    texts.push({ text: 'B', x: 64, y: -30, size: 11 });
-    // Phase C — bottom-left terminal
-    paths.push({ data: "M 0 40 L -20 40", fill: "transparent" });
-    pins.push({ x: -20, y: 40 });
-    texts.push({ text: 'C', x: -16, y: 32, size: 11 });
-    // Neutral — bottom-right terminal
-    paths.push({ data: "M 60 40 L 80 40", fill: "transparent" });
-    pins.push({ x: 80, y: 40 });
-    texts.push({ text: 'N', x: 64, y: 32, size: 11 });
-    labelOffset = { x: 65, y: -35 };
-    valueOffset = { x: 65, y: 50 };
+    paths.push({ data: "M 15 -25 L 45 -25 L 45 25 L 15 25 Z", fill: "#fff" });
+    texts.push({ text: type === 'ThreePhaseWye' ? 'Y' : 'Δ', x: 22, y: -8, size: 22 });
+    paths.push({ data: "M 0 -20 L 15 -20 M 45 -20 L 60 -20 M 0 20 L 15 20 M 45 20 L 60 20", fill: "transparent" });
+    pins = [{ x: 0, y: -20 }, { x: 60, y: -20 }, { x: 0, y: 20 }, { x: 60, y: 20 }];
+    texts.push({ text: 'A', x: 2, y: -29, size: 9 });
+    texts.push({ text: 'B', x: 50, y: -29, size: 9 });
+    texts.push({ text: 'C', x: 2, y: 12, size: 9 });
+    texts.push({ text: 'N', x: 50, y: 12, size: 9 });
+    labelOffset = { x: 20, y: -38 };
+    valueOffset = { x: 20, y: 30 };
   }
   // --- SOURCES ---
   else if (type === 'DCSource') {
@@ -178,7 +166,7 @@ export function buildCoreSymbolGeometry(
     lines.push({ points: [39, 0, 60, 0] });
     pins = [{ x: 0, y: 0 }, { x: 60, y: 0 }];
   }
-  else if (type.includes('Voltage') || type.includes('Current') || type === 'DCCurrent' || type.includes('Noise') || type.includes('Source')) {
+  else if ((type.includes('Voltage') || type.includes('Current') || type === 'DCCurrent' || type.includes('Noise') || type.includes('Source')) && !type.startsWith('VoltageRegulator') && type !== 'CurrentMirror' && !type.startsWith('Probe')) {
     circles.push({ x: 30, y: 0, r: 18, fill: "#fff" }); // Circle body
     lines.push({ points: [0, 0, 12, 0] });
     lines.push({ points: [48, 0, 60, 0] });
@@ -204,20 +192,20 @@ export function buildCoreSymbolGeometry(
   // --- TRANSISTORS ---
   else if (type === 'TransistorNPN' || type === 'TransistorPNP') {
     lines.push({ points: [15, -12, 15, 12] }); // Base vertical
-    lines.push({ points: [15, -8, 25, -13] }); // Collector angle
-    lines.push({ points: [25, -13, 25, -20] }); // Collector lead
-    lines.push({ points: [15, 8, 25, 13] }); // Emitter angle
-    lines.push({ points: [25, 13, 25, 20] }); // Emitter lead
+    lines.push({ points: [15, -8, 38, -20] }); // Collector angle
+    lines.push({ points: [38, -20, 38, -30] }); // Collector lead
+    lines.push({ points: [15, 8, 38, 20] }); // Emitter angle
+    lines.push({ points: [38, 20, 38, 30] }); // Emitter lead
     lines.push({ points: [0, 0, 15, 0] }); // Base lead
     
     if (type === 'TransistorNPN') {
-      paths.push({ data: "M 22 8 L 23 12 L 19 13 Z", fill: strokeColor }); // arrow out
+      paths.push({ data: "M 32 13 L 34 18 L 28 19 Z", fill: strokeColor }); // arrow out
     } else {
-      paths.push({ data: "M 18 2 L 15 3 L 20 6 Z", fill: strokeColor }); // arrow in
+      paths.push({ data: "M 22 7 L 17 9 L 21 12 Z", fill: strokeColor }); // arrow in
     }
-    pins = [{ x: 0, y: 0 }, { x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 40, y: -20 };
-    valueOffset = { x: 40, y: 15 };
+    pins = [{ x: 0, y: 0 }, { x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
+    valueOffset = { x: 48, y: 20 };
   }
   else if (type === 'MosfetN4' || type === 'MosfetP4') {
     const isPmos = type === 'MosfetP4';
@@ -251,37 +239,37 @@ export function buildCoreSymbolGeometry(
   else if (type === 'MosfetN' || type === 'MosfetP') {
     paths.push({ data: "M 0 0 L 12 0 M 12 -12 L 12 12", fill: "transparent" });
     paths.push({ data: "M 16 -12 L 16 -6 M 16 -3 L 16 3 M 16 6 L 16 12", fill: "transparent" });
-    paths.push({ data: "M 25 -20 L 25 -9 L 16 -9", fill: "transparent" });
-    paths.push({ data: "M 25 20 L 25 9 L 16 9", fill: "transparent" });
-    paths.push({ data: "M 16 0 L 25 0 M 25 0 L 25 20", fill: "transparent" });
+    paths.push({ data: "M 38 -30 L 38 -9 L 16 -9", fill: "transparent" });
+    paths.push({ data: "M 38 30 L 38 9 L 16 9", fill: "transparent" });
+    paths.push({ data: "M 16 0 L 38 0 M 38 0 L 38 30", fill: "transparent" });
     
     if (type === 'MosfetN') {
-      paths.push({ data: "M 22 -3 L 16 0 L 22 3 Z", fill: strokeColor }); // arrow in on bulk
+      paths.push({ data: "M 24 -3 L 16 0 L 24 3 Z", fill: strokeColor }); // arrow in on bulk
     } else {
-      paths.push({ data: "M 19 -3 L 25 0 L 19 3 Z", fill: strokeColor }); // arrow out on bulk
+      paths.push({ data: "M 21 -3 L 29 0 L 21 3 Z", fill: strokeColor }); // arrow out on bulk
     }
-    pins = [{ x: 0, y: 0 }, { x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 40, y: -20 };
-    valueOffset = { x: 40, y: 15 };
+    pins = [{ x: 0, y: 0 }, { x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
+    valueOffset = { x: 48, y: 20 };
   }
   else if (type === 'JFET') {
     paths.push({ data: "M 0 0 L 15 0 M 15 -12 L 15 12", fill: "transparent" });
-    paths.push({ data: "M 15 -10 L 25 -10 L 25 -20", fill: "transparent" }); // Drain
-    paths.push({ data: "M 15 10 L 25 10 L 25 20", fill: "transparent" }); // Source
+    paths.push({ data: "M 15 -10 L 38 -10 L 38 -30", fill: "transparent" }); // Drain
+    paths.push({ data: "M 15 10 L 38 10 L 38 30", fill: "transparent" }); // Source
     paths.push({ data: "M 18 -2 L 15 0 L 18 2 Z", fill: strokeColor }); // Arrow N-Ch
-    pins = [{ x: 0, y: 0 }, { x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 40, y: -20 };
-    valueOffset = { x: 40, y: 15 };
+    pins = [{ x: 0, y: 0 }, { x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
+    valueOffset = { x: 48, y: 20 };
   }
   else if (type === 'IGBT') {
     paths.push({ data: "M 0 0 L 10 0 M 10 -12 L 10 12", fill: "transparent" }); // Gate
     paths.push({ data: "M 15 -12 L 15 12", fill: "transparent" }); // Insulation line
-    paths.push({ data: "M 15 -8 L 25 -13 L 25 -20", fill: "transparent" }); // Collector
-    paths.push({ data: "M 15 8 L 25 13 L 25 20", fill: "transparent" }); // Emitter
-    paths.push({ data: "M 22 8 L 23 12 L 19 13 Z", fill: strokeColor }); // Arrow out
-    pins = [{ x: 0, y: 0 }, { x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 40, y: -20 };
-    valueOffset = { x: 40, y: 15 };
+    paths.push({ data: "M 15 -8 L 38 -20 L 38 -30", fill: "transparent" }); // Collector
+    paths.push({ data: "M 15 8 L 38 20 L 38 30", fill: "transparent" }); // Emitter
+    paths.push({ data: "M 32 13 L 34 18 L 28 19 Z", fill: strokeColor }); // Arrow out
+    pins = [{ x: 0, y: 0 }, { x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
+    valueOffset = { x: 48, y: 20 };
   }
   // --- INSTRUMENTS ---
   else if (type === 'Voltmeter') {
@@ -352,10 +340,10 @@ export function buildCoreSymbolGeometry(
   // --- TRANSMISSION LINES ---
   else if (type === 'LosslessTransmissionLine' || type === 'LossyTransmissionLine') {
     paths.push({ data: "M 0 0 L 10 0 M 50 0 L 60 0", fill: "transparent" });
-    paths.push({ data: "M 10 -10 L 50 -10 L 50 10 L 10 10 Z", fill: "#fdfdfd" }); // Box
+    paths.push({ data: "M 10 -15 L 50 -15 L 50 15 L 10 15 Z", fill: "#fdfdfd" }); // Box
     // Ground pins for transmission line
-    paths.push({ data: "M 0 -5 L 10 -5 M 0 5 L 10 5 M 50 -5 L 60 -5 M 50 5 L 60 5", fill: "transparent" });
-    pins = [{ x: 0, y: -5 }, { x: 0, y: 5 }, { x: 60, y: -5 }, { x: 60, y: 5 }];
+    paths.push({ data: "M 0 -10 L 10 -10 M 0 10 L 10 10 M 50 -10 L 60 -10 M 50 10 L 60 10", fill: "transparent" });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: -10 }, { x: 60, y: 10 }];
     labelOffset = { x: 20, y: -25 };
   }
   // --- OPAMPS & ANALOG ---
@@ -370,7 +358,12 @@ export function buildCoreSymbolGeometry(
     
     if (type === 'Opamp5' || type === 'OpampLM358' || type === 'OpampTL071') {
       paths.push({ data: "M 40 -5 L 40 -20 M 40 5 L 40 20", fill: "transparent" });
-      pins.push({ x: 40, y: -20 }, { x: 40, y: 20 });
+      if (type === 'Opamp5') {
+        pins.push({ x: 40, y: -20 }, { x: 40, y: 20 });
+      } else {
+        // getComponentPins & spiceImporter expect [IN+, IN-, VCC, VEE, OUT] for LM358/TL071
+        pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 40, y: -20 }, { x: 40, y: 20 }, { x: 60, y: 0 }];
+      }
     }
     
     if (type === 'Comparator') {
@@ -415,42 +408,40 @@ export function buildCoreSymbolGeometry(
     pins = [{ x: 0, y: -20 }, { x: 0, y: 20 }, { x: -30, y: 0 }, { x: 60, y: 0 }];
     labelOffset = { x: 10, y: -45 };
   }
-  // --- VCCS ---
-  else if (type === 'VCCS') {
-    // Input port (left, vertical line)
+  // --- CONTROLLED SOURCES (VCCS, CCCS, VCVS, CCVS) ---
+  else if (type === 'VCCS' || type === 'CCCS' || type === 'VCVS' || type === 'CCVS') {
+    const isCurrentOut = type === 'VCCS' || type === 'CCCS';
+    const isVoltageIn = type === 'VCCS' || type === 'VCVS';
     paths.push({ data: "M 0 -15 L 15 -15 M 0 15 L 15 15 M 15 -15 L 15 15", fill: "transparent" });
-    texts.push({ text: '+', x: 2, y: -19, size: 10 });
-    texts.push({ text: '−', x: 2, y: 9, size: 12 });
-    // Output current source (right circle + arrow)
-    circles.push({ x: 45, y: 0, r: 15, fill: "#fff" });
-    paths.push({ data: "M 45 -8 L 45 8", fill: "transparent" });
-    paths.push({ data: "M 42 -3 L 45 -8 L 48 -3", fill: "transparent" });
-    // Output leads
-    paths.push({ data: "M 45 -15 L 45 -25 M 45 15 L 45 25", fill: "transparent" });
-    texts.push({ text: 'Gm', x: 36, y: -3, size: 9 });
-    // Connection lines from left port to right circle
-    paths.push({ data: "M 15 -15 L 30 -15 L 30 -15 M 15 15 L 30 15 L 30 15", fill: "transparent" });
-    pins = [{ x: 0, y: -15 }, { x: 0, y: 15 }, { x: 45, y: -25 }, { x: 45, y: 25 }];
-    labelOffset = { x: 10, y: -45 };
-    valueOffset = { x: 10, y: 35 };
+    texts.push({ text: isVoltageIn ? '+' : 'I+', x: 1, y: -23, size: 9 });
+    texts.push({ text: isVoltageIn ? '−' : 'I−', x: 1, y: 10, size: 10 });
+    // Diamond controlled source body centered at (42, 0)
+    paths.push({ data: "M 42 -15 L 55 0 L 42 15 L 29 0 Z", fill: "#fff" });
+    if (isCurrentOut) {
+      paths.push({ data: "M 42 -7 L 42 7 M 39 -2 L 42 -7 L 45 -2", fill: "transparent" });
+    } else {
+      texts.push({ text: '+', x: 39, y: -11, size: 9 });
+      texts.push({ text: '−', x: 39, y: 2, size: 10 });
+    }
+    paths.push({ data: "M 42 -15 L 60 -15 M 42 15 L 60 15", fill: "transparent" });
+    texts.push({ text: type, x: 18, y: -3, size: 7, fill: '#333' });
+    pins = [{ x: 0, y: -15 }, { x: 0, y: 15 }, { x: 60, y: -15 }, { x: 60, y: 15 }];
+    labelOffset = { x: 12, y: -35 };
+    valueOffset = { x: 12, y: 25 };
   }
   // --- INSTRUMENTATION AMPLIFIER ---
   else if (type === 'InstAmp') {
-    // Body rectangle
-    paths.push({ data: "M 15 -30 L 55 -30 L 55 30 L 15 30 Z", fill: "#fff" });
-    texts.push({ text: 'INA', x: 22, y: -3, size: 12 });
-    // IN+, IN- leads
+    paths.push({ data: "M 15 -22 L 45 -22 L 45 22 L 15 22 Z", fill: "#fff" });
+    texts.push({ text: 'INA', x: 19, y: -4, size: 11 });
     paths.push({ data: "M 0 -15 L 15 -15 M 0 15 L 15 15", fill: "transparent" });
     texts.push({ text: '+', x: 3, y: -20, size: 10 });
     texts.push({ text: '−', x: 3, y: 10, size: 12 });
-    // REF lead (top)
-    paths.push({ data: "M 35 -30 L 35 -45", fill: "transparent" });
-    texts.push({ text: 'REF', x: 22, y: -41, size: 9 });
-    // OUT lead (right)
-    paths.push({ data: "M 55 0 L 70 0", fill: "transparent" });
-    pins = [{ x: 0, y: -15 }, { x: 0, y: 15 }, { x: 35, y: -45 }, { x: 70, y: 0 }];
-    labelOffset = { x: 25, y: -60 };
-    valueOffset = { x: 25, y: 35 };
+    paths.push({ data: "M 30 -22 L 30 -30", fill: "transparent" });
+    texts.push({ text: 'REF', x: 20, y: -19, size: 7 });
+    paths.push({ data: "M 45 0 L 60 0", fill: "transparent" });
+    pins = [{ x: 0, y: -15 }, { x: 0, y: 15 }, { x: 30, y: -30 }, { x: 60, y: 0 }];
+    labelOffset = { x: 15, y: -44 };
+    valueOffset = { x: 15, y: 28 };
   }
   else if (type === 'Timer555') {
     paths.push({ data: "M 0 -50 L 80 -50 L 80 50 L 0 50 Z", fill: "#fff" });
@@ -484,7 +475,9 @@ export function buildCoreSymbolGeometry(
   }
   // --- SWITCHES ---
   else if (type === 'SwitchSPST' || type === 'PushButton') {
-    const isClosed = component.value !== 'Open';
+    const isClosed = type === 'PushButton'
+      ? (component.props?.closed === true || /^(closed|on|pressed|1)$/i.test(String(component.value || '').trim()))
+      : (component.props?.closed !== undefined ? component.props.closed === true : component.value !== 'Open');
     paths.push({ data: "M 0 0 L 15 0 M 45 0 L 60 0", fill: "transparent" });
     circles.push({ x: 17, y: 0, r: 2, fill: "transparent" });
     circles.push({ x: 43, y: 0, r: 2, fill: "transparent" });
@@ -502,6 +495,20 @@ export function buildCoreSymbolGeometry(
       }
     }
     pins = [{ x: 0, y: 0 }, { x: 60, y: 0 }];
+  }
+  else if (type === 'SPDTSwitch') {
+    const isNC = component.props?.closed === true || /^(nc|closed|on|1)$/i.test(String(component.value || '').trim());
+    paths.push({ data: "M -30 0 L -12 0 M 14 -20 L 30 -20 M 14 20 L 30 20", fill: "transparent" });
+    circles.push({ x: -12, y: 0, r: 2.5, fill: "#fff" });
+    circles.push({ x: 14, y: -20, r: 2.5, fill: "#fff" });
+    circles.push({ x: 14, y: 20, r: 2.5, fill: "#fff" });
+    lines.push({ points: [-10, 0, 14, isNC ? 18 : -18] });
+    texts.push({ text: 'COM', x: -30, y: -12, size: 7 });
+    texts.push({ text: 'NO', x: 18, y: -30, size: 7 });
+    texts.push({ text: 'NC', x: 18, y: 24, size: 7 });
+    pins = [{ x: -30, y: 0 }, { x: 30, y: -20 }, { x: 30, y: 20 }];
+    labelOffset = { x: -5, y: -35 };
+    valueOffset = { x: -5, y: 32 };
   }
   else if (type.startsWith('Transformer') || type === 'Transformers' || type === 'Relay' || type === 'CoupledInductors') {
     const pCount = (type === 'Transformer2P1S' || type === 'Transformer2P2S') ? 2 : 1;
@@ -627,6 +634,25 @@ export function buildCoreSymbolGeometry(
     lines.push({ points: [48, 0, 55, 0] });
     texts.push({ text: '=1', x: 17, y: -6, size: 10, fill: '#333' });
     pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }];
+    labelOffset = { x: 5, y: -25 }; valueOffset = { x: 5, y: 17 };
+  }
+  else if (type === 'GateXNOR') {
+    paths.push({ data: "M 10 -15 Q 18 -15 22 -15 Q 39 -15 43 0 Q 39 15 22 15 Q 18 15 10 15 Q 16 8 16 0 Q 16 -8 10 -15 Z", fill: "#fff" });
+    paths.push({ data: "M 5 -15 Q 11 -8 11 0 Q 11 8 5 15", fill: "transparent" });
+    circles.push({ x: 46, y: 0, r: 3, fill: "#fff" });
+    lines.push({ points: [0, -10, 12, -10] });
+    lines.push({ points: [0, 10, 12, 10] });
+    lines.push({ points: [49, 0, 55, 0] });
+    texts.push({ text: 'XNOR', x: 17, y: -4, size: 7, fill: '#333' });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 55, y: 0 }];
+    labelOffset = { x: 5, y: -25 }; valueOffset = { x: 5, y: 17 };
+  }
+  else if (type === 'GateBuffer') {
+    paths.push({ data: "M 5 -15 L 5 15 L 42 0 Z", fill: "#fff" });
+    lines.push({ points: [0, 0, 5, 0] });
+    lines.push({ points: [42, 0, 55, 0] });
+    texts.push({ text: '1', x: 12, y: -5, size: 11, fill: '#333' });
+    pins = [{ x: 0, y: 0 }, { x: 55, y: 0 }];
     labelOffset = { x: 5, y: -25 }; valueOffset = { x: 5, y: 17 };
   }
   else if (type === 'IC74HC04') {
@@ -919,6 +945,35 @@ export function buildCoreSymbolGeometry(
     pins = [{ x: 0, y: -15 }, { x: 0, y: 0 }, { x: 0, y: 15 }, { x: 60, y: -15 }, { x: 60, y: 15 }];
     labelOffset = { x: 15, y: -40 }; valueOffset = { x: 15, y: 30 };
   }
+  else if (type === 'SRFlipFlop' || type === 'TFlipFlop') {
+    const isT = type === 'TFlipFlop';
+    paths.push({ data: "M 10 -25 L 50 -25 L 50 25 L 10 25 Z", fill: "#fff" });
+    texts.push({ text: isT ? 'T' : 'S', x: 15, y: -15, size: 10, fill: '#333' });
+    texts.push({ text: isT ? 'CLK' : 'R', x: 15, y: 12, size: isT ? 8 : 10, fill: '#333' });
+    texts.push({ text: 'Q', x: 40, y: -15, size: 10, fill: '#333' });
+    texts.push({ text: 'Q\'', x: 40, y: 15, size: 10, fill: '#333' });
+    if (isT) paths.push({ data: "M 10 10 L 15 15 L 10 20", fill: "transparent" });
+    lines.push({ points: [0, -15, 10, -15] });
+    lines.push({ points: [0, 15, 10, 15] });
+    lines.push({ points: [50, -15, 60, -15] });
+    lines.push({ points: [50, 15, 60, 15] });
+    pins = [{ x: 0, y: -15 }, { x: 0, y: 15 }, { x: 60, y: -15 }, { x: 60, y: 15 }];
+    labelOffset = { x: 15, y: -40 }; valueOffset = { x: 15, y: 30 };
+  }
+  else if (type === 'IC74HC595') {
+    rects.push({ x: 0, y: -36, width: 60, height: 58, fill: "#fff", stroke: strokeColor });
+    lines.push({ points: [-15, -24, 0, -24] });
+    lines.push({ points: [-15, -8, 0, -8] });
+    lines.push({ points: [-15, 8, 0, 8] });
+    lines.push({ points: [60, -24, 75, -24] });
+    texts.push({ text: 'SER', x: 3, y: -28, size: 7 });
+    texts.push({ text: 'SRCLK', x: 3, y: -12, size: 7 });
+    texts.push({ text: 'RCLK', x: 3, y: 4, size: 7 });
+    texts.push({ text: 'QA', x: 44, y: -28, size: 7 });
+    texts.push({ text: '74HC595', x: 10, y: 13, size: 7, fill: '#333' });
+    pins = [{ x: -15, y: -24 }, { x: -15, y: -8 }, { x: -15, y: 8 }, { x: 75, y: -24 }];
+    labelOffset = { x: 10, y: -50 }; valueOffset = { x: 10, y: 30 };
+  }
   // --- LAMP ---
   else if (type === 'Lamp') {
     const isOn = component.value === '1'; // Natively we will use value for status, or purely visual
@@ -940,16 +995,67 @@ export function buildCoreSymbolGeometry(
     labelOffset = { x: 0, y: -30 };
   }
   // --- VOLTAGE REGULATORS ---
-  else if (type === 'VoltageRegulator7805' || type === 'VoltageRegulator7812' || type === 'VoltageRegulatorLM317') {
+  else if (
+    type === 'VoltageRegulator7805' ||
+    type === 'VoltageRegulator7809' ||
+    type === 'VoltageRegulator7812' ||
+    type === 'VoltageRegulatorLM317' ||
+    type === 'VoltageRegulatorAMS1117'
+  ) {
     paths.push({ data: "M 10 -15 L 50 -15 L 50 15 L 10 15 Z", fill: "#fff" });
     lines.push({ points: [0, 0, 10, 0] }); // IN
     lines.push({ points: [30, 15, 30, 25] }); // GND/ADJ
     lines.push({ points: [50, 0, 60, 0] }); // OUT
     texts.push({ text: 'IN', x: 12, y: -5, size: 9, fill: '#333' });
     texts.push({ text: 'OUT', x: 33, y: -5, size: 9, fill: '#333' });
-    texts.push({ text: type === 'VoltageRegulatorLM317' ? 'ADJ' : 'GND', x: 20, y: 5, size: 9, fill: '#333' });
+    texts.push({ text: (type === 'VoltageRegulatorLM317' || type === 'VoltageRegulatorAMS1117') ? 'ADJ' : 'GND', x: 20, y: 5, size: 9, fill: '#333' });
     pins = [{ x: 0, y: 0 }, { x: 30, y: 25 }, { x: 60, y: 0 }];
     labelOffset = { x: 15, y: -30 };
+  }
+  else if (type === 'BuckConverter') {
+    paths.push({ data: "M 12 -20 L 48 -20 L 48 20 L 12 20 Z", fill: "#fff" });
+    lines.push({ points: [0, -10, 12, -10] });
+    lines.push({ points: [0, 10, 12, 10] });
+    lines.push({ points: [48, -10, 60, -10] });
+    lines.push({ points: [48, 10, 60, 10] });
+    texts.push({ text: 'BUCK', x: 18, y: -4, size: 8, fill: '#333' });
+    pins = [{ x: 0, y: -10 }, { x: 0, y: 10 }, { x: 60, y: -10 }, { x: 60, y: 10 }];
+    labelOffset = { x: 15, y: -32 }; valueOffset = { x: 15, y: 25 };
+  }
+  else if (type === 'Thermistor' || type === 'LDR' || type === 'Varistor') {
+    lines.push({ points: [0, 0, 16.5, 0] });
+    lines.push({ points: [16.5, 0, 19.5, -5, 23.5, 4, 28.5, -5, 32.5, 4, 37.5, -5, 41.5, 4, 43.5, 0] });
+    lines.push({ points: [43.5, 0, 60, 0] });
+    if (type === 'Thermistor') {
+      paths.push({ data: "M 18 10 L 42 -10 L 46 -10", fill: "transparent" });
+      texts.push({ text: 'NTC', x: 22, y: -16, size: 7, fill: '#333' });
+    } else if (type === 'LDR') {
+      circles.push({ x: 30, y: 0, r: 15, fill: "transparent" });
+      paths.push({ data: "M 14 -20 L 22 -12 M 22 -12 L 18 -12 M 22 -12 L 22 -16", fill: "transparent" });
+      paths.push({ data: "M 20 -22 L 28 -14 M 28 -14 L 24 -14 M 28 -14 L 28 -18", fill: "transparent" });
+    } else {
+      paths.push({ data: "M 14 10 L 46 -10 M 43 -10 L 46 -10 L 46 -7 M 17 10 L 14 10 L 14 7", fill: "transparent" });
+      texts.push({ text: 'MOV', x: 21, y: -16, size: 7, fill: '#333' });
+    }
+    pins = [{ x: 0, y: 0 }, { x: 60, y: 0 }];
+    labelOffset = { x: 15, y: -28 }; valueOffset = { x: 15, y: 18 };
+  }
+  else if (type === 'VaractorDiode' || type === 'TVSDiode') {
+    if (type === 'VaractorDiode') {
+      paths.push({ data: "M 22 8 L 35 0 L 22 -8 Z", fill: strokeColor });
+      lines.push({ points: [35, 8, 35, -8] });
+      lines.push({ points: [39, 8, 39, -8] });
+      lines.push({ points: [0, 0, 22, 0] });
+      lines.push({ points: [39, 0, 60, 0] });
+    } else {
+      paths.push({ data: "M 18 -8 L 30 0 L 18 8 Z", fill: strokeColor });
+      paths.push({ data: "M 42 8 L 30 0 L 42 -8 Z", fill: strokeColor });
+      paths.push({ data: "M 27 -8 L 30 -8 L 30 8 L 33 8", fill: "transparent" });
+      lines.push({ points: [0, 0, 18, 0] });
+      lines.push({ points: [42, 0, 60, 0] });
+    }
+    pins = [{ x: 0, y: 0 }, { x: 60, y: 0 }];
+    labelOffset = { x: 15, y: -25 }; valueOffset = { x: 15, y: 15 };
   }
   // --- 7-SEGMENT DISPLAY ---
   else if (type === 'SevenSegment') {
@@ -998,37 +1104,37 @@ export function buildCoreSymbolGeometry(
   // --- PHOTOTRANSISTOR ---
   else if (type === 'Phototransistor') {
     lines.push({ points: [15, -12, 15, 12] }); // Base vertical
-    lines.push({ points: [15, -8, 25, -13] }); // Collector angle
-    lines.push({ points: [25, -13, 25, -20] }); // Collector lead
-    lines.push({ points: [15, 8, 25, 13] }); // Emitter angle
-    lines.push({ points: [25, 13, 25, 20] }); // Emitter lead
+    lines.push({ points: [15, -8, 38, -20] }); // Collector angle
+    lines.push({ points: [38, -20, 38, -30] }); // Collector lead
+    lines.push({ points: [15, 8, 38, 20] }); // Emitter angle
+    lines.push({ points: [38, 20, 38, 30] }); // Emitter lead
     // NO base wire.
-    paths.push({ data: "M 22 8 L 23 12 L 19 13 Z", fill: strokeColor }); // arrow out
+    paths.push({ data: "M 32 13 L 34 18 L 28 19 Z", fill: strokeColor }); // arrow out
     // Light arrows pointing IN
     paths.push({ data: "M 0 -8 L 10 -2 M 10 -2 L 6 -2 M 10 -2 L 10 -6", fill: "transparent" });
     paths.push({ data: "M 5 -12 L 15 -6 M 15 -6 L 11 -6 M 15 -6 L 15 -10", fill: "transparent" });
-    pins = [{ x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 40, y: -20 };
+    pins = [{ x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
   }
   // --- DIP-14 ---
   else if (type === 'DIP14') {
-    paths.push({ data: "M 15 -40 L 45 -40 L 45 40 L 15 40 Z", fill: "#fff" });
-    paths.push({ data: "M 25 -40 A 5 5 0 0 0 35 -40", fill: "transparent" }); // Notch
+    paths.push({ data: "M 15 -45 L 45 -45 L 45 45 L 15 45 Z", fill: "#fff" });
+    paths.push({ data: "M 25 -45 A 5 5 0 0 0 35 -45", fill: "transparent" }); // Notch
     // 7 pins left
     for (let i=0; i<7; i++) {
-      const py = -30 + i * 10;
+      const py = -36 + i * 12;
       lines.push({ points: [0, py, 15, py] });
       texts.push({ text: `${i+1}`, x: 18, y: py - 4, size: 8, fill: '#333' });
       pins.push({ x: 0, y: py });
     }
     // 7 pins right
     for (let i=0; i<7; i++) {
-      const py = 30 - i * 10;
+      const py = 36 - i * 12;
       lines.push({ points: [45, py, 60, py] });
       texts.push({ text: `${i+8}`, x: 36, y: py - 4, size: 8, fill: '#333' });
       pins.push({ x: 60, y: py });
     }
-    labelOffset = { x: 20, y: -50 };
+    labelOffset = { x: 20, y: -56 };
   }
   // --- TRIAC ---
   else if (type === 'TRIAC') {
@@ -1056,27 +1162,26 @@ export function buildCoreSymbolGeometry(
   }
   // --- DARLINGTON ---
   else if (type === 'Darlington') {
-    circles.push({ x: 20, y: 0, r: 18, fill: "transparent" });
+    circles.push({ x: 22, y: 0, r: 18, fill: "transparent" });
     // Q1
     lines.push({ points: [10, -8, 10, 2] });
     lines.push({ points: [10, -5, 16, -8] });
-    lines.push({ points: [16, -8, 20, -18] });
+    lines.push({ points: [16, -8, 22, -18] });
     lines.push({ points: [10, -1, 16, 2] });
     paths.push({ data: "M 14 0 L 16 3 L 12 2 Z", fill: strokeColor }); // arrow out
     // Q2
     lines.push({ points: [16, 2, 16, 12] });
     lines.push({ points: [16, 5, 22, 2] });
-    lines.push({ points: [22, 2, 25, -12] });
-    lines.push({ points: [16, 9, 22, 12] });
+    lines.push({ points: [22, 2, 38, -14] });
+    lines.push({ points: [16, 9, 38, 20] });
     paths.push({ data: "M 20 10 L 22 13 L 18 12 Z", fill: strokeColor }); // arrow out
     // Connection
     lines.push({ points: [0, 0, 10, -3] }); // Base
-    lines.push({ points: [20, -18, 25, -18] }); // Collector tie
-    lines.push({ points: [25, -18, 25, -20] }); // Collector
-    lines.push({ points: [25, -12, 25, -18] });
-    lines.push({ points: [22, 12, 25, 20] }); // Emitter
-    pins = [{ x: 0, y: 0 }, { x: 25, y: -20 }, { x: 25, y: 20 }];
-    labelOffset = { x: 45, y: -20 };
+    lines.push({ points: [22, -18, 38, -18] }); // Collector tie
+    lines.push({ points: [38, -14, 38, -30] }); // Collector lead
+    lines.push({ points: [38, 20, 38, 30] }); // Emitter lead
+    pins = [{ x: 0, y: 0 }, { x: 38, y: -30 }, { x: 38, y: 30 }];
+    labelOffset = { x: 48, y: -25 };
   }
   // --- CURRENT MIRROR ---
   else if (type === 'CurrentMirror') {

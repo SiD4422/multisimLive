@@ -68,7 +68,8 @@ export default function MultisimSymbol({
   const type = component.type;
 
   const [, setExtendedVersion] = useState(0);
-  const coreGeom = buildCoreSymbolGeometry(component, strokeColor);
+  const symbolComponent = type === 'IC74HC164' ? { ...component, type: 'ic_74hc164' } : component;
+  const coreGeom = buildCoreSymbolGeometry(symbolComponent, strokeColor);
   const cachedExtended = coreGeom ? null : getCachedExtendedSymbolBuilder();
   const needsExtendedLoad = coreGeom === null && cachedExtended === null;
 
@@ -83,14 +84,14 @@ export default function MultisimSymbol({
 
   const geom: SymbolPrimitiveGeometry =
     coreGeom ??
-    cachedExtended?.(component, strokeColor) ??
-    buildFallbackSymbolGeometry(type, component.id);
+    cachedExtended?.(symbolComponent, strokeColor) ??
+    buildFallbackSymbolGeometry(symbolComponent.type, component.id);
 
   const { paths, circles, rects, lines, texts, labelOffset, valueOffset } = geom;
   let { pins } = geom;
 
   // Fallback: ensure pins match standardICLibrary length whenever present
-  const libDef = standardICLibrary.find((c) => c.id === type);
+  const libDef = standardICLibrary.find((c) => c.id === symbolComponent.type);
   if (libDef && libDef.pins && libDef.pins.length > 0) {
     if (pins.length === 0 || pins.length !== libDef.pins.length) {
       pins = libDef.pins.map((p) => ({ x: p.x, y: p.y }));
@@ -118,12 +119,29 @@ export default function MultisimSymbol({
           }, 50);
           return;
         }
-        if (type === 'SwitchSPST' || type === 'PushButton' || type === 'DigitalSwitch') {
+        if (type === 'SwitchSPST' || type === 'PushButton' || type === 'DigitalSwitch' || type === 'SPDTSwitch') {
           e.cancelBubble = true;
-          const newVal = type === 'DigitalSwitch'
-            ? (component.value === '1' ? '0' : '1')
-            : (component.value !== 'Open' ? 'Open' : 'Closed');
+          let newVal: string;
+          let closedProp: boolean | undefined;
+          if (type === 'DigitalSwitch') {
+            newVal = component.value === '1' ? '0' : '1';
+          } else if (type === 'SPDTSwitch') {
+            const nextNC = component.value !== 'NC';
+            newVal = nextNC ? 'NC' : 'NO';
+            closedProp = nextNC;
+          } else if (type === 'PushButton') {
+            const nextClosed = component.value !== 'Closed';
+            newVal = nextClosed ? 'Closed' : 'Open';
+            closedProp = nextClosed;
+          } else {
+            const nextClosed = component.value === 'Open';
+            newVal = nextClosed ? 'Closed' : 'Open';
+            closedProp = nextClosed;
+          }
           if (updateComponentValue) updateComponentValue(component.id, newVal);
+          if (closedProp !== undefined) {
+            useSchematicStore.getState().updateComponentProp(component.id, 'closed', closedProp);
+          }
           setTimeout(() => useSchematicStore.getState().runSimulation(true), 50);
           return;
         }
@@ -247,10 +265,15 @@ export default function MultisimSymbol({
 
           let relayActive = false;
           if (type === 'Relay' && simBuffer && simBuffer.length > 0) {
-            const coilKey = Object.keys(simBuffer[0]).find((k) =>
-              k.toLowerCase().includes(`k_${component.id.toLowerCase()}`) ||
-              k.toLowerCase().includes(`i(v_${component.id.toLowerCase()}`),
-            );
+            const compIdLow = component.id.toLowerCase();
+            const coilKey = Object.keys(simBuffer[0]).find((k) => {
+              const kl = k.toLowerCase();
+              return (
+                kl.includes(`k_${compIdLow}`) ||
+                kl.includes(`i(v_${compIdLow}`) ||
+                kl.includes(`v_${compIdLow}_sense#branch`)
+              );
+            });
             if (coilKey) {
               const avgI = simBuffer.reduce((s, row) => s + Math.abs(row[coilKey] || 0), 0) / simBuffer.length;
               if (avgI > 0.01) relayActive = true;

@@ -46,7 +46,7 @@ const IC_COMPONENTS = standardICLibrary.map(ic => ({
   label: ic.name,
 }));
 
-const ALL_COMPONENTS = [
+export const ALL_COMPONENTS = [
   { tab: 'Basic', category: 'Passive', type: 'Resistor', value: '1k', label: 'Resistor' },
   { tab: 'Basic', category: 'Passive', type: 'Load', value: '1k', label: 'Load' },
   { tab: 'Basic', category: 'Passive', type: 'Capacitor', value: '1µF', label: 'Capacitor' },

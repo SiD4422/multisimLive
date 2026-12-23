@@ -142,9 +142,9 @@ export function generateNetlist(
     else if (comp.type === 'Potentiometer') {
       const total = parseSpiceToFloat(comp.value || '10k') || 10000;
       const wiper = total / 2; // 50% wiper position
-      netlist += `R_${comp.id}_A ${nodes[0]} ${nodes[1]}_wiper ${wiper}\n`;
-      netlist += `R_${comp.id}_B ${nodes[1]}_wiper ${nodes[1]} ${wiper}\n`;
-      // Wiper node is the midpoint — wire to nodes[1] if the user only connects 2 pins
+      const wiperNode = nodes[2] || `${nodes[1]}_wiper`;
+      netlist += `R_${comp.id}_A ${nodes[0]} ${wiperNode} ${wiper}\n`;
+      netlist += `R_${comp.id}_B ${wiperNode} ${nodes[1]} ${wiper}\n`;
     }
     // BUG-FIX #3: Fuse — SPICE 'f' prefix means CCCS. Model fuse as a tiny resistor (1mΩ).
     else if (comp.type === 'Fuse') {
@@ -197,7 +197,9 @@ export function generateNetlist(
         models.add(modelDef);
       }
     else if (comp.type === 'SwitchSPST') {
-      const isClosed = comp.value !== 'Open';
+      const isClosed = comp.props?.closed !== undefined
+        ? comp.props.closed === true
+        : comp.value !== 'Open';
       const rVal = isClosed ? '1m' : '1G';
       netlist += `R_${comp.id} ${nodes[0]} ${nodes[1]} ${rVal}\n`;
     }
@@ -493,40 +495,42 @@ S_dis DIS GND dis_gate GND SMOD555
       const L1 = 0.1;  // 100mH primary
       const L2 = L1 / (ratio * ratio);
 
-      // DC bias resistors and small series resistors prevent singular matrix errors
-      // Use internal nodes to add 1m ohm series resistance to the ideal inductors
-      const p1m_int = `p1m_int_${comp.id}`;
-      const s1m_int = `s1m_int_${comp.id}`;
+      const emitWinding = (name: string, nPos: string, nNeg: string, Lval: number) => {
+        const nMid = `${name}_int`;
+        netlist += `${name} ${nPos} ${nMid} ${Lval}\n`;
+        netlist += `Rser_${name} ${nMid} ${nNeg} 1m\n`;
+        netlist += `Rpar_${name} ${nPos} ${nNeg} 1Meg\n`;
+      };
 
-      netlist += `L1p_${comp.id} ${p1p} ${p1m_int} ${L1}\n`;
-      netlist += `Rser_p1_${comp.id} ${p1m_int} ${p1m} 1m\n`;
-      netlist += `Rpar_p1_${comp.id} ${p1p} ${p1m} 1Meg\n`;
-
-      netlist += `L1s_${comp.id} ${s1p} ${s1m_int} ${L2}\n`;
-      netlist += `Rser_s1_${comp.id} ${s1m_int} ${s1m} 1m\n`;
-      netlist += `Rpar_s1_${comp.id} ${s1p} ${s1m} 1Meg\n`;
-      
-      netlist += `K1_${comp.id} L1p_${comp.id} L1s_${comp.id} 0.999\n`;
+      emitWinding(`L1p_${comp.id}`, p1p, p1m, L1);
 
       if (p2p && p2m) {
-        netlist += `L2p_${comp.id} ${p2p} ${p2m} ${L1}\n`;
-        netlist += `Rpar_p2_${comp.id} ${p2p} ${p2m} 1Meg\n`;
-        netlist += `K2_${comp.id} L2p_${comp.id} L1s_${comp.id} 0.999\n`;
+        emitWinding(`L2p_${comp.id}`, p2p, p2m, L1);
       }
-      if (s2p && s2m) {
-        netlist += `L2s_${comp.id} ${s2p} ${s2m} ${L2}\n`;
-        netlist += `Rpar_s2_${comp.id} ${s2p} ${s2m} 1Meg\n`;
-        netlist += `K3_${comp.id} L1p_${comp.id} L2s_${comp.id} 0.999\n`;
-      }
+
       if (ct) {
-        // Center tap: model as midpoint (CT to S1- = half the secondary winding)
+        // Center tap: two series half-windings of L2/4 each with 1m series R
         const Lhalf = L2 / 4;
-        netlist += `Lct1_${comp.id} ${s1p} ${ct} ${Lhalf}\n`;
-        netlist += `Rpar_ct1_${comp.id} ${s1p} ${ct} 1Meg\n`;
-        netlist += `Lct2_${comp.id} ${ct} ${s1m} ${Lhalf}\n`;
-        netlist += `Rpar_ct2_${comp.id} ${ct} ${s1m} 1Meg\n`;
-        netlist += `Kct_${comp.id} L1p_${comp.id} Lct1_${comp.id} 0.999\n`;
+        emitWinding(`Lct1_${comp.id}`, s1p, ct, Lhalf);
+        emitWinding(`Lct2_${comp.id}`, ct, s1m, Lhalf);
+        netlist += `Kct1_${comp.id} L1p_${comp.id} Lct1_${comp.id} 0.999\n`;
         netlist += `Kct2_${comp.id} L1p_${comp.id} Lct2_${comp.id} 0.999\n`;
+        netlist += `Kct12_${comp.id} Lct1_${comp.id} Lct2_${comp.id} 0.999\n`;
+      } else {
+        emitWinding(`L1s_${comp.id}`, s1p, s1m, L2);
+        netlist += `K1_${comp.id} L1p_${comp.id} L1s_${comp.id} 0.999\n`;
+        if (p2p && p2m) {
+          netlist += `K2_${comp.id} L2p_${comp.id} L1s_${comp.id} 0.999\n`;
+          netlist += `K2p_${comp.id} L1p_${comp.id} L2p_${comp.id} 0.999\n`;
+        }
+        if (s2p && s2m) {
+          emitWinding(`L2s_${comp.id}`, s2p, s2m, L2);
+          netlist += `K3_${comp.id} L1p_${comp.id} L2s_${comp.id} 0.999\n`;
+          netlist += `K3s_${comp.id} L1s_${comp.id} L2s_${comp.id} 0.999\n`;
+          if (p2p && p2m) {
+            netlist += `K4_${comp.id} L2p_${comp.id} L2s_${comp.id} 0.999\n`;
+          }
+        }
       }
     }
     // --- NEW DIODES ---
@@ -694,9 +698,9 @@ S_dis DIS GND dis_gate GND SMOD555
       models.add(`.model NMOSMOD NMOS (LEVEL=1 VTO=2 KP=20m)`);
     }
     else if (comp.type === 'ThyristorSCR') {
-      const gNode = nodes[0] || '0';
-      const aNode = nodes[1] || '0';
-      const kNode = nodes[2] || '0';
+      const aNode = nodes[0] || '0';
+      const kNode = nodes[1] || '0';
+      const gNode = nodes[2] || '0';
       netlist += `X_${comp.id} ${aNode} ${gNode} ${kNode} SCR_MODEL\n`;
       models.add(`.SUBCKT SCR_MODEL A G K\nQ1 G N_internal A PNPMOD\nQ2 N_internal G K NPNMOD\n.MODEL PNPMOD PNP (BF=50)\n.MODEL NPNMOD NPN (BF=50)\n.ENDS`);
     }
@@ -751,14 +755,28 @@ S_dis DIS GND dis_gate GND SMOD555
                  `R_vcc 14 0 10Meg\nR_gnd 7 0 10Meg\n.ENDS`);
     }
     // --- NEW SWITCHES ---
-    else if (comp.type === 'SPDTSwitch' || comp.type === 'Relay') {
-      // 3 pins: Com, NO, NC. Hard to simulate mechanical without control, default to 1 ohm to NO, 1G to NC
-      netlist += `R_NO_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} 1\n`;
-      netlist += `R_NC_${comp.id} ${nodes[0] || '0'} ${nodes[2] || '0'} 1G\n`;
+    else if (comp.type === 'SPDTSwitch') {
+      const com = nodes[0] || '0', no = nodes[1] || '0', nc = nodes[2] || '0';
+      const isNC = comp.props?.closed === true || /^(nc|closed|on|1)$/i.test(String(comp.value || '').trim());
+      netlist += `R_NO_${comp.id} ${com} ${no} ${isNC ? '1G' : '0.1'}\n`;
+      netlist += `R_NC_${comp.id} ${com} ${nc} ${isNC ? '0.1' : '1G'}\n`;
+    }
+    else if (comp.type === 'Relay') {
+      // 4 pins: [P1+, P1-, S1+, S1-] — coil energizes contact above 2.5V with 100 ohm coil
+      const coilP = nodes[0] || '0', coilN = nodes[1] || '0';
+      const sP = nodes[2] || '0', sN = nodes[3] || '0';
+      const coilMid = `coil_mid_${comp.id}`;
+      const ctrlNode = `relay_ctrl_${comp.id}`;
+      netlist += `V_${comp.id}_sense ${coilP} ${coilMid} DC 0\n`;
+      netlist += `R_coil_${comp.id} ${coilMid} ${coilN} 100\n`;
+      netlist += `B_relay_${comp.id} ${ctrlNode} 0 V = (abs(V(${coilP},${coilN})) > 2.5) ? 5 : 0\n`;
+      netlist += `R_relay_ctrl_${comp.id} ${ctrlNode} 0 1Meg\n`;
+      netlist += `S_${comp.id} ${sP} ${sN} ${ctrlNode} 0 SW_RELAY\n`;
+      models.add(`.model SW_RELAY SW(VT=2.5 VH=0.5 RON=0.1 ROFF=100Meg)`);
     }
     else if (comp.type === 'PushButton') {
-      netlist += `R_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} 1G
-`; // Open by default
+      const isClosed = comp.props?.closed === true || /^(closed|on|pressed|1)$/i.test(String(comp.value || '').trim());
+      netlist += `R_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} ${isClosed ? '0.1' : '1G'}\n`;
     }
     // --- NEW PASSIVES ---
     else if (comp.type === 'CoupledInductors') {
@@ -769,8 +787,12 @@ S_dis DIS GND dis_gate GND SMOD555
       netlist += `Rpar_l2_${comp.id} ${nodes[2] || '0'} ${nodes[3] || '0'} 1Meg\n`;
       netlist += `K_${comp.id} L1_${comp.id} L2_${comp.id} 0.99\n`;
     }
-    else if (comp.type === 'LossyTransmissionLine' || comp.type === 'LosslessTransmissionLine') {
+    else if (comp.type === 'LosslessTransmissionLine') {
       netlist += `T_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} ${nodes[2] || '0'} ${nodes[3] || '0'} Z0=50 TD=1n\n`;
+    }
+    else if (comp.type === 'LossyTransmissionLine') {
+      netlist += `O_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} ${nodes[2] || '0'} ${nodes[3] || '0'} LTRA_STD\n`;
+      models.add(`.model LTRA_STD LTRA(R=0.5 L=250n C=100p LEN=5)`);
     }
     else if (comp.type === 'Lamp') {
       netlist += `R_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} 100\n`;
@@ -824,8 +846,11 @@ S_dis DIS GND dis_gate GND SMOD555
       models.add('.model SMOD_TRIAC SW(VT=0.7 VH=0.5 RON=0.1 ROFF=1MEG)');
     }
     else if (comp.type === 'DIAC') {
-      netlist += `D_${comp.id}a ${nodes[0] || '0'} ${nodes[1] || '0'} 1N4148\n`;
-      netlist += `D_${comp.id}b ${nodes[1] || '0'} ${nodes[0] || '0'} 1N4148\n`;
+      const custom = getComponentNetlist(comp, nodes);
+      if (custom) {
+        netlist += `${custom.line}\n`;
+        custom.subckts.forEach(s => models.add(s));
+      }
     }
     else if (comp.type === 'Darlington') {
       netlist += `Q_${comp.id}a ${nodes[1] || '0'} ${nodes[0] || '0'} emid_${comp.id} 2N3904\n`;
@@ -847,8 +872,13 @@ S_dis DIS GND dis_gate GND SMOD555
 `;
     }
     else if (comp.type === 'Connector') {
-      netlist += `R_${comp.id} ${nodes[0] || '0'} 0 1G
-`; // dummy termination
+      const n0 = nodes[0] || '0', n1 = nodes[1] || '0';
+      if (n0 !== n1) {
+        netlist += `R_${comp.id} ${n0} ${n1} 1m\n`;
+      }
+    }
+    else if (comp.type === 'Junction') {
+      // Junction nets are merged directly in buildCircuitNetMap
     }
     // --- NEW SOURCES ---
     else if (comp.type === 'ThreePhaseDelta' || comp.type === 'ThreePhaseWye') {
@@ -878,7 +908,12 @@ S_dis DIS GND dis_gate GND SMOD555
       }
     }
     else if (comp.type === 'AMVoltage') {
-      netlist += `V_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} AM(1 1 1k 10k)\n`; // offset, amp, fc, fm
+      const tokens = String(comp.value || '').trim().split(/\s+/).filter(Boolean);
+      const amp = parseSpiceToFloat(tokens[0] || '1') || 1;
+      const fm = parseSpiceToFloat(tokens[1] || '1k') || 1000;
+      const fc = fm * 10;
+      const twoPi = (2 * Math.PI).toFixed(8);
+      netlist += `B_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} V = (${amp} * (1 + 0.5 * sin(${twoPi} * ${fm} * time)) * sin(${twoPi} * ${fc} * time))\n`;
     }
     else if (comp.type === 'FMVoltage' || comp.type === 'ChirpVoltage') {
       netlist += `V_${comp.id} ${nodes[0] || '0'} ${nodes[1] || '0'} SFFM(0 1 10k 5 1k)\n`; // offset, amp, fc, mdi, fs
@@ -955,7 +990,7 @@ S_dis DIS GND dis_gate GND SMOD555
       netlist += `B_${comp.id} ${y} 0 V = ((V(${a})>2.5)==(V(${b})>2.5)) ? 5 : 0\n`;
     }
     else if (comp.type === 'GateBuffer') {
-      const a = nodes[0] || '0', y = nodes[2] || '0';
+      const a = nodes[0] || '0', y = nodes[1] || '0';
       netlist += `B_${comp.id} ${y} 0 V = (V(${a}) > 2.5) ? 5 : 0\n`;
     }
     else if (comp.type === 'GateNOT') {
@@ -1019,8 +1054,20 @@ S_dis DIS GND dis_gate GND SMOD555
     }
     else if (comp.type === 'TFlipFlop') {
       const t = nodes[0] || '0', clk = nodes[1] || '0', q = nodes[2] || '0', qbar = nodes[3] || '0';
-      models.add(`.subckt DFF D CLK Q QBAR\nRin D qint 1k\nCdel qint 0 1n\nBQ Q 0 V=min(max(V(qint)*10,0),5)\nBQB QBAR 0 V=5-min(max(V(qint)*10,0),5)\n.ends`);
-      models.add(`.subckt T_FF T CLK Q QBAR\nXdff D_int CLK Q QBAR DFF\nB_D D_int 0 V = V(T)>2.5 ? V(QBAR) : V(Q)\n.ends`);
+      models.add(
+        `.subckt T_FF T CLK Q QBAR\n` +
+        `B_d d_next 0 V = (V(T) > 2.5) ? V(QBAR) : V(Q)\n` +
+        `R_d d_next 0 1Meg\n` +
+        `B_gm 0 qm I = (V(CLK) < 2.5) ? (V(d_next) - V(qm)) / 50 : 0\n` +
+        `R_qm qm 0 100Meg\n` +
+        `C_qm qm 0 50p\n` +
+        `B_gs 0 qs I = (V(CLK) >= 2.5) ? (V(qm) - V(qs)) / 50 : 0\n` +
+        `R_qs qs 0 100Meg\n` +
+        `C_qs qs 0 50p\n` +
+        `B_q Q 0 V = min(max(V(qs), 0), 5)\n` +
+        `B_qb QBAR 0 V = 5 - min(max(V(qs), 0), 5)\n` +
+        `.ends T_FF`
+      );
       netlist += `X_${comp.id} ${t} ${clk} ${q} ${qbar} T_FF\n`;
     }
     else if (comp.type === 'IC74HC595') {

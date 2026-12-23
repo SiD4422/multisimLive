@@ -1,4 +1,109 @@
 // Auto-extracted SPICE subcircuit library for netlisting.
+/** Shared GM-C op-amp macromodel generator (C-infinity smooth tanh + dominant pole, immune to gmin-stepping collapse). */
+interface OpampChannelSpec {
+  idx: number;
+  inp: string;
+  inn: string;
+  out: string;
+}
+
+function buildOpampGmcSubckt(opts: {
+  name: string;
+  comment: string;
+  ports: string;
+  vcc: string;
+  vee: string;
+  dropHi: number;
+  dropLo?: number;
+  rin?: string;
+  rout?: number;
+  channels: OpampChannelSpec[];
+  extraLines?: string[];
+  hasGndPort?: boolean;
+}): string {
+  const {
+    name,
+    comment,
+    ports,
+    vcc,
+    vee,
+    dropHi,
+    dropLo = dropHi,
+    rin = '1T',
+    rout = 50,
+    channels,
+    extraLines = [],
+    hasGndPort = false,
+  } = opts;
+  const ref = hasGndPort ? 'gnd' : '0';
+  const chLines = channels.flatMap(({ idx, inp, inn, out }) => [
+    `R_in${idx} ${inp} ${inn} ${rin}`,
+    `R_bip${idx} ${inp} ${ref} 100Meg`,
+    `R_bin${idx} ${inn} ${ref} 100Meg`,
+    `B_mid${idx} vmid${idx} ${ref} V = (max(V(${vee}), V(${vcc})-${dropHi}) + min(max(V(${vee}), V(${vcc})-${dropHi}), V(${vee})+${dropLo})) / 2`,
+    `B_gm${idx} ${ref} vc${idx} I = (V(${vcc}) > V(${vee}) + 1.0) ? (0.065 * tanh((0.094248 * (V(${inp}) - V(${inn}))) / 0.065)) : 0`,
+    `R_p${idx} vc${idx} vmid${idx} 2122065.9`,
+    `C_c${idx} vc${idx} ${ref} 5n`,
+    `B_cl${idx} vc${idx} ${ref} I = 2.0 * (max(0, V(vc${idx}) - max(V(${vee}), V(${vcc}) - ${dropHi})) - max(0, min(max(V(${vee}), V(${vcc}) - ${dropHi}), V(${vee}) + ${dropLo}) - V(vc${idx})))`,
+    `B_o${idx} o${idx}_i ${ref} V = V(vc${idx})`,
+    `R_o${idx} o${idx}_i ${out} ${rout}`,
+    `R_ol${idx} ${out} ${ref} 100Meg`,
+  ]);
+  const railLines = [`R_vcc ${vcc} ${ref} 100Meg`];
+  if (vee !== ref) {
+    railLines.push(`R_vee ${vee} ${ref} 100Meg`);
+  }
+  return [
+    `* ${comment}`,
+    `.subckt ${name} ${ports}`,
+    ...chLines,
+    ...railLines,
+    ...extraLines,
+    `.ends ${name}`,
+  ].join('\n');
+}
+
+/** Shared instrumentation-amplifier macromodel with DC bias paths on RG/REF/supply/input pins. */
+function buildInstAmpSubckt(opts: {
+  name: string;
+  comment: string;
+  ports: string;
+  inp: string;
+  inm: string;
+  rg1: string;
+  rg2: string;
+  refPin: string;
+  out: string;
+  vcc: string;
+  vee: string;
+  dropHi: number;
+  dropLo?: number;
+  defaultRg?: number;
+}): string {
+  const { name, comment, ports, inp, inm, rg1, rg2, refPin, out, vcc, vee, dropHi, dropLo = dropHi, defaultRg } = opts;
+  const lines = [
+    `.subckt ${name} ${ports}`,
+    `* ${comment}`,
+    `R_in ${inp} ${inm} 100Meg`,
+    `R_incm1 ${inp} 0 100Meg`,
+    `R_incm2 ${inm} 0 100Meg`,
+    `R_rg1 ${rg1} 0 100Meg`,
+    `R_rg2 ${rg2} 0 100Meg`,
+    `R_ref ${refPin} 0 100Meg`,
+    `R_vcc ${vcc} 0 100Meg`,
+    `R_vee ${vee} 0 100Meg`,
+    `R_out ${out} ${refPin} 100Meg`,
+  ];
+  if (defaultRg !== undefined) {
+    lines.push(`R_gain ${rg1} ${rg2} ${defaultRg}`);
+  }
+  lines.push(
+    `B_out ${out} 0 V = min(max(10 * (V(${inp}) - V(${inm})) + V(${refPin}), V(${vee}) + ${dropLo}), V(${vcc}) - ${dropHi})`,
+    `.ends ${name}`,
+  );
+  return lines.join('\n');
+}
+
 /** Shared dual-clock up/down synchronous counter generator for 74HC192 (BCD 0..9) and 74HC193 (binary 0..15). */
 function buildDualClockCounter(isBcd: boolean): string {
   const name = isBcd ? 'HC192_SUB' : 'HC193_SUB';
@@ -27,8 +132,9 @@ function buildDualClockCounter(isBcd: boolean): string {
 * 74HC${isBcd ? '192 BCD (0..9)' : '193 binary (0..15)'} dual-clock sync up/down counter (rising CPU counts UP, rising CPD counts DOWN, async MR/PL)
 B_vhi vhi GND V = max(V(VCC,GND), 3.0)
 R_vhi vhi GND 1Meg
-B_dir dir_drv GND V = (V(CPU,GND) < 0.5*V(vhi,GND)) ? 1 : ((V(CPD,GND) < 0.5*V(vhi,GND)) ? 0 : V(dir,GND))
+B_dir dir_drv GND V = (V(CPU,GND) < 0.5*V(vhi,GND)) ? 1 : ((V(CPD,GND) < 0.5*V(vhi,GND)) ? 0 : ((V(dir,GND) > 0.5) ? 1 : 0))
 R_dir dir_drv dir 50
+R_dir_leak dir GND 1Meg
 C_dir dir GND 50p
 B_up up GND V = (V(dir,GND) > 0.5) ? 1 : 0
 R_up up GND 1Meg
@@ -511,11 +617,14 @@ R_vcc VCC GND 100Meg
 
   // 74HC245 Octal Bus Transceiver â€” DIR-controlled bidirectional buffer
   BUF_74HC245: `.subckt BUF_74HC245 DIR OE A1 A2 B1 B2 VCC GND
-* Aâ†’B when DIR=1, Bâ†’A when DIR=0; disabled when /OE=1
-B_b1 B1 GND V = (V(OE)<1 && V(DIR)>2.5) ? V(A1) : 0
-B_b2 B2 GND V = (V(OE)<1 && V(DIR)>2.5) ? V(A2) : 0
-B_a1 A1 GND V = (V(OE)<1 && V(DIR)<2.5) ? V(B1) : V(A1)
-B_a2 A2 GND V = (V(OE)<1 && V(DIR)<2.5) ? V(B2) : V(A2)
+* A->B when DIR=1, B->A when DIR=0; Hi-Z when inactive or /OE=1
+R_PWR VCC GND 100k
+B_b1 B1 GND I = (V(OE,GND)<0.8 && V(DIR,GND)>2.0) ? V(B1,A1)/10 : V(B1,GND)/1e8
+B_b2 B2 GND I = (V(OE,GND)<0.8 && V(DIR,GND)>2.0) ? V(B2,A2)/10 : V(B2,GND)/1e8
+B_a1 A1 GND I = (V(OE,GND)<0.8 && V(DIR,GND)<=2.0) ? V(A1,B1)/10 : V(A1,GND)/1e8
+B_a2 A2 GND I = (V(OE,GND)<0.8 && V(DIR,GND)<=2.0) ? V(A2,B2)/10 : V(A2,GND)/1e8
+R_dir_p DIR GND 100Meg
+R_oe_p OE GND 100Meg
 .ends BUF_74HC245`,
 
   // MAX232 â€” behavioural RS-232 level shifter (TTLâ†’Â±12V and Â±12Vâ†’TTL)
@@ -536,13 +645,13 @@ XOP2 IN2P IN2M VCC VEE OUT2 UA741_SUB
 .ends TL074`,
 
   // AD620 Instrumentation Amplifier â€” single Rg sets gain: G = 1 + 49.4k/Rg
-  AD620: `.subckt AD620 INP INM RG1 RG2 REF OUT VCC VEE
-* Gain determined by Rg between RG1-RG2: G = 1 + 49400/Rg
-R_gain RG1 RG2 4940
-* Difference amp with gain Gâ‰ˆ10 default (Rg=4940Î©)
-B_out OUT REF V = 10*(V(INP)-V(INM))
-Rin INP INM 1Meg
-.ends AD620`,
+  AD620: buildInstAmpSubckt({
+    name: 'AD620',
+    comment: 'Gain determined by Rg between RG1-RG2 (default G=10 at Rg=4940)',
+    ports: 'INP INM RG1 RG2 REF OUT VCC VEE',
+    inp: 'INP', inm: 'INM', rg1: 'RG1', rg2: 'RG2', refPin: 'REF', out: 'OUT', vcc: 'VCC', vee: 'VEE',
+    dropHi: 1.2, defaultRg: 4940,
+  }),
 
   // NE566 VCO â€” square + triangle outputs, freq proportional to control voltage
   NE566: `.subckt NE566 GND MODV SQOUT TRIOUT RTIM CTIM VCC
@@ -608,8 +717,8 @@ R_ce C E 100Meg
 
   // MOV Varistor â€” clamps above threshold (behavioural)
   VARISTOR: `.subckt VARISTOR P1 P2
-* Conducts heavily above V_clamp â‰ˆ 390V; essentially open below
-B_clamp P1 P2 I = max(0, (abs(V(P1,P2))-390)*0.1)
+* Conducts symmetrically above V_clamp ~= 390V; essentially open below
+B_clamp P1 P2 I = (max(0, V(P1,P2) - 390) - max(0, -V(P1,P2) - 390)) * 0.1
 R_bleed P1 P2 10Meg
 .ends VARISTOR`,
 
@@ -734,23 +843,24 @@ R_gate G MT1 10k
 .ends TRIAC`,
 
   DIAC: `.subckt DIAC A1 A2
-* DIAC: two zener diodes back-to-back (breakover ~32V each direction)
-D_fwd A1_i A2 DIAC_Z
-D_rev A2_i A1 DIAC_Z
+* DIAC: two anti-series zener diodes back-to-back (breakover ~32.7V each direction)
+D_fwd A1 mid DIAC_Z
+D_rev A2 mid DIAC_Z
+R_mid A1 A2 10Meg
 .model DIAC_Z D(Is=1e-14 BV=32 IBV=10m Rs=10)
-Rfwd A1 A1_i 1
-Rrev A2 A2_i 1
 .ends DIAC`,
 
   IGBT_N: `.subckt IGBT_N G C E
-* N-Channel IGBT: MOSFET-style gate, BJT-style output, body diode included
-M_ch G_int E E E IGBT_MOS L=2u W=10m
-B_E_gate G_int E V = min(max((V(G,E)), (0)), (15))
-Q_bjt C E_int E IGBT_BJT
-R_ce E_int C 0.05
+* N-Channel IGBT: N-channel MOSFET driving PNP output stage + anti-parallel body diode
+R_g G G_int 10
+R_gs G_int E 1Meg
+C_ge G_int E 1n
+M_ch b_int G_int E E IGBT_MOS L=2u W=10m
+Q_pnp E b_int C IGBT_PNP
+R_be C b_int 100k
 D_body E C IGBT_BODY
-.model IGBT_MOS PMOS (Level=1 Vto=-5.5 Kp=20 Lambda=0.01)
-.model IGBT_BJT NPN (Is=1e-14 Bf=100 Cje=1n Cjc=0.5n)
+.model IGBT_MOS NMOS (Level=1 Vto=3.5 Kp=10 Lambda=0.01)
+.model IGBT_PNP PNP (Is=1e-14 Bf=100 Cje=1n Cjc=0.5n)
 .model IGBT_BODY D (Is=1e-14 BV=600 Rs=0.01)
 .ends IGBT_N`,
 
@@ -775,7 +885,14 @@ Rvee VEE GND 100Meg
 .ends LM311`,
 
   L298N: `.subckt L298N IN1 IN2 ENA IN3 IN4 ENB OUT1 OUT2 OUT3 OUT4 VCC VSS GND
-* L298N Dual H-Bridge â€” behavioural model
+* L298N Dual H-Bridge — behavioural model
+* DC return resistors ensure unused/floating bridge inputs never produce singular matrices
+Rin1 IN1 GND 100Meg
+Rin2 IN2 GND 100Meg
+Rena ENA GND 100Meg
+Rin3 IN3 GND 100Meg
+Rin4 IN4 GND 100Meg
+Renb ENB GND 100Meg
 * Bridge A: controlled by IN1, IN2 when ENA high
 Bout1 OUT1 GND V = (V(ENA) > 2.5 && V(IN1) > 2.5) ? V(VCC,GND)*0.95 : (V(ENA) > 2.5 && V(IN2) > 2.5) ? 0 : 0
 Bout2 OUT2 GND V = (V(ENA) > 2.5 && V(IN2) > 2.5) ? V(VCC,GND)*0.95 : (V(ENA) > 2.5 && V(IN1) > 2.5) ? 0 : 0
@@ -906,9 +1023,9 @@ Rvdd VDD AGND 100Meg
 Rcs  CS  DGND 10Meg
 .ends MCP3208`,
   NPN_DARL: `.subckt NPN_DARL B C E
-* NPN Darlington pair (TIP122) -- two BJTs in series, hFE>1000
+* NPN Darlington pair (TIP122) -- two BJTs in Darlington cascade, hFE>1000
 Q1 C B1 E NPN_D
-Q2 B1 B E NPN_D
+Q2 C B B1 NPN_D
 R_be B E 10k
 .model NPN_D NPN (Is=1e-14 Bf=100 Vaf=100 Cje=100p Cjc=20p)
 .ends NPN_DARL`,
@@ -916,7 +1033,7 @@ R_be B E 10k
   PNP_DARL: `.subckt PNP_DARL B C E
 * PNP Darlington pair (TIP127) -- complementary to TIP122
 Q1 C B1 E PNP_D
-Q2 B1 B E PNP_D
+Q2 C B B1 PNP_D
 R_be B E 10k
 .model PNP_D PNP (Is=1e-14 Bf=100 Vaf=100 Cje=100p Cjc=20p)
 .ends PNP_DARL`,
@@ -1313,13 +1430,16 @@ X_7 q7b Q6  vhi clrb Q7 q7b vhi VSS DFF_NEG_INT
 X_8 q8b Q7  vhi clrb Q8 q8b vhi VSS DFF_NEG_INT
 .ends CD4040_SUB`,
 
-  OPA2134_SUB: `.subckt OPA2134_SUB IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE
-* OPA2134 dual audio op-amp: two independent op-amp cores (high-fidelity)
-* Channel 1
-B_E1 OUT1 0 V = min(max((100000*(V(IN1P)-V(IN1N))), (V(VEE)+0.1)), (V(VCC)-0.1))
-* Channel 2
-B_E2 OUT2 0 V = min(max((100000*(V(IN2P)-V(IN2N))), (V(VEE)+0.1)), (V(VCC)-0.1))
-.ends OPA2134_SUB`,
+  OPA2134_SUB: buildOpampGmcSubckt({
+    name: 'OPA2134_SUB',
+    comment: 'OPA2134 dual audio op-amp GM-C macromodel',
+    ports: 'IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 0.1,
+    channels: [
+      { idx: 1, inp: 'IN1P', inn: 'IN1N', out: 'OUT1' },
+      { idx: 2, inp: 'IN2P', inn: 'IN2N', out: 'OUT2' },
+    ],
+  }),
 
   CD4066_SUB: `.subckt CD4066_SUB IN1 OUT1 CTL1 IN2 OUT2 CTL2 VDD VSS
 * CD4066 quad bilateral switch (channels 1 & 2 modeled)
@@ -1334,9 +1454,15 @@ R_LEAK VDD VSS 10Meg
 
   HC14_SUB: `.subckt HC14_SUB A Y VCC GND
 * 74HC14 hex Schmitt trigger inverter: VT+ = 0.6*VCC, VT- = 0.4*VCC
-B_SCHMITT Y_INT GND V = ((V(A,GND) > 0.6*V(VCC,GND)) ? (0) : (((V(A,GND) < 0.4*V(VCC,GND)) ? (V(VCC,GND)) : (V(Y_INT,GND)))))
-B_OUT Y GND V = V(Y_INT,GND)
-R_OUT Y GND 1k
+B_vhi vhi GND V = max(V(VCC,GND), 2.0)
+R_vhi vhi GND 1Meg
+B_SCHMITT y_drv GND V = (V(A,GND) > 0.6*V(vhi,GND)) ? 0 : ((V(A,GND) < 0.4*V(vhi,GND)) ? V(vhi,GND) : ((V(y_state,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0))
+R_st y_drv y_state 100
+R_st_leak y_state GND 10Meg
+C_st y_state GND 20p
+B_OUT Y GND V = V(y_state,GND)
+R_A A GND 100Meg
+R_PWR VCC GND 100k
 .ends HC14_SUB`,
 
   HC153_SUB: `.subckt HC153_SUB I0 I1 I2 I3 S0 S1 E Y VCC GND
@@ -1389,12 +1515,13 @@ B9 L9 GND V = ((V(SIG,RLO) > 0.9*(V(RHI,RLO)+0.01)) ? (0.2) : (V(VCC,GND)))
 B10 L10 GND V = ((V(SIG,RLO) > 1.0*(V(RHI,RLO)+0.01)) ? (0.2) : (V(VCC,GND)))
 .ends LM3914_SUB`,
 
-  TDA2030_SUB: `.subckt TDA2030_SUB INP INN OUT VSP VSN
-* TDA2030 class-AB audio amplifier
-R_IN INP INN 5Meg
-B_E_AMP OUT_INT 0 V = min(max((80000*(V(INP)-V(INN))), (V(VSN)+1.5)), (V(VSP)-1.5))
-R_OUT OUT_INT OUT 0.2
-.ends TDA2030_SUB`,
+  TDA2030_SUB: buildOpampGmcSubckt({
+    name: 'TDA2030_SUB',
+    comment: 'TDA2030 class-AB audio amplifier GM-C macromodel',
+    ports: 'INP INN OUT VSP VSN',
+    vcc: 'VSP', vee: 'VSN', dropHi: 1.5, rin: '5Meg', rout: 0.2,
+    channels: [{ idx: 1, inp: 'INP', inn: 'INN', out: 'OUT' }],
+  }),
 
   DAC0808_SUB: `.subckt DAC0808_SUB A1 A2 A3 A4 A5 A6 A7 A8 IOUT VREFP VREFN VCC VEE GND
 * DAC0808 8-bit multiplying DAC behavioral model
@@ -1519,53 +1646,83 @@ I_PH K A 25u
 .model DBPW34 D(Is=1e-13 Rs=10 Cjo=70p Bv=60 Ibv=10u)
 .ends BPW34_SUB`,
 
-  TL082_SUB: `.subckt TL082_SUB IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE
-* TL082 dual JFET op-amp
-B_E1 OUT1 0 V = min(max((100000*(V(IN1P)-V(IN1N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-B_E2 OUT2 0 V = min(max((100000*(V(IN2P)-V(IN2N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-.ends TL082_SUB`,
+  TL082_SUB: buildOpampGmcSubckt({
+    name: 'TL082_SUB',
+    comment: 'TL082 dual JFET op-amp GM-C macromodel',
+    ports: 'IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.5,
+    channels: [
+      { idx: 1, inp: 'IN1P', inn: 'IN1N', out: 'OUT1' },
+      { idx: 2, inp: 'IN2P', inn: 'IN2N', out: 'OUT2' },
+    ],
+  }),
 
-  TL084_SUB: `.subckt TL084_SUB OUT1 IN1N IN1P VCC IN2P IN2N OUT2 OUT3 IN3N IN3P VEE IN4P IN4N OUT4
-* TL084 quad JFET op-amp
-B_E1 OUT1 0 V = min(max((100000*(V(IN1P)-V(IN1N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-B_E2 OUT2 0 V = min(max((100000*(V(IN2P)-V(IN2N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-B_E3 OUT3 0 V = min(max((100000*(V(IN3P)-V(IN3N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-B_E4 OUT4 0 V = min(max((100000*(V(IN4P)-V(IN4N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-.ends TL084_SUB`,
+  TL084_SUB: buildOpampGmcSubckt({
+    name: 'TL084_SUB',
+    comment: 'TL084 quad JFET op-amp GM-C macromodel',
+    ports: 'OUT1 IN1N IN1P VCC IN2P IN2N OUT2 OUT3 IN3N IN3P VEE IN4P IN4N OUT4',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.5,
+    channels: [
+      { idx: 1, inp: 'IN1P', inn: 'IN1N', out: 'OUT1' },
+      { idx: 2, inp: 'IN2P', inn: 'IN2N', out: 'OUT2' },
+      { idx: 3, inp: 'IN3P', inn: 'IN3N', out: 'OUT3' },
+      { idx: 4, inp: 'IN4P', inn: 'IN4N', out: 'OUT4' },
+    ],
+  }),
 
-  LM833_SUB: `.subckt LM833_SUB IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE
-* LM833 dual audio op-amp
-B_E1 OUT1 0 V = min(max((120000*(V(IN1P)-V(IN1N))), (V(VEE)+1.0)), (V(VCC)-1.0))
-B_E2 OUT2 0 V = min(max((120000*(V(IN2P)-V(IN2N))), (V(VEE)+1.0)), (V(VCC)-1.0))
-.ends LM833_SUB`,
+  LM833_SUB: buildOpampGmcSubckt({
+    name: 'LM833_SUB',
+    comment: 'LM833 dual audio op-amp GM-C macromodel',
+    ports: 'IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.0,
+    channels: [
+      { idx: 1, inp: 'IN1P', inn: 'IN1N', out: 'OUT1' },
+      { idx: 2, inp: 'IN2P', inn: 'IN2N', out: 'OUT2' },
+    ],
+  }),
 
-  OP07_SUB: `.subckt OP07_SUB INN INP OUT VCC VEE
-* OP07 ultralow offset op-amp
-B_E1 OUT 0 V = min(max((300000*(V(INP)-V(INN))), (V(VEE)+1.0)), (V(VCC)-1.0))
-.ends OP07_SUB`,
+  OP07_SUB: buildOpampGmcSubckt({
+    name: 'OP07_SUB',
+    comment: 'OP07 ultralow offset op-amp GM-C macromodel',
+    ports: 'INN INP OUT VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.0,
+    channels: [{ idx: 1, inp: 'INP', inn: 'INN', out: 'OUT' }],
+  }),
 
-  CA3140_SUB: `.subckt CA3140_SUB INN INP OUT VCC VEE
-* CA3140 BiMOS op-amp
-B_E1 OUT 0 V = min(max((100000*(V(INP)-V(INN))), (V(VEE)+0.2)), (V(VCC)-1.2))
-.ends CA3140_SUB`,
+  CA3140_SUB: buildOpampGmcSubckt({
+    name: 'CA3140_SUB',
+    comment: 'CA3140 BiMOS op-amp GM-C macromodel',
+    ports: 'INN INP OUT VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.2, dropLo: 0.2,
+    channels: [{ idx: 1, inp: 'INP', inn: 'INN', out: 'OUT' }],
+  }),
 
-  LF353_SUB: `.subckt LF353_SUB IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE
-* LF353 dual JFET op-amp
-B_E1 OUT1 0 V = min(max((100000*(V(IN1P)-V(IN1N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-B_E2 OUT2 0 V = min(max((100000*(V(IN2P)-V(IN2N))), (V(VEE)+1.5)), (V(VCC)-1.5))
-.ends LF353_SUB`,
+  LF353_SUB: buildOpampGmcSubckt({
+    name: 'LF353_SUB',
+    comment: 'LF353 dual JFET op-amp GM-C macromodel',
+    ports: 'IN1N IN1P OUT1 IN2P IN2N OUT2 VCC VEE',
+    vcc: 'VCC', vee: 'VEE', dropHi: 1.5,
+    channels: [
+      { idx: 1, inp: 'IN1P', inn: 'IN1N', out: 'OUT1' },
+      { idx: 2, inp: 'IN2P', inn: 'IN2N', out: 'OUT2' },
+    ],
+  }),
 
-  INA128_SUB: `.subckt INA128_SUB RG1 VINM VINP RG2 VEE REF VOUT VCC
-* INA128 precision instrumentation amp: G = 1 + 50k/R_G (default G=10 if RG open)
-B_E1 VOUT 0 V = min(max((10*(V(VINP)-V(VINM)) + V(REF)), (V(VEE)+1.4)), (V(VCC)-1.4))
-R_IN VINP VINM 100Meg
-.ends INA128_SUB`,
+  INA128_SUB: buildInstAmpSubckt({
+    name: 'INA128_SUB',
+    comment: 'INA128 precision instrumentation amp: G = 1 + 50k/R_G (default G=10)',
+    ports: 'RG1 VINM VINP RG2 VEE REF VOUT VCC',
+    inp: 'VINP', inm: 'VINM', rg1: 'RG1', rg2: 'RG2', refPin: 'REF', out: 'VOUT', vcc: 'VCC', vee: 'VEE',
+    dropHi: 1.4, defaultRg: 5555,
+  }),
 
-  AD623_SUB: `.subckt AD623_SUB RG1 VINM VINP RG2 VEE REF VOUT VCC
-* AD623 rail-to-rail in-amp
-B_E1 VOUT 0 V = min(max((10*(V(VINP)-V(VINM)) + V(REF)), (V(VEE)+0.1)), (V(VCC)-0.1))
-R_IN VINP VINM 100Meg
-.ends AD623_SUB`,
+  AD623_SUB: buildInstAmpSubckt({
+    name: 'AD623_SUB',
+    comment: 'AD623 rail-to-rail in-amp (default G=10)',
+    ports: 'RG1 VINM VINP RG2 VEE REF VOUT VCC',
+    inp: 'VINP', inm: 'VINM', rg1: 'RG1', rg2: 'RG2', refPin: 'REF', out: 'VOUT', vcc: 'VCC', vee: 'VEE',
+    dropHi: 0.1, defaultRg: 11111,
+  }),
 
   LM385_SUB: `.subckt LM385_SUB A K
 * LM385 2.5V precision voltage reference diode
@@ -1790,9 +1947,16 @@ B_OUT Y GND V = ((V(A,GND)<1.5 && V(B,GND)<1.5 && V(C,GND)<1.5) ? (V(VCC,GND)) :
 
   HC132_SUB: `.subckt HC132_SUB A B Y VCC GND
 * 74HC132 2-input Schmitt trigger NAND gate
-B_SCHMITT Y_INT GND V = ((V(A,GND)>3.0 && V(B,GND)>3.0) ? (0) : (((V(A,GND)<2.0 || V(B,GND)<2.0) ? (V(VCC,GND)) : (V(Y_INT,GND)))))
-B_OUT Y GND V = V(Y_INT,GND)
-R_OUT Y GND 1k
+B_vhi vhi GND V = max(V(VCC,GND), 2.0)
+R_vhi vhi GND 1Meg
+B_SCHMITT y_drv GND V = (V(A,GND)>0.6*V(vhi,GND) && V(B,GND)>0.6*V(vhi,GND)) ? 0 : ((V(A,GND)<0.4*V(vhi,GND) || V(B,GND)<0.4*V(vhi,GND)) ? V(vhi,GND) : ((V(y_state,GND) > 0.5*V(vhi,GND)) ? V(vhi,GND) : 0))
+R_st y_drv y_state 100
+R_st_leak y_state GND 10Meg
+C_st y_state GND 20p
+B_OUT Y GND V = V(y_state,GND)
+R_A A GND 100Meg
+R_B B GND 100Meg
+R_PWR VCC GND 100k
 .ends HC132_SUB`,
 
   HC139_SUB: `.subckt HC139_SUB E A0 A1 Y0 Y1 Y2 Y3 VCC GND
@@ -2096,13 +2260,13 @@ R_q7 Q7 GND 100Meg
 .ends HC299_SUB`,
 
   HC181_SUB: `.subckt HC181_SUB A0 A1 A2 A3 B0 B1 B2 B3 M F0 F1 F2 F3 AEQB VCC GND
-* 74HC181 4-bit ALU model (logic AND/OR mode demo)
+* 74HC181 4-bit ALU model (logic mode + bitwise A==B AEQB comparator)
 R_PWR VCC GND 100k
-B0 F0 GND V = ((V(M,GND)>2.0) ? (V(A0,GND)*V(B0,GND)/V(VCC,GND)) : (V(A0,GND)))
-B1 F1 GND V = ((V(M,GND)>2.0) ? (V(A1,GND)*V(B1,GND)/V(VCC,GND)) : (V(A1,GND)))
-B2 F2 GND V = ((V(M,GND)>2.0) ? (V(A2,GND)*V(B2,GND)/V(VCC,GND)) : (V(A2,GND)))
-B3 F3 GND V = ((V(M,GND)>2.0) ? (V(A3,GND)*V(B3,GND)/V(VCC,GND)) : (V(A3,GND)))
-B_AEQB AEQB GND V = V(VCC,GND)
+B0 F0 GND V = ((V(M,GND)>2.0) ? (V(A0,GND)*V(B0,GND)/max(V(VCC,GND),1)) : (V(A0,GND)))
+B1 F1 GND V = ((V(M,GND)>2.0) ? (V(A1,GND)*V(B1,GND)/max(V(VCC,GND),1)) : (V(A1,GND)))
+B2 F2 GND V = ((V(M,GND)>2.0) ? (V(A2,GND)*V(B2,GND)/max(V(VCC,GND),1)) : (V(A2,GND)))
+B3 F3 GND V = ((V(M,GND)>2.0) ? (V(A3,GND)*V(B3,GND)/max(V(VCC,GND),1)) : (V(A3,GND)))
+B_AEQB AEQB GND V = (((V(A0,GND)>2.0)==(V(B0,GND)>2.0)) && ((V(A1,GND)>2.0)==(V(B1,GND)>2.0)) && ((V(A2,GND)>2.0)==(V(B2,GND)>2.0)) && ((V(A3,GND)>2.0)==(V(B3,GND)>2.0))) ? V(VCC,GND) : 0
 .ends HC181_SUB`,
 
   HC280_SUB: `.subckt HC280_SUB I0 I1 I2 I3 I4 I5 I6 I7 PEVEN PODD VCC GND
@@ -3277,13 +3441,17 @@ R_gp15 gp15 0 10Meg
 
   OPTO_6N137_SUB: `* 6N137 High-Speed Optocoupler Model
 .subckt OPTO_6N137_SUB nc1 a k nc4 gnd vo ve vcc
-D_in a k D_OPTO
+V_led a a_i DC 0
+D_in a_i k D_OPTO
 .model D_OPTO D(Is=1e-14 Rs=5 N=1.5)
-B_gate ctrl gnd V = (V(a,k) > 1.2 && V(ve,gnd) > 1.5) ? 1 : 0
+B_gate ctrl gnd V = (I(V_led) > 0.5m && V(ve,gnd) > 1.5) ? 1 : 0
+R_ctrl ctrl gnd 1Meg
 B_out vo gnd I = V(ctrl,gnd) * (V(vo,gnd) / 25)
 R_leak vo vcc 1Meg
 R_sup vcc gnd 50k
 R_ve ve vcc 100k
+R_nc1 nc1 gnd 100Meg
+R_nc4 nc4 gnd 100Meg
 .ends OPTO_6N137_SUB`,
 
   OPTO_MOC3021_SUB: `* MOC3021 Random-Phase Triac Driver Optocoupler Model
@@ -3304,9 +3472,12 @@ R_leak mt2 mt1 10Meg
 
   OPTO_4N25_SUB: `* 4N25 General Purpose Optocoupler Model
 .subckt OPTO_4N25_SUB a k nc e c b
-D_led a k D_4N
+V_led a a_i DC 0
+D_led a_i k D_4N
 .model D_4N D(Is=1e-14 Rs=2 N=1.4)
-B_ib b e I = 0.5 * (V(a,k) > 1.1 ? (V(a,k)-1.1)/15 : 0)
+B_ib e b I = 0.5 * max(0, I(V_led) - 0.1m)
+R_be b e 100k
+R_nc nc 0 100Meg
 Q1 c b e NPN_4N
 .model NPN_4N NPN(Bf=100 Is=1e-14)
 .ends OPTO_4N25_SUB`,
@@ -3371,116 +3542,108 @@ R_sda sda vcc 4.7k
 R_scl scl vcc 4.7k
 .ends DISP_LCD2004_I2C_SUB`,
 
-  OPAMP_NE5534A_SUB: `* NE5534A Low Noise Audio Op-Amp Model
-.subckt OPAMP_NE5534A_SUB bal1 inm inp vm bal2 out vp comp
-R_in inp inm 100k
-R_bal1 bal1 vm 1Meg
-R_bal2 bal2 vm 1Meg
-R_comp comp out 1Meg
-E_gain out_i 0 inp inm 200000
-R_out out_i out 0.3
-B_clamp out 0 V = min(V(vp)-1.2, max(V(vm)+1.2, V(out_i)))
-.ends OPAMP_NE5534A_SUB`,
+  OPAMP_NE5534A_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_NE5534A_SUB',
+    comment: 'NE5534A Low Noise Audio Op-Amp GM-C Model',
+    ports: 'bal1 inm inp vm bal2 out vp comp',
+    vcc: 'vp', vee: 'vm', dropHi: 1.2, rin: '100k', rout: 10,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_bal1 bal1 vm 1Meg', 'R_bal2 bal2 vm 1Meg', 'R_comp comp out 1Meg'],
+  }),
 
-  OPAMP_OPA134_SUB: `* OPA134 SoundPlus Audio Op-Amp Model
-.subckt OPAMP_OPA134_SUB nc1 inm inp vm nc5 out vp nc8
-R_in inp inm 1e12
-E_gain out_i 0 inp inm 200000
-R_out out_i out 10
-B_clamp out 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(out_i)))
-.ends OPAMP_OPA134_SUB`,
+  OPAMP_OPA134_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_OPA134_SUB',
+    comment: 'OPA134 SoundPlus Audio Op-Amp GM-C Model',
+    ports: 'nc1 inm inp vm nc5 out vp nc8',
+    vcc: 'vp', vee: 'vm', dropHi: 1.5, rout: 10,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_nc1 nc1 vm 100Meg', 'R_nc5 nc5 vm 100Meg', 'R_nc8 nc8 vm 100Meg'],
+  }),
 
-  OPAMP_OPA627_SUB: `* OPA627 Precision Difet Op-Amp Model
-.subckt OPAMP_OPA627_SUB trim1 inm inp vm trim2 out vp nc
-R_in inp inm 1e12
-R_t1 trim1 vm 1Meg
-R_t2 trim2 vm 1Meg
-E_gain out_i 0 inp inm 500000
-R_out out_i out 5
-B_clamp out 0 V = min(V(vp)-1.8, max(V(vm)+1.8, V(out_i)))
-.ends OPAMP_OPA627_SUB`,
+  OPAMP_OPA627_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_OPA627_SUB',
+    comment: 'OPA627 Precision Difet Op-Amp GM-C Model',
+    ports: 'trim1 inm inp vm trim2 out vp nc',
+    vcc: 'vp', vee: 'vm', dropHi: 1.8, rout: 5,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_t1 trim1 vm 1Meg', 'R_t2 trim2 vm 1Meg', 'R_nc nc vm 100Meg'],
+  }),
 
-  OPAMP_LT1028_SUB: `* LT1028 Ultralow Noise Op-Amp Model
-.subckt OPAMP_LT1028_SUB trim1 inm inp vm trim2 out vp decomp
-R_in inp inm 30Meg
-R_t1 trim1 vm 1Meg
-R_t2 trim2 vm 1Meg
-R_dec decomp out 1Meg
-E_gain out_i 0 inp inm 1000000
-R_out out_i out 8
-B_clamp out 0 V = min(V(vp)-1.2, max(V(vm)+1.2, V(out_i)))
-.ends OPAMP_LT1028_SUB`,
+  OPAMP_LT1028_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_LT1028_SUB',
+    comment: 'LT1028 Ultralow Noise Op-Amp GM-C Model',
+    ports: 'trim1 inm inp vm trim2 out vp decomp',
+    vcc: 'vp', vee: 'vm', dropHi: 1.2, rin: '30Meg', rout: 8,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_t1 trim1 vm 1Meg', 'R_t2 trim2 vm 1Meg', 'R_dec decomp out 1Meg'],
+  }),
 
-  OPAMP_AD823_SUB: `* AD823 Dual Rail-to-Rail FET Op-Amp Model
-.subckt OPAMP_AD823_SUB out1 in1m in1p vm in2p in2m out2 vp
-R_in1 in1p in1m 1e11
-E_gain1 out1_i 0 in1p in1m 100000
-R_o1 out1_i out1 15
-B_c1 out1 0 V = min(V(vp)-0.05, max(V(vm)+0.05, V(out1_i)))
-R_in2 in2p in2m 1e11
-E_gain2 out2_i 0 in2p in2m 100000
-R_o2 out2_i out2 15
-B_c2 out2 0 V = min(V(vp)-0.05, max(V(vm)+0.05, V(out2_i)))
-.ends OPAMP_AD823_SUB`,
+  OPAMP_AD823_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_AD823_SUB',
+    comment: 'AD823 Dual Rail-to-Rail FET Op-Amp GM-C Model',
+    ports: 'out1 in1m in1p vm in2p in2m out2 vp',
+    vcc: 'vp', vee: 'vm', dropHi: 0.05, rin: '1e11', rout: 15,
+    channels: [
+      { idx: 1, inp: 'in1p', inn: 'in1m', out: 'out1' },
+      { idx: 2, inp: 'in2p', inn: 'in2m', out: 'out2' },
+    ],
+  }),
 
-  OPAMP_LM392_SUB: `* LM392 Op-Amp & Comparator Dual Model
-.subckt OPAMP_LM392_SUB out1 in1m in1p gnd in2p in2m out2 vcc
-R_in1 in1p in1m 10Meg
-E_gain1 out1_i 0 in1p in1m 100000
-R_o1 out1_i out1 50
-B_c1 out1 0 V = min(V(vcc)-1.5, max(V(gnd)+0.05, V(out1_i)))
-R_in2 in2p in2m 10Meg
-B_comp out2 gnd I = (V(in2p) < V(in2m)) ? V(out2,gnd)/20 : V(out2,gnd)/100Meg
-.ends OPAMP_LM392_SUB`,
+  OPAMP_LM392_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_LM392_SUB',
+    comment: 'LM392 Op-Amp & Comparator Dual GM-C Model',
+    ports: 'out1 in1m in1p gnd in2p in2m out2 vcc',
+    vcc: 'vcc', vee: 'gnd', dropHi: 1.5, dropLo: 0.05, rin: '10Meg', rout: 50,
+    channels: [{ idx: 1, inp: 'in1p', inn: 'in1m', out: 'out1' }],
+    extraLines: [
+      'R_in2 in2p in2m 10Meg',
+      'R_in2p in2p 0 100Meg',
+      'R_in2m in2m 0 100Meg',
+      'B_comp out2 gnd I = (V(in2p) < V(in2m)) ? V(out2,gnd)/20 : V(out2,gnd)/100Meg',
+    ],
+  }),
 
-  OPAMP_TL062_SUB: `* TL062 Low-Power JFET Dual Op-Amp Model
-.subckt OPAMP_TL062_SUB out1 in1m in1p vm in2p in2m out2 vp
-R_in1 in1p in1m 1e12
-E_gain1 out1_i 0 in1p in1m 100000
-R_o1 out1_i out1 200
-B_c1 out1 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(out1_i)))
-R_in2 in2p in2m 1e12
-E_gain2 out2_i 0 in2p in2m 100000
-R_o2 out2_i out2 200
-B_c2 out2 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(out2_i)))
-.ends OPAMP_TL062_SUB`,
+  OPAMP_TL062_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_TL062_SUB',
+    comment: 'TL062 Low-Power JFET Dual Op-Amp GM-C Model',
+    ports: 'out1 in1m in1p vm in2p in2m out2 vp',
+    vcc: 'vp', vee: 'vm', dropHi: 1.5, rout: 200,
+    channels: [
+      { idx: 1, inp: 'in1p', inn: 'in1m', out: 'out1' },
+      { idx: 2, inp: 'in2p', inn: 'in2m', out: 'out2' },
+    ],
+  }),
 
-  OPAMP_TL064_SUB: `* TL064 Low-Power JFET Quad Op-Amp Model
-.subckt OPAMP_TL064_SUB out1 in1m in1p vp in2p in2m out2 out3 in3m in3p vm in4p in4m out4
-R_in1 in1p in1m 1e12
-E_gain1 o1_i 0 in1p in1m 100000
-B_c1 out1 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(o1_i)))
-R_in2 in2p in2m 1e12
-E_gain2 o2_i 0 in2p in2m 100000
-B_c2 out2 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(o2_i)))
-R_in3 in3p in3m 1e12
-E_gain3 o3_i 0 in3p in3m 100000
-B_c3 out3 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(o3_i)))
-R_in4 in4p in4m 1e12
-E_gain4 o4_i 0 in4p in4m 100000
-B_c4 out4 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(o4_i)))
-.ends OPAMP_TL064_SUB`,
+  OPAMP_TL064_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_TL064_SUB',
+    comment: 'TL064 Low-Power JFET Quad Op-Amp GM-C Model',
+    ports: 'out1 in1m in1p vp in2p in2m out2 out3 in3m in3p vm in4p in4m out4',
+    vcc: 'vp', vee: 'vm', dropHi: 1.5, rout: 200,
+    channels: [
+      { idx: 1, inp: 'in1p', inn: 'in1m', out: 'out1' },
+      { idx: 2, inp: 'in2p', inn: 'in2m', out: 'out2' },
+      { idx: 3, inp: 'in3p', inn: 'in3m', out: 'out3' },
+      { idx: 4, inp: 'in4p', inn: 'in4m', out: 'out4' },
+    ],
+  }),
 
-  OPAMP_LM301A_SUB: `* LM301A General Purpose Op-Amp Model
-.subckt OPAMP_LM301A_SUB bal1 inm inp vm bal2 out vp comp
-R_in inp inm 2Meg
-R_b1 bal1 vm 1Meg
-R_b2 bal2 vm 1Meg
-R_c comp out 1Meg
-E_gain out_i 0 inp inm 160000
-R_out out_i out 75
-B_clamp out 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(out_i)))
-.ends OPAMP_LM301A_SUB`,
+  OPAMP_LM301A_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_LM301A_SUB',
+    comment: 'LM301A General Purpose Op-Amp GM-C Model',
+    ports: 'bal1 inm inp vm bal2 out vp comp',
+    vcc: 'vp', vee: 'vm', dropHi: 1.5, rin: '2Meg', rout: 75,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_b1 bal1 vm 1Meg', 'R_b2 bal2 vm 1Meg', 'R_c comp out 1Meg'],
+  }),
 
-  OPAMP_LF411_SUB: `* LF411 Low Offset JFET Op-Amp Model
-.subckt OPAMP_LF411_SUB off1 inm inp vm off2 out vp nc
-R_in inp inm 1e12
-R_o1 off1 vm 1Meg
-R_o2 off2 vm 1Meg
-E_gain out_i 0 inp inm 200000
-R_out out_i out 30
-B_clamp out 0 V = min(V(vp)-1.5, max(V(vm)+1.5, V(out_i)))
-.ends OPAMP_LF411_SUB`,
+  OPAMP_LF411_SUB: buildOpampGmcSubckt({
+    name: 'OPAMP_LF411_SUB',
+    comment: 'LF411 Low Offset JFET Op-Amp GM-C Model',
+    ports: 'off1 inm inp vm off2 out vp nc',
+    vcc: 'vp', vee: 'vm', dropHi: 1.5, rout: 30,
+    channels: [{ idx: 1, inp: 'inp', inn: 'inm', out: 'out' }],
+    extraLines: ['R_off1 off1 vm 1Meg', 'R_off2 off2 vm 1Meg', 'R_nc nc vm 100Meg'],
+  }),
 
   DRIVER_MAX6921_SUB: `* MAX6921 20-Output VFD Tube Driver Model
 .subckt DRIVER_MAX6921_SUB vbb clk load din blank gnd out0 out1 out2 out3 out4 out5 out6 dout

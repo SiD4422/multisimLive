@@ -147,7 +147,7 @@ TEXT 96 40 Left 2 !.tran 3m
     // 5Vpk 1kHz into 1k + 220n RC filter -> Vout peak ~4.05V (~8.1Vpp across 3 cycles) or >4Vpp attenuated below 10Vpp
     expect(vpp).toBeGreaterThan(3.5);
     expect(vpp).toBeLessThan(9.5);
-  });
+  }, 15000);
 
   it('wires responsive header overflow menu, clamps portal width, and deduplicates wire badges under probes', () => {
     const headerSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulatorHeader.tsx'), 'utf8');

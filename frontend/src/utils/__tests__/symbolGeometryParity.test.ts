@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { standardICLibrary } from '../../data/components';
+import { ALL_COMPONENTS } from '../../components/ComponentPalette';
 import type { SchematicComponent } from '../../store/useSchematicStore';
 import { getComponentPins } from '../netlister';
+import { PIN_TOLERANCE } from '../netlister/utils';
 import { buildCoreSymbolGeometry } from '../../components/symbols/geometry/coreSymbols';
 import { buildExtendedSymbolGeometry } from '../../components/symbols/geometry/extendedIcSymbols';
 import {
@@ -54,7 +56,7 @@ describe('MultisimSymbol core/extended geometry parity', () => {
       }
     }
 
-    expect(explicitGeometryCount).toBeGreaterThan(50);
+    expect(explicitGeometryCount).toBe(standardICLibrary.length);
     expect(unsupported).toEqual([]);
   });
 
@@ -111,5 +113,100 @@ describe('MultisimSymbol core/extended geometry parity', () => {
       const netPins = getComponentPins(comp);
       expect(effectivePins.length, `Extended IC pin mismatch on ${type}`).toBe(netPins.length);
     }
+  });
+
+  it('maintains 0px UI-to-netlister pin coordinate parity across all static palette and IC library parts', () => {
+    const allTypes = Array.from(
+      new Set([
+        ...ALL_COMPONENTS.map((c) => c.type),
+        ...standardICLibrary.map((c) => c.id),
+      ]),
+    );
+    const mismatches: string[] = [];
+
+    for (const type of allTypes) {
+      const comp = makeComponent(type);
+      const geom = buildCoreSymbolGeometry(comp, '#000000') ?? buildExtendedSymbolGeometry(comp, '#000000');
+      const libDef = standardICLibrary.find((c) => c.id === type);
+      const effectivePins = resolveEffectivePins(type);
+      const netPins = getComponentPins(comp);
+
+      if (effectivePins.length !== netPins.length) {
+        mismatches.push(`${type}: count mismatch ui=${effectivePins.length} net=${netPins.length}`);
+        continue;
+      }
+
+      if (geom && libDef?.pins && geom.pins.length > 0 && geom.pins.length !== libDef.pins.length) {
+        mismatches.push(`${type}: geom count (${geom.pins.length}) !== libDef.pins (${libDef.pins.length})`);
+      }
+
+      for (const rot of [0, 90, 180, 270]) {
+        const rotComp = { ...comp, rotation: rot };
+        const rotNetPins = getComponentPins(rotComp);
+        const rad = (rot * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+
+        for (let i = 0; i < rotNetPins.length; i++) {
+          const netPt = rotNetPins[i].p;
+          if (!netPt) {
+            mismatches.push(`${type}@${rot} pin[${i}]: netPt is undefined`);
+            continue;
+          }
+          const sx = effectivePins[i].x * 1.5;
+          const sy = effectivePins[i].y * 1.5;
+          const uiX = sx * cos - sy * sin;
+          const uiY = sx * sin + sy * cos;
+          const dx = Math.abs(uiX - netPt.x);
+          const dy = Math.abs(uiY - netPt.y);
+          if (dx > 0.5 || dy > 0.5) {
+            mismatches.push(
+              `${type}@${rot} pin[${i}]: ui=(${uiX.toFixed(1)},${uiY.toFixed(1)}) net=(${netPt.x.toFixed(1)},${netPt.y.toFixed(1)}) delta=(${dx.toFixed(1)},${dy.toFixed(1)})`,
+            );
+          }
+        }
+      }
+    }
+
+    expect(mismatches).toEqual([]);
+  });
+
+  it('keeps all distinct component pins separated by more than PIN_TOLERANCE (15px) to prevent self-shorts', () => {
+    const allTypes = Array.from(
+      new Set([
+        ...ALL_COMPONENTS.map((c) => c.type),
+        ...standardICLibrary.map((c) => c.id),
+      ]),
+    );
+    const shorts: string[] = [];
+
+    for (const type of allTypes) {
+      const netPins = getComponentPins(makeComponent(type));
+      for (let i = 0; i < netPins.length; i++) {
+        for (let j = i + 1; j < netPins.length; j++) {
+          const pi = netPins[i].p;
+          const pj = netPins[j].p;
+          if (!pi || !pj) continue;
+          const dist = Math.hypot(pi.x - pj.x, pi.y - pj.y);
+          if (dist <= PIN_TOLERANCE + 0.01) {
+            shorts.push(`${type} net pins[${i},${j}]: dist=${dist.toFixed(2)}px <= ${PIN_TOLERANCE}px`);
+          }
+        }
+      }
+      const effectivePins = resolveEffectivePins(type);
+      for (let i = 0; i < effectivePins.length; i++) {
+        for (let j = i + 1; j < effectivePins.length; j++) {
+          const dist = Math.hypot(
+            (effectivePins[i].x - effectivePins[j].x) * 1.5,
+            (effectivePins[i].y - effectivePins[j].y) * 1.5,
+          );
+          if (dist <= PIN_TOLERANCE + 0.01) {
+            shorts.push(`${type} ui pins[${i},${j}]: dist=${dist.toFixed(2)}px <= ${PIN_TOLERANCE}px`);
+          }
+        }
+      }
+    }
+
+    expect(shorts).toEqual([]);
   });
 });

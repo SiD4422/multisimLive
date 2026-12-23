@@ -2,6 +2,9 @@ import type { SchematicComponent, Point } from '../../store/useSchematicStore';
 import { toGridNode } from './utils';
 import { standardICLibrary } from '../../data/components';
 export function getComponentPins(comp: SchematicComponent): { id: string, name?: string, gridNode: string, p?: Point }[] {
+  if (comp.type === 'IC74HC164') {
+    return getComponentPins({ ...comp, type: 'ic_74hc164' });
+  }
   if (comp.type === 'Ammeter') {
     if (comp.value && comp.value.startsWith('{')) {
       const fakeP = JSON.parse(comp.value);
@@ -73,7 +76,7 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     // Fixed: Clock/Pulse current sources now included
     'ClockCurrent', 'PulseCurrent',
     // Potentiometer and Fuse get their own entries (special SPICE handling)
-    'Potentiometer', 'Fuse',
+    'Fuse',
     // New P1/P2 two-pin passives
     'CrystalOscillator', 'Photodiode', 'DIAC', 'Lamp'
   ];
@@ -204,6 +207,28 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     const rawPins = [
       { x: -20, y: 0, id: 'A' },
       { x: 20, y: 0, id: 'B' },
+    ];
+    return rawPins.map(pin => {
+      const sx = pin.x * 1.5;
+      const sy = pin.y * 1.5;
+      const rx = sx * cos - sy * sin;
+      const ry = sx * sin + sy * cos;
+      return {
+        id: pin.id,
+        gridNode: toGridNode({ x: comp.position.x + rx, y: comp.position.y + ry }),
+        p: { x: comp.position.x + rx, y: comp.position.y + ry }
+      };
+    });
+  }
+
+  if (comp.type === 'Potentiometer') {
+    const rad = (comp.rotation || 0) * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rawPins = [
+      { x: 0, y: 0, id: 'A' },
+      { x: 60, y: 0, id: 'B' },
+      { x: 30, y: -20, id: 'W' },
     ];
     return rawPins.map(pin => {
       const sx = pin.x * 1.5;
@@ -531,7 +556,7 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     ];
   }
 
-  if (comp.type === 'TransistorNPN' || comp.type === 'TransistorPNP' || comp.type === 'MosfetN' || comp.type === 'MosfetP' || comp.type === 'JFET' || comp.type === 'IGBT' || comp.type === 'ThyristorSCR' || comp.type === 'Darlington') {
+  if (comp.type === 'TransistorNPN' || comp.type === 'TransistorPNP' || comp.type === 'MosfetN' || comp.type === 'MosfetP' || comp.type === 'JFET' || comp.type === 'IGBT' || comp.type === 'Darlington') {
     const rad = (comp.rotation || 0) * Math.PI / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
@@ -596,7 +621,7 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     });
   }
 
-  // Connector: 2 pins â€” left (0,0), right (40,0)
+  // Connector: 2 pins — left (0,0), right (40,0)
   if (comp.type === 'Connector') {
     const rad = (comp.rotation || 0) * Math.PI / 180;
     const cos = Math.cos(rad);
@@ -606,6 +631,23 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
       const sx = pin.x * 1.5; const sy = pin.y * 1.5;
       const rx = sx * cos - sy * sin; const ry = sx * sin + sy * cos;
       return { id: pin.id, gridNode: toGridNode({ x: comp.position.x + rx, y: comp.position.y + ry }), p: { x: comp.position.x + rx, y: comp.position.y + ry } };
+    });
+  }
+
+  // SPDT Switch: COM left (-30, 0), NO top-right (30, -20), NC bottom-right (30, 20)
+  if (comp.type === 'SPDTSwitch') {
+    const rad = (comp.rotation || 0) * Math.PI / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rawPins = [
+      { x: -30, y: 0, id: 'COM', name: 'COM' },
+      { x: 30, y: -20, id: 'NO', name: 'NO' },
+      { x: 30, y: 20, id: 'NC', name: 'NC' },
+    ];
+    return rawPins.map(pin => {
+      const sx = pin.x * 1.5; const sy = pin.y * 1.5;
+      const rx = sx * cos - sy * sin; const ry = sx * sin + sy * cos;
+      return { id: pin.id, name: pin.name, gridNode: toGridNode({ x: comp.position.x + rx, y: comp.position.y + ry }), p: { x: comp.position.x + rx, y: comp.position.y + ry } };
     });
   }
 
@@ -677,8 +719,8 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
     const rawPins: { x: number; y: number; id: string }[] = [];
-    for (let i=0; i<7; i++) rawPins.push({ x: 0, y: -30 + i * 10, id: `${i+1}` });
-    for (let i=0; i<7; i++) rawPins.push({ x: 60, y: 30 - i * 10, id: `${i+8}` });
+    for (let i=0; i<7; i++) rawPins.push({ x: 0, y: -36 + i * 12, id: `${i+1}` });
+    for (let i=0; i<7; i++) rawPins.push({ x: 60, y: 36 - i * 12, id: `${i+8}` });
     return rawPins.map(pin => {
       const sx = pin.x * 1.5; const sy = pin.y * 1.5;
       const rx = sx * cos - sy * sin; const ry = sx * sin + sy * cos;
@@ -793,10 +835,10 @@ export function getComponentPins(comp: SchematicComponent): { id: string, name?:
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
     const rawPins = [
-      { x: 0,  y: -5, id: '1' },
-      { x: 0,  y:  5, id: '2' },
-      { x: 60, y: -5, id: '3' },
-      { x: 60, y:  5, id: '4' }
+      { x: 0,  y: -10, id: '1' },
+      { x: 0,  y:  10, id: '2' },
+      { x: 60, y: -10, id: '3' },
+      { x: 60, y:  10, id: '4' }
     ];
     return rawPins.map(pin => {
       const sx = pin.x * 1.5;
