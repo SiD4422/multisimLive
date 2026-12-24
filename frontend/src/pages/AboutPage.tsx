@@ -3,7 +3,7 @@ import { StaticHtmlContent, VideoPreviewDialog } from '../components/VideoPrevie
 import { useStaticVideoShowcase } from '../hooks/useStaticVideoShowcase';
 import './StaticPages.css';
 
-const ABOUT_HTML = `<div id="main">
+const ABOUT_HTML = `<div class="static-main">
 <section class="hero" style="padding-bottom:0"><svg class="traces" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 120H260V220H520V90H820V190H1200"/><path d="M0 420H180V340H430V470H700V380H1000V300H1200"/><path d="M300 700V560H620V620H900V520H1200"/></svg><div class="wrap" style="position:relative">
 <span class="pill up"><i></i>FREE · OPEN SOURCE · NO ACCOUNT NEEDED</span>
 <h1 class="up" style="--d:.08s">Making Circuit Simulation <em>Accessible</em> to Everyone.</h1>

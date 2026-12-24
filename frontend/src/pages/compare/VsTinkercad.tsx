@@ -8,7 +8,7 @@ function buildTinkercadSpec(canonicalPath?: string): ComparePageSpec {
     canonicalPath,
     title: 'Tinkercad Circuits Alternative — Real SPICE Simulator Free | NodeSim',
     description:
-      'Compare NodeSim vs Tinkercad Circuits. Tinkercad excels at 3D Arduino breadboarding, while NodeSim runs real ngspice WASM SPICE analysis for Bode plots, op-amps, transistors, and IEEE lab reports — free with no login.',
+      'Compare NodeSim vs Tinkercad Circuits. Tinkercad handles 3D Arduino wiring; NodeSim runs real ngspice WASM for Bode plots, op-amps, and BJTs free, no login.',
     h1: 'Tinkercad Circuits Alternative — NodeSim vs Tinkercad',
     updatedLabel: 'Last updated November 2026',
     introParagraph:

@@ -23,7 +23,7 @@ export default function DiodeHalfWaveRectifier() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="Half Wave Rectifier Circuit Simulation Online | NodeSim"
-        description="Simulate a half wave rectifier online. See how a single diode converts AC to pulsating DC. Measure peak voltage, ripple factor, and efficiency — free SPICE simulator."
+        description="Simulate a half-wave diode rectifier online. Inspect AC-to-DC rectification, peak voltage drop, ripple factor, and efficiency free in NodeSim SPICE."
         url="https://www.nodesimapp.com/circuits/half-wave-rectifier"
       />
 

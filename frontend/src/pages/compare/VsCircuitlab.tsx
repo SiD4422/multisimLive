@@ -6,7 +6,7 @@ const CIRCUITLAB_SPEC: ComparePageSpec = {
   slug: 'circuitlab',
   title: 'NodeSim vs CircuitLab — Free Browser SPICE Simulator vs $24/mo',
   description:
-    'Compare NodeSim vs CircuitLab ($24/month). NodeSim gives you unlimited ngspice WebAssembly simulation, 250+ models, parametric sweeps, and IEEE PDF reports 100% free with zero paywalls.',
+    'Compare NodeSim vs CircuitLab ($24/mo). Run unlimited ngspice WebAssembly simulations with 277 models, .step sweeps, and PDF lab reports free, no login.',
   h1: 'NodeSim vs CircuitLab — Free Browser SPICE Without the $24/mo Paywall',
   updatedLabel: 'Updated November 2026 • Unlimited Free Browser SPICE vs Subscription SaaS',
   introParagraph:

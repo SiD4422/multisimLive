@@ -22,7 +22,7 @@ export default function BuckConverter() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="Buck Converter Step-Down DC-DC Circuit Simulator | NodeSim"
-        description="Simulate a PWM buck converter online. Calculate output voltage with Vout = D × Vin, select inductor and capacitor values, analyse ripple — free browser SPICE simulator."
+        description="Simulate a PWM buck converter online. Calculate Vout = D × Vin, size inductor L and capacitor C, and analyze switching ripple free in NodeSim SPICE."
         url="https://www.nodesimapp.com/circuits/buck-converter"
       />
 

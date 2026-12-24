@@ -152,8 +152,18 @@ export default function CircuitsPage() {
     <>
       <SEO 
         title="Example Circuits & SPICE Templates Library | NodeSim" 
-        description="Browse our library of pre-built interactive circuit templates: 555 timers, op-amps, active filters, rectifiers, and power converters. Load them instantly into the NodeSim simulator."
+        description="Browse 24+ free SPICE circuit templates in NodeSim: 555 timers, op-amps, filters, rectifiers, and buck converters — launch in Chrome with zero login."
         url="https://www.nodesimapp.com/circuits"
+        faqs={[
+          {
+            question: 'Are all 24+ NodeSim SPICE circuit templates free with no login?',
+            answer: 'Yes. Every pre-wired template—including RC/RLC filters, op-amps, 555 timers, BJT/MOSFET stages, bridge rectifiers, and buck converters—runs locally in your browser via @o.z/ngspice-wasm with zero account or part caps.',
+          },
+          {
+            question: 'Can I customize components or export circuits to LTspice and KiCad?',
+            answer: 'Yes. After clicking Open in Simulator, you can edit component values, add AC/Transient/Noise/Step probes, import LTspice .asc schematics or .lib models, and export .cir SPICE netlists, KiCad .net netlists, or IEEE PDF lab reports.',
+          },
+        ]}
         canonical="https://www.nodesimapp.com/circuits"
         keywords={['circuit templates', 'spice example circuits', '555 timer schematic', 'op amp circuit examples', 'low pass filter spice', 'bridge rectifier simulation', 'multisim circuit library']}
         breadcrumbs={[
@@ -578,6 +588,34 @@ export default function CircuitsPage() {
         )}
       </div>
     </div>
+      <section style={{ backgroundColor: C.bgApp, borderTop: `1px solid ${C.border}`, padding: '40px 20px 64px', fontFamily: "'Outfit', sans-serif" }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0 0 16px', color: C.textPrimary }}>
+            SPICE Circuit Templates — Frequently Asked Questions
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {[
+              {
+                question: 'Are all 24+ NodeSim SPICE circuit templates free with no login?',
+                answer: 'Yes. Every pre-wired template—including RC/RLC filters, op-amps, 555 timers, BJT/MOSFET stages, bridge rectifiers, and buck converters—runs locally in your browser via @o.z/ngspice-wasm with zero account or part caps.',
+              },
+              {
+                question: 'Can I customize components or export circuits to LTspice and KiCad?',
+                answer: 'Yes. After clicking Open in Simulator, you can edit component values, add AC/Transient/Noise/Step probes, import LTspice .asc schematics or .lib models, and export .cir SPICE netlists, KiCad .net netlists, or IEEE PDF lab reports.',
+              },
+            ].map((faq, idx) => (
+              <details key={faq.question} open={idx === 0} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden' }}>
+                <summary style={{ padding: '14px 18px', fontWeight: 700, fontSize: 15, cursor: 'pointer', color: C.textPrimary, listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 18px 14px', fontSize: 14.5, lineHeight: 1.6, color: C.textSecondary }}>
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     <AuthModal
       isOpen={Boolean(pendingForkCircuit)}
       onClose={() => setPendingForkCircuit(null)}

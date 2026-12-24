@@ -29,7 +29,7 @@ export default function VoltageDividerCircuit() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="Voltage Divider Circuit | Resistor Divider Calculator | NodeSim"
-        description="Voltage divider using R1 and R2. Formula: Vout = Vin × R2/(R1+R2). Common uses: sensor biasing, ADC reference."
+        description="Interactive resistor voltage divider SPICE simulator and calculator. Verify Vout = Vin × R2/(R1+R2), Thevenin loading sag, and ADC biasing free."
         url="https://www.nodesimapp.com/circuits/voltage-divider"
       />
 

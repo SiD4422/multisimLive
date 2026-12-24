@@ -23,7 +23,7 @@ export default function RlcResonance() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="RLC Series Resonance Circuit Simulator | NodeSim"
-        description="Simulate RLC series resonance online. Calculate resonant frequency f = 1/(2π√LC) and Q-factor. Visualize impedance curves and peak current — free SPICE simulator."
+        description="Simulate RLC series resonance online. Calculate resonant frequency f0 = 1/(2π√LC) and Q-factor, and plot Bode impedance curves in NodeSim SPICE."
         url="https://www.nodesimapp.com/circuits/rlc-resonance"
       />
 

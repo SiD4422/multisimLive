@@ -26,6 +26,21 @@ const TUTORIALS = [
   { path: '/tutorials/logic-gates', title: 'Digital Logic Gates & CMOS NAND', desc: 'Truth tables, De Morgan duality NAND(A,B) = NOT(A AND B), CMOS pull-up/pull-down switching, and propagation delay.', tag: 'Digital CMOS' },
 ];
 
+const TUTORIAL_HUB_FAQS = [
+  {
+    question: 'Do NodeSim tutorials require downloading desktop software or logging in?',
+    answer: 'No. Every electronics guide on NodeSim pairs worked equations and schematics with an interactive #circuit= link that launches directly in your browser using compiled @o.z/ngspice-wasm.',
+  },
+  {
+    question: 'What topics are covered across the 21 interactive SPICE guides?',
+    answer: 'Topics span DC voltage dividers, RC/RLC filters and resonance, bridge rectifiers, 50 kHz buck converters, inverting/differential/Sallen-Key op-amps, BJT & MOSFET amplifiers, 555 timers, PWM, Colpitts & Wien oscillators, and CMOS logic gates.',
+  },
+  {
+    question: 'Can I modify resistor, capacitor, or MOSFET values inside tutorial simulations?',
+    answer: 'Yes. Clicking any pre-wired simulation link opens the live schematic editor where you can swap part values, add probes, run .tran/.ac/.dc/.noise/.step sweeps, and export IEEE PDF reports.',
+  },
+];
+
 export default function TutorialsIndex() {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -42,7 +57,7 @@ export default function TutorialsIndex() {
   return (
     <>
       <SEO
-        title="Free Electronics Circuit Tutorials | Learn SPICE Simulation — NodeSim"
+        title="21 Free Electronics & SPICE Circuit Tutorials | NodeSim"
         description="21 step-by-step electronics and SPICE simulation tutorials with worked equations, inline schematics, expected waveforms, and pre-loaded NodeSim simulations."
         url="https://www.nodesimapp.com/tutorials"
         canonical="https://www.nodesimapp.com/tutorials"
@@ -60,6 +75,7 @@ export default function TutorialsIndex() {
           { name: 'Home', path: '/' },
           { name: 'Tutorials', path: '/tutorials' },
         ]}
+        faqs={TUTORIAL_HUB_FAQS}
       />
       <div style={{ maxWidth: 1020, margin: '0 auto', padding: '48px 24px', fontFamily: 'Inter, system-ui, sans-serif' }}>
         <div style={{ marginBottom: 40 }}>
@@ -109,6 +125,20 @@ export default function TutorialsIndex() {
             </Link>
           ))}
         </div>
+
+        <section style={{ marginBottom: 42 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 800, color: titleColor, marginBottom: 14 }}>SPICE Tutorials FAQ</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {TUTORIAL_HUB_FAQS.map((faq, idx) => (
+              <details key={faq.question} open={idx === 0} style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: 12, overflow: 'hidden' }}>
+                <summary style={{ fontWeight: 700, fontSize: 15, color: titleColor, cursor: 'pointer', padding: '14px 18px', listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 18px 14px', fontSize: 14, lineHeight: 1.6, color: mutedColor }}>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         <div style={{ textAlign: 'center', padding: '32px', background: ctaBg, border: `1px solid ${ctaBorder}`, borderRadius: 16 }}>
           <div style={{ fontWeight: 700, fontSize: 18, color: tagText, marginBottom: 8 }}>Ready to build your own circuit from scratch?</div>

@@ -85,7 +85,8 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
   };
 
   return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '860px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.75', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div style={{ background: '#0b0e14', minHeight: '100vh' }}>
+      <div style={{ padding: '3rem 2rem', maxWidth: '860px', margin: '0 auto', color: '#e2e8f0', lineHeight: '1.75', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title={spec.title}
         description={spec.description}
@@ -298,6 +299,7 @@ export const CompareLayout: React.FC<{ spec: ComparePageSpec }> = ({ spec }) => 
         <Link to="/circuits/555-timer-astable">555 Astable</Link>
         <Link to="/circuits/common-emitter-amplifier">Common-Emitter Amp</Link>
         <Link to="/circuits/buck-converter">Buck Converter</Link>
+      </div>
       </div>
     </div>
   );

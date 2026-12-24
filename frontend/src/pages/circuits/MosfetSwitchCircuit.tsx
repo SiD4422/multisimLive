@@ -23,7 +23,7 @@ export default function MosfetSwitchCircuit() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="MOSFET Switch Circuit | N-Channel MOSFET as Switch | NodeSim"
-        description="N-channel MOSFET used as a digital switch/inverter. Gate controls drain-source current."
+        description="Simulate an N-channel MOSFET switch online. Verify Vgs threshold conduction, drain current Id saturation, and logic inverter switching in NodeSim SPICE."
         url="https://www.nodesimapp.com/circuits/mosfet-switch"
       />
 

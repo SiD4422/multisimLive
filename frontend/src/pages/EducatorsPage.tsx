@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+const EDUCATOR_FAQS = [
+  {
+    question: 'Do students need accounts or software installs to use NodeSim in lab courses?',
+    answer: 'No. Every NodeSim circuit, benchmark, and printable lab worksheet opens instantaneously in Chrome, Edge, Firefox, or Safari with zero installation, zero login gates, and zero component caps.',
+  },
+  {
+    question: 'Does NodeSim run real SPICE equations suitable for university grading?',
+    answer: 'Yes. NodeSim runs compiled @o.z/ngspice-wasm locally in the browser and validates RC, RLC, BJT, op-amp, diode, Zener, and buck converter measurements continuously against closed-form SPICE baselines in CI.',
+  },
+  {
+    question: 'What downloadable resources are included for ECE and EEE faculty?',
+    answer: 'Faculty get four printable multi-page lab worksheets (RC, Op-Amp, BJT Amplifier, Rectifier & Filter) with observation tables and viva questions, syllabus-mapped experiment presets, and 1-click IEEE PDF student lab reports.',
+  },
+];
 import {
   GraduationCap,
   CheckCircle2,
@@ -105,18 +118,24 @@ export function EducatorsPage() {
   return (
     <React.Fragment>
       <SEO
-        title="NodeSim for Educators - Free SPICE Simulator for ECE & EEE Lab Courses"
-        description="NodeSim is a free browser-based SPICE circuit simulator for ECE and EEE lab courses. No installation required. Includes AI lab record generator, real ngspice engine, and downloadable lab worksheets."
+        title="NodeSim for Educators — Free SPICE Lab Simulator | NodeSim"
+        description="Free browser SPICE simulator for ECE & EEE lab courses. Run ngspice WASM online with printable worksheets, AI lab records, and zero install."
         url="https://www.nodesimapp.com/educators"
+        canonical="https://www.nodesimapp.com/educators"
+        keywords={[
+          'circuit simulator for colleges',
+          'SPICE simulator for students',
+          'free EDA tool for ECE',
+          'electronics lab simulator',
+          'NodeSim educators',
+        ]}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Educators', path: '/educators' },
+        ]}
+        faqs={EDUCATOR_FAQS}
+        schema={schemaData}
       />
-
-      <Helmet>
-        <meta
-          name="keywords"
-          content="circuit simulator for colleges, SPICE simulator for students, free EDA tool for ECE, electronics lab simulator, NodeSim educators"
-        />
-        <script type="application/ld+json">{JSON.stringify(schemaData)}</script>
-      </Helmet>
 
       <div
         style={{
@@ -1425,6 +1444,33 @@ export function EducatorsPage() {
               </div>
             </div>
           </section>
+
+          <section style={{ marginTop: 48 }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: C.textPrimary, marginBottom: 16, textAlign: 'center' }}>
+              Faculty &amp; Lab Adoption FAQ
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 880, margin: '0 auto' }}>
+              {EDUCATOR_FAQS.map((faq, idx) => (
+                <details
+                  key={faq.question}
+                  open={idx === 0}
+                  style={{
+                    backgroundColor: C.bgCard,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <summary style={{ fontWeight: 700, fontSize: 15, color: C.textPrimary, cursor: 'pointer', padding: '14px 18px', listStylePosition: 'inside' }}>
+                    {faq.question}
+                  </summary>
+                  <p style={{ margin: 0, padding: '0 18px 14px', fontSize: 14, lineHeight: 1.6, color: C.textSecondary }}>
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
     </React.Fragment>
@@ -1467,6 +1513,13 @@ export function WorksheetPage() {
   const resolvedSlug = slug ? (SLUG_ALIASES[slug] || slug) : '';
   const validSlug = resolvedSlug && WORKSHEET_DETAILS[resolvedSlug] ? resolvedSlug : 'rc-circuit-analysis';
   const data = WORKSHEET_DETAILS[validSlug];
+  const shortTopic = data.title.split(' - ')[0];
+  const worksheetTitle = `${shortTopic} Lab Worksheet | NodeSim`.length <= 68
+    ? `${shortTopic} Lab Worksheet | NodeSim`
+    : `${shortTopic.slice(0, 40).replace(/\s+\S*$/, '')} Worksheet | NodeSim`;
+  const safeCourse = data.course.replace(/&/g, 'and').split('(')[0].trim();
+  const rawWsDesc = `Printable ${safeCourse} lab worksheet for ${shortTopic}: pre-lab equations, schematic, observation table, and viva questions.`;
+  const worksheetDesc = rawWsDesc.length <= 154 ? rawWsDesc : `${rawWsDesc.slice(0, 151).replace(/[,;:\s]+\S*$/, '')}.`;
 
   const handlePrint = () => {
     window.print();
@@ -1475,9 +1528,15 @@ export function WorksheetPage() {
   return (
     <React.Fragment>
       <SEO
-        title={`${data.title} - Lab Worksheet | NodeSim`}
-        description={`Download and print the official ECE/EEE lab worksheet for ${data.title}. Includes pre-lab calculations, schematic, observation tables, and post-lab viva questions.`}
+        title={worksheetTitle}
+        description={worksheetDesc}
         url={`https://www.nodesimapp.com/educators/worksheets/${validSlug}`}
+        canonical={`https://www.nodesimapp.com/educators/worksheets/${validSlug}`}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Educators', path: '/educators' },
+          { name: shortTopic, path: `/educators/worksheets/${validSlug}` },
+        ]}
       />
 
       <style>{`

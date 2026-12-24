@@ -4,9 +4,9 @@ import { CompareLayout, type ComparePageSpec } from '../../components/CompareLay
 const WOKWI_SPEC: ComparePageSpec = {
   competitorName: 'Wokwi',
   slug: 'wokwi',
-  title: 'NodeSim vs Wokwi — SPICE Analog Simulator vs Arduino & ESP32 Emulator',
+  title: 'NodeSim vs Wokwi — Analog SPICE vs Arduino & ESP32 Emulator',
   description:
-    'Compare NodeSim vs Wokwi. Wokwi emulates Arduino, ESP32, and RP2040 C++/MicroPython firmware, while NodeSim runs real ngspice SPICE simulation for op-amps, filters, transistors, and power circuits. Learn when to use each.',
+    'Compare NodeSim vs Wokwi. Wokwi emulates Arduino/ESP32 firmware, while NodeSim runs real ngspice SPICE for op-amps, active filters, BJTs, and power stages.',
   h1: 'NodeSim vs Wokwi — Analog SPICE vs Microcontroller Firmware',
   updatedLabel: 'Last updated November 2026',
   introParagraph:

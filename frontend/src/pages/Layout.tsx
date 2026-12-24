@@ -266,7 +266,7 @@ export default function Layout() {
       </header>
 
       {/* PAGE CONTENT */}
-      <main style={{ minHeight: '100vh' }}>
+      <main id="main" style={{ minHeight: '100vh' }}>
         <Outlet />
       </main>
 

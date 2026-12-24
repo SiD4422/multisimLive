@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import SEO from '../components/SEO';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../contexts/useTheme';
 import { isPinoutStubComponent, PINOUT_STUB_CATEGORY, standardICLibrary } from '../data/components';
 import type { ComponentDefinition } from '../data/components';
 
@@ -61,8 +62,24 @@ function groupByCategory<T extends { category: string }>(items: T[]): Record<str
 }
 
 const ComponentsPage: React.FC = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [search, setSearch] = useState('');
   const [view, setView] = useState<ViewMode>('grid');
+
+  const C = {
+    bg: isDark ? '#060a08' : '#f8fafc',
+    card: isDark ? '#0f172a' : '#ffffff',
+    subCard: isDark ? '#1e293b' : '#f1f5f9',
+    text: isDark ? '#f8fafc' : '#0f172a',
+    muted: isDark ? '#94a3b8' : '#475569',
+    border: isDark ? 'rgba(148,163,184,0.2)' : '#e2e8f0',
+    accent: isDark ? '#22d3ee' : '#0284c7',
+    primaryBtn: '#16a34a',
+    warnBg: isDark ? 'rgba(120,53,15,0.25)' : '#fffbeb',
+    warnBorder: isDark ? 'rgba(245,158,11,0.45)' : '#f59e0b',
+    warnText: isDark ? '#fde68a' : '#92400e',
+  };
 
   const allComponents: ComponentEntry[] = [
     ...BASIC_COMPONENTS.map(c => ({ ...c, isIC: false, isPinoutStub: false })),
@@ -78,6 +95,22 @@ const ComponentsPage: React.FC = () => {
   ];
   const simulatedComponentsCount = allComponents.filter(c => !c.isPinoutStub).length;
   const pinoutStubsCount = allComponents.filter(c => c.isPinoutStub).length;
+  const totalCategoriesCount = Object.keys(groupByCategory(allComponents)).length;
+
+  const componentFaqs = [
+    {
+      question: `How many components in NodeSim have full SPICE simulation models?`,
+      answer: `NodeSim includes ${simulatedComponentsCount} verified SPICE and behavioral circuit models across ${totalCategoriesCount} categories—including PTM 45nm BSIM4 and 180nm BSIM3v3 MOSFETs, BJTs, op-amps, 555 timers, regulators, and 74HC/CMOS logic—plus ${pinoutStubsCount} quarantined schematic pinout stubs.`,
+    },
+    {
+      question: 'What is a quarantined schematic pinout stub?',
+      answer: `Pinout stubs (${pinoutStubsCount} microcontrollers, displays, wireless modules, and digital sensors) render accurate schematic packages and passive terminal impedances for circuit drafting, but cannot execute MCU firmware, SPI/I2C protocols, or RF packets inside analog SPICE.`,
+    },
+    {
+      question: 'Can I import custom LTspice .lib, .mod, or .subckt models?',
+      answer: 'Yes. Open the Simulator, choose File / SPICE Model Import, and paste or load third-party .MODEL cards, .SUBCKT blocks, .lib files, or LTspice .asc schematics alongside built-in parts.',
+    },
+  ];
 
   const filtered = search.trim()
     ? allComponents.filter(c =>
@@ -98,69 +131,126 @@ const ComponentsPage: React.FC = () => {
     return ia - ib;
   });
 
+  const categoryAnchor = (cat: string) =>
+    `cat-${cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
   return (
-    <>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, padding: '44px 20px 80px', fontFamily: "'Inter', system-ui, sans-serif" }}>
       <SEO
-        title={`Circuit Components Library | ${simulatedComponentsCount}+ SPICE & Behavioral Models — NodeSim`}
-        description="Browse SPICE and behavioral circuit models in NodeSim: resistors, capacitors, inductors, op-amps, MOSFETs, BJTs, logic gates, 555 timers, regulators, and optocouplers — plus quarantined schematic pinout stubs."
+        title={`${simulatedComponentsCount}+ SPICE Circuit Components Library | NodeSim`}
+        description={`Browse ${simulatedComponentsCount}+ verified SPICE models in NodeSim: resistors, op-amps, PTM CMOS MOSFETs, BJTs, 555 timers, logic gates, and ${pinoutStubsCount} pinout blocks.`}
         url="https://www.nodesimapp.com/components"
         canonical="https://www.nodesimapp.com/components"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Components', path: '/components' },
+        ]}
+        faqs={componentFaqs}
       />
 
-      <div className="max-w-7xl mx-auto px-4 py-12 text-gray-100">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-6" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-cyan-400">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-gray-200">Components</span>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <nav style={{ fontSize: 13.5, color: C.muted, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }} aria-label="Breadcrumb">
+          <Link to="/" style={{ color: C.accent, textDecoration: 'none', fontWeight: 600 }}>Home</Link>
+          <span>/</span>
+          <span style={{ color: C.text }}>Components</span>
         </nav>
 
-        {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-4xl font-bold text-white mb-3">
+        <div style={{ marginBottom: 28 }}>
+          <h1 style={{ fontSize: 'clamp(1.9rem, 3.8vw, 2.75rem)', fontWeight: 800, color: C.text, margin: '0 0 12px', letterSpacing: '-0.025em' }}>
             {simulatedComponentsCount}+ Simulated SPICE Components
           </h1>
-          <p className="text-gray-400 text-lg max-w-3xl">
-            Analog, power, digital gate, and IC SPICE simulation for ECE/EEE students — running locally in your
-            browser via ngspice WASM. Schematic pinout stubs without firmware/protocol SPICE models are listed separately below.
+          <p style={{ color: C.muted, fontSize: '1.05rem', maxWidth: 780, margin: 0, lineHeight: 1.65 }}>
+            Analog, power, digital gate, PTM BSIM CMOS, and IC SPICE simulation for ECE/EEE students — running locally in your
+            browser via <strong style={{ color: C.text }}>@o.z/ngspice-wasm</strong>. Schematic pinout stubs without firmware/protocol SPICE models are listed separately below.
           </p>
         </div>
 
         {/* Stats bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 24 }}>
           {[
             { label: 'Simulated Models', value: simulatedComponentsCount.toString() },
             { label: 'Simulated ICs / Gates', value: (standardICLibrary.length - pinoutStubsCount).toString() },
             { label: 'Pinout Stubs (Quarantined)', value: pinoutStubsCount.toString() },
-            { label: 'Categories', value: Object.keys(groupByCategory(allComponents)).length.toString() },
+            { label: 'Categories', value: totalCategoriesCount.toString() },
           ].map(stat => (
-            <div key={stat.label} className="bg-gray-800 rounded-lg p-4 border border-gray-700 text-center">
-              <div className="text-3xl font-bold text-cyan-400">{stat.value}</div>
-              <div className="text-sm text-gray-400 mt-1">{stat.label}</div>
+            <div key={stat.label} style={{ background: C.card, borderRadius: 12, padding: '18px 20px', border: `1px solid ${C.border}`, textAlign: 'center' }}>
+              <div style={{ fontSize: '1.9rem', fontWeight: 800, color: C.accent }}>{stat.value}</div>
+              <div style={{ fontSize: 13, color: C.muted, marginTop: 4, fontWeight: 600 }}>{stat.label}</div>
             </div>
           ))}
         </div>
 
+        {/* Category jump links */}
+        <nav aria-label="Component categories" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 22 }}>
+          {sortedCategories.map(cat => (
+            <a
+              key={cat}
+              href={`#${categoryAnchor(cat)}`}
+              style={{
+                fontSize: 12.5,
+                fontWeight: 600,
+                padding: '5px 11px',
+                borderRadius: 999,
+                textDecoration: 'none',
+                background: C.subCard,
+                color: cat === PINOUT_STUB_CATEGORY ? C.warnText : C.text,
+                border: `1px solid ${cat === PINOUT_STUB_CATEGORY ? C.warnBorder : C.border}`,
+              }}
+            >
+              {cat} ({grouped[cat].length})
+            </a>
+          ))}
+        </nav>
+
         {/* Search & view toggle */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-8">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
           <input
             type="search"
-            placeholder="Search components..."
+            placeholder="Search 344+ components by name, model, or category..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"
+            style={{
+              flex: '1 1 260px',
+              background: C.card,
+              border: `1px solid ${C.border}`,
+              borderRadius: 10,
+              padding: '10px 16px',
+              fontSize: 14.5,
+              color: C.text,
+              outline: 'none',
+            }}
             aria-label="Search components"
           />
-          <div className="flex gap-2">
+          <div style={{ display: 'flex', gap: 8 }}>
             <button
+              type="button"
               onClick={() => setView('grid')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'grid' ? 'bg-cyan-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white border border-gray-700'}`}
+              style={{
+                padding: '10px 16px',
+                borderRadius: 10,
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: `1px solid ${view === 'grid' ? C.accent : C.border}`,
+                background: view === 'grid' ? C.accent : C.card,
+                color: view === 'grid' ? '#04120c' : C.muted,
+              }}
             >
               Grid
             </button>
             <button
+              type="button"
               onClick={() => setView('list')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'list' ? 'bg-cyan-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white border border-gray-700'}`}
+              style={{
+                padding: '10px 16px',
+                borderRadius: 10,
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: `1px solid ${view === 'list' ? C.accent : C.border}`,
+                background: view === 'list' ? C.accent : C.card,
+                color: view === 'list' ? '#04120c' : C.muted,
+              }}
             >
               List
             </button>
@@ -169,64 +259,82 @@ const ComponentsPage: React.FC = () => {
 
         {/* Results count when searching */}
         {search && (
-          <p className="text-gray-400 text-sm mb-4">
-            {filtered.length} result{filtered.length !== 1 ? 's' : ''} for "{search}"
+          <p style={{ color: C.muted, fontSize: 13.5, marginBottom: 16 }}>
+            {filtered.length} result{filtered.length !== 1 ? 's' : ''} for &quot;{search}&quot;
           </p>
         )}
 
         {/* Component groups */}
         {sortedCategories.map(category => (
-          <section key={category} className="mb-10">
-            <h2 className={`text-xl font-semibold mb-3 flex items-center gap-2 ${category === PINOUT_STUB_CATEGORY ? 'text-amber-400' : 'text-cyan-400'}`}>
+          <section key={category} id={categoryAnchor(category)} style={{ marginBottom: 38, scrollMarginTop: 92 }}>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: category === PINOUT_STUB_CATEGORY ? C.warnText : C.accent }}>
               {category === PINOUT_STUB_CATEGORY ? `⚠️ ${category}` : category}
-              <span className="text-sm text-gray-500 font-normal">({grouped[category].length})</span>
+              <span style={{ fontSize: 13.5, color: C.muted, fontWeight: 500 }}>({grouped[category].length})</span>
             </h2>
             {category === PINOUT_STUB_CATEGORY && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
+              <div style={{ marginBottom: 16, borderRadius: 10, border: `1px solid ${C.warnBorder}`, background: C.warnBg, padding: '12px 16px', fontSize: 13.5, color: C.warnText, lineHeight: 1.55 }}>
                 Pinout layout &amp; basic terminal impedances only. Microcontroller firmware, OLED/TFT/LCD displays, wireless packets, and digital sensor protocols cannot be executed in SPICE.
               </div>
             )}
 
             {view === 'grid' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
                 {grouped[category].map(comp => (
                   <div
                     key={comp.name}
-                    className={`bg-gray-800 hover:bg-gray-750 rounded-lg p-4 border transition-colors ${comp.isPinoutStub ? 'border-amber-700/60 hover:border-amber-500' : 'border-gray-700 hover:border-cyan-700'}`}
+                    style={{
+                      background: C.card,
+                      borderRadius: 10,
+                      padding: 16,
+                      border: `1px solid ${comp.isPinoutStub ? C.warnBorder : C.border}`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
                   >
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <div className="font-semibold text-white">{comp.name}</div>
-                      {comp.isPinoutStub && (
-                        <span className="shrink-0 rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
-                          Pinout Stub
-                        </span>
-                      )}
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                        <div style={{ fontWeight: 700, color: C.text, fontSize: 14.5 }}>{comp.name}</div>
+                        {comp.isPinoutStub && (
+                          <span style={{ flexShrink: 0, borderRadius: 4, background: C.warnBg, border: `1px solid ${C.warnBorder}`, padding: '2px 6px', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.warnText }}>
+                            Pinout Stub
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.55 }}>{comp.description}</div>
                     </div>
-                    <div className="text-xs text-gray-400 leading-relaxed line-clamp-3">{comp.description}</div>
                     {'pinCount' in comp && comp.pinCount && (
-                      <div className="mt-2 text-xs text-gray-500">{comp.pinCount} pins</div>
+                      <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 600 }}>{comp.pinCount} pins</div>
                     )}
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+              <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden' }}>
                 {grouped[category].map((comp, i) => (
                   <div
                     key={comp.name}
-                    className={`flex items-start gap-4 px-4 py-3 ${i < grouped[category].length - 1 ? 'border-b border-gray-700/50' : ''}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      flexWrap: 'wrap',
+                      gap: 16,
+                      padding: '12px 16px',
+                      borderBottom: i < grouped[category].length - 1 ? `1px solid ${C.border}` : 'none',
+                    }}
                   >
-                    <div className="min-w-[180px] font-semibold text-white text-sm flex items-center gap-2">
+                    <div style={{ minWidth: 190, fontWeight: 700, color: C.text, fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span>{comp.name}</span>
                       {comp.isPinoutStub && (
-                        <span className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
+                        <span style={{ borderRadius: 4, background: C.warnBg, border: `1px solid ${C.warnBorder}`, padding: '2px 6px', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.warnText }}>
                           Pinout
                         </span>
                       )}
                     </div>
-                    <div className="text-sm text-gray-400 leading-relaxed flex-1">{comp.description}</div>
+                    <div style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.55, flex: '1 1 280px' }}>{comp.description}</div>
                     {'pinCount' in comp && comp.pinCount && (
-                      <div className="text-xs text-gray-500 whitespace-nowrap">{comp.pinCount} pins</div>
+                      <div style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>{comp.pinCount} pins</div>
                     )}
                   </div>
                 ))}
@@ -236,28 +344,56 @@ const ComponentsPage: React.FC = () => {
         ))}
 
         {filtered.length === 0 && (
-          <div className="text-center py-16 text-gray-400">
-            <p className="text-lg">No components found for "{search}"</p>
-            <p className="text-sm mt-2">Try a different search term or <button onClick={() => setSearch('')} className="text-cyan-400 hover:underline">clear the filter</button></p>
+          <div style={{ textAlign: 'center', padding: '56px 16px', color: C.muted }}>
+            <p style={{ fontSize: 18, margin: '0 0 8px' }}>No components found for &quot;{search}&quot;</p>
+            <p style={{ fontSize: 14, margin: 0 }}>
+              Try a different search term or{' '}
+              <button type="button" onClick={() => setSearch('')} style={{ color: C.accent, background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, textDecoration: 'underline' }}>
+                clear the filter
+              </button>
+            </p>
           </div>
         )}
 
+        {/* Visible AEO FAQ Section synced with FAQPage schema */}
+        <section style={{ marginTop: 48, marginBottom: 40 }}>
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, marginBottom: 14, color: C.text }}>
+            Component Library &amp; SPICE Models FAQ
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {componentFaqs.map((faq, idx) => (
+              <details
+                key={faq.question}
+                open={idx === 0}
+                style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden' }}
+              >
+                <summary style={{ fontWeight: 700, fontSize: 15, color: C.text, cursor: 'pointer', padding: '14px 18px', listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 18px 14px', fontSize: 14, lineHeight: 1.6, color: C.muted }}>
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
-        <section className="mt-12 bg-gradient-to-r from-cyan-900/40 to-blue-900/40 rounded-xl p-8 border border-cyan-700/50 text-center">
-          <h2 className="text-2xl font-bold text-white mb-3">Ready to Simulate?</h2>
-          <p className="text-gray-300 mb-6">
+        <section style={{ background: C.subCard, borderRadius: 16, padding: '36px 24px', border: `1px solid ${C.border}`, textAlign: 'center' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: C.text, margin: '0 0 10px' }}>Ready to Simulate?</h2>
+          <p style={{ color: C.muted, margin: '0 auto 22px', maxWidth: 640, lineHeight: 1.6 }}>
             All {simulatedComponentsCount}+ simulated SPICE &amp; behavioral models (plus {pinoutStubsCount} schematic pinout blocks) are available free in the NodeSim browser simulator.
             No account, no install — just open and start building.
           </p>
           <Link
             to="/simulator"
-            className="inline-block bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-8 py-3 rounded-lg transition-colors"
+            style={{ display: 'inline-block', background: C.primaryBtn, color: '#fff', fontWeight: 700, padding: '13px 30px', borderRadius: 10, textDecoration: 'none' }}
           >
             Open Simulator Free →
           </Link>
         </section>
       </div>
-    </>
+    </div>
   );
 };
 

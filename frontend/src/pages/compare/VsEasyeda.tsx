@@ -6,7 +6,7 @@ const EASYEDA_SPEC: ComparePageSpec = {
   slug: 'easyeda',
   title: 'Free EasyEDA Simulation Alternative Online | NodeSim vs EasyEDA SPICE',
   description:
-    'Compare NodeSim vs EasyEDA for online SPICE circuit simulation. EasyEDA shines for PCB layout and JLCPCB manufacturing; NodeSim delivers faster zero-login browser ngspice simulation.',
+    'Compare NodeSim vs EasyEDA for online SPICE simulation. EasyEDA targets PCB layout; NodeSim runs zero-login ngspice WASM in your browser in under 30 seconds.',
   h1: 'Free EasyEDA Simulation Alternative Online — NodeSim vs EasyEDA',
   updatedLabel: 'Updated November 2026 • Browser SPICE vs Cloud PCB EDA',
   introParagraph:

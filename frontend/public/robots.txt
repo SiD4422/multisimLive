@@ -1,8 +1,32 @@
 User-agent: *
 Allow: /
 
+# AI Search & Assistant Crawlers (explicitly welcome for AEO/GEO/AIO citation)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 # Host
 Host: https://www.nodesimapp.com
 
-# Sitemaps
+# Sitemaps & AI Knowledge Files
 Sitemap: https://www.nodesimapp.com/sitemap.xml
+# LLM Overview: https://www.nodesimapp.com/llms.txt
+# LLM Full Reference: https://www.nodesimapp.com/llms-full.txt

@@ -43,7 +43,7 @@ export default function FullWaveRectifier() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="Full Wave Bridge Rectifier Circuit Simulator | NodeSim"
-        description="Simulate a full wave bridge rectifier online. Understand how 4 diodes convert AC to DC with 81% efficiency. Compare with half wave rectifier — free SPICE simulator."
+        description="Simulate a full-wave 4-diode bridge rectifier online. Inspect DC output, 81% efficiency, and capacitor ripple free in NodeSim ngspice SPICE."
         url="https://www.nodesimapp.com/circuits/full-wave-rectifier"
         canonical="https://www.nodesimapp.com/circuits/full-wave-rectifier"
         keywords={['full wave bridge rectifier', 'bridge rectifier spice simulation', 'full wave rectifier ripple formula', '1N4007 bridge rectifier online', 'rectifier circuit simulator']}

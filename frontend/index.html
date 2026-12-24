@@ -9,6 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="alternate" type="text/plain" title="NodeSim AI/LLM Summary (llms.txt)" href="https://www.nodesimapp.com/llms.txt" />
+    <link rel="alternate" type="text/plain" title="NodeSim Full Technical Dossier (llms-full.txt)" href="https://www.nodesimapp.com/llms-full.txt" />
     <meta name="google-site-verification" content="I677SBO7Wb_Xv-CvCMiKvnDZbkiAId64Gtyrk5-0KLU" />
     <script>try{var t=localStorage.getItem('nodesim-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +27,7 @@
     <!-- Primary Meta Tags -->
     <title data-rh="true">Free Online Circuit Simulator &amp; Multisim Alternative | NodeSim</title>
     <meta name="title" content="Free Online Circuit Simulator &amp; Multisim Alternative | NodeSim" data-rh="true" />
-    <meta name="description" content="Run real SPICE circuit simulations in your browser for analog, power, digital logic, and IC circuits. 250+ SPICE models, live waveform grapher, interactive AI tutor, zero install." data-rh="true" />
+    <meta name="description" content="Run free SPICE circuit simulations in any browser with real ngspice WASM, 277+ models, PTM BSIM4/3 CMOS, Bode plots, AI tutor, and IEEE PDF reports." data-rh="true" />
     <meta name="author" content="NodeSim" data-rh="true" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-rh="true" />
     
@@ -74,8 +76,10 @@
       "name": "NodeSim",
       "url": "https://www.nodesimapp.com",
       "logo": "https://www.nodesimapp.com/logo_main.png",
+      "email": "mailto:siddharth@nodesimapp.com",
       "sameAs": [
-        "https://github.com/SiD4422/multisimLive"
+        "https://github.com/SiD4422/multisimLive",
+        "https://www.youtube.com/@NODESIM-simulation"
       ]
     }
     </script>
@@ -87,14 +91,17 @@
       "@type": "SoftwareApplication",
       "name": "NodeSim",
       "applicationCategory": "EducationalApplication",
-      "applicationSubCategory": "Electronics Engineering & Circuit Simulation",
+      "applicationSubCategory": "Electronics Engineering & SPICE Circuit Simulation",
       "operatingSystem": "Web Browser, Windows, macOS, Linux, ChromeOS, iPadOS, iOS, Android",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
+      "codeRepository": "https://github.com/SiD4422/multisimLive",
       "offers": { 
         "@type": "Offer", 
         "price": "0", 
         "priceCurrency": "USD" 
       },
-      "description": "Free browser-based SPICE circuit simulator for analog, power, digital gate, and IC circuits with 250+ SPICE & behavioral models, real ngspice WASM engine, and AI Tutor.",
+      "description": "Free open-source browser SPICE simulator powered by ngspice WebAssembly with 277+ simulated models, PTM 45nm/180nm BSIM4/BSIM3v3 CMOS, Bode sweeps, noise analysis, and IEEE PDF reports.",
       "url": "https://www.nodesimapp.com",
       "screenshot": "https://www.nodesimapp.com/og-image.png",
       "creator": {
@@ -102,16 +109,15 @@
         "name": "NodeSim"
       },
       "featureList": [
-        "Real-time ngspice SPICE simulation in WebAssembly",
-        "250+ SPICE & behavioral models (passives, semiconductors, op-amps, regulators, logic gates, optocouplers)",
-        "Transient Analysis (Oscilloscope time-domain)",
-        "AC Sweep (Bode Plots and Frequency Response)",
-        "DC Operating Point & DC Sweep (IV characteristic curves)",
-        "Interactive Oscilloscope & Multi-Channel Waveform Grapher",
-        "AI Engineering & Circuit Debugging Tutor",
-        "Interactive Formula Calculators (Ohm's Law, RC, 555 Timer, Voltage Divider)",
-        "Academic PDF Lab Report and SPICE Netlist (.cir) Export",
-        "Zero installation, free and open access in browser"
+        "Real-time ngspice WebAssembly SPICE simulation",
+        "277+ SPICE & behavioral models (passives, semiconductors, op-amps, regulators, logic gates, optocouplers, PTM BSIM4/BSIM3v3 4T MOSFETs)",
+        "Transient Analysis, AC Bode Sweeps, DC Operating Point, DC Sweeps, Noise (.noise), Parametric (.step) & Temperature Sweeps",
+        "Interactive Oscilloscope Grapher with Scope mode, FFT spectrum, and measurement cursors",
+        "AI Engineering & Circuit Debugging Tutor (Google Gemini)",
+        "LTspice .asc schematic import, SPICE .cir / .lib support, KiCad .net PCB export & BOM CSV export",
+        "Interactive Formula Calculators (Ohm's Law, RC, 555 Timer, Voltage Divider, Resistor Color Code)",
+        "Academic IEEE-style PDF Lab Reports & instant #circuit= / /c/ short link sharing",
+        "Zero installation, free MIT open source, and no login required"
       ]
     }
     </script>

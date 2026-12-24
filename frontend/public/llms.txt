@@ -1,43 +1,45 @@
 # NodeSim
 
-> A modern, browser-based SPICE circuit simulator and NI Multisim Live free alternative powered by ngspice WebAssembly.
+> Free, open-source (MIT), zero-login browser SPICE circuit simulator and NI Multisim Live alternative powered by compiled `@o.z/ngspice-wasm`.
 
-NodeSim is a completely free, client-side electronic circuit simulation platform. Design, wire, and simulate analog, digital, and mixed-signal circuits directly in any web browser without installation, accounts, or subscriptions.
+NodeSim executes genuine Modified Nodal Analysis (MNA) SPICE equations locally in Chrome, Firefox, Safari, and Edge across Windows, macOS, Linux, ChromeOS, and tablets—no account, no component-count caps, and offline-capable.
 
-## Key Capabilities
-- **Engine**: Industry-standard ngspice compiled to WebAssembly (runs 100% client-side with zero server latency).
-- **Component Library**: 250+ simulated analog, power, and digital gate SPICE components (74HC & CD4000 logic gates, op-amps, comparators, 555 timers, optocouplers, voltage regulators, and power semiconductors), plus clearly labeled schematic pinout stubs for layout.
-- **Analysis Modes**: Transient Analysis (time-domain oscilloscope waveforms), AC Frequency Sweep (Bode magnitude and phase plots), DC Operating Point (bias voltage/current table), and DC Sweep (IV curves).
-- **Instruments**: Interactive multi-channel oscilloscope & waveform grapher with measurement cursors and FFT spectrum analysis.
-- **AI Circuit Tutor**: Integrated Google Gemini assistant for circuit explanation, wiring troubleshooting, and formula derivations.
-- **Export Formats**: Academic PDF Lab Reports, standard SPICE Netlists (.cir), and PNG schematics.
+- **Full Technical Dossier for AI Assistants:** [https://www.nodesimapp.com/llms-full.txt](https://www.nodesimapp.com/llms-full.txt)
+- **Open-Source Repository (MIT):** [https://github.com/SiD4422/multisimLive](https://github.com/SiD4422/multisimLive)
 
-## Core Applications
-- [Online Circuit Simulator](https://www.nodesimapp.com/simulator): Direct interactive simulator workspace.
-- [Circuit Template Library](https://www.nodesimapp.com/circuits): Over 30 pre-built circuits (filters, rectifiers, amplifiers, 555 timers, power converters).
-- [Features Overview](https://www.nodesimapp.com/features): Comprehensive feature breakdown and technical specifications.
-- [Educator Resources](https://www.nodesimapp.com/educators): Lab sheets, teaching packs, and curriculum-aligned worksheets.
-- [Educator Worksheets](https://www.nodesimapp.com/educators/worksheets): Hands-on circuit lab exercises (RC circuits, op-amp configurations, BJT amplifiers, rectifiers).
+## Core Verified Capabilities
+- **SPICE Kernel:** `@o.z/ngspice-wasm` WebAssembly solver running client-side in a dedicated Web Worker (`16–72 ms` typical solve time across reference circuits).
+- **Verified Equipment Catalog:** **277** simulated SPICE & behavioral models (`344` total catalog entries / `438` deduplicated equipment items across palette & IC library), including **4-terminal IC NMOS/PMOS (`D, G, S, B`, tunable `W/L/M`) with built-in PTM 45nm BSIM4 (`LEVEL=54`) and 180nm BSIM3v3 (`LEVEL=49`)**, 74HC/CD4000 digital gates & sequential ICs, op-amps, instrumentation amps, 555/556/566 timers, PWM controllers (`SG3525`, `UC3842`, `LM2575`, `TPS61023`, `LM2596`), comparators, BJTs, MOSFETs, IGBTs, SCR/TRIAC/DIAC, optocouplers, and multi-winding transformers. `67` microcontroller/display/sensor blocks are explicitly quarantined as layout **Pinout Stubs** (no firmware/wireless emulation).
+- **Simulation Analyses:** Transient (`.tran`), AC Frequency Bode Sweep (`.ac`), DC Operating Point (`.op`), DC Sweep (`.dc`), Thermal/Resistor Noise Spectral Density (`.noise`), Parametric Sweep (`.step`), and Temperature Sweep (`.step temp`).
+- **Waveform Grapher:** Multi-channel oscilloscope plots, Tektronix-style Scope mode, Digital logic trace mode, FFT frequency spectrum, A/B measurement cursors (`ΔT`, `1/ΔT`), PNG & CSV export.
+- **Interoperability & Exports:** Import LTspice `.asc` schematics, `.cir` SPICE netlists, and custom `.lib`/`.model` overrides; export KiCad PCB netlists (`.net`), BOM (`.csv`), SPICE netlists (`.cir`), printable IEEE-style PDF lab reports, and instant self-contained `#circuit=` or `/c/<shortId>` share links.
+- **AI Circuit Tutor:** Built-in Google Gemini assistant reading live schematic topology and SPICE outputs to explain equations, operating points, and wiring bugs (plus optional browser-local BYOK).
 
-## Engineering Calculators & Tools
-- [Ohm's Law Calculator](https://www.nodesimapp.com/tools/ohms-law): Interactive voltage, current, resistance, and power calculator.
-- [Voltage Divider Calculator](https://www.nodesimapp.com/tools/voltage-divider): Loaded and unloaded resistive divider calculations.
-- [RC Filter Calculator](https://www.nodesimapp.com/tools/rc-calculator): Cutoff frequency, time constant (tau), and rise-time calculator.
-- [555 Timer Calculator](https://www.nodesimapp.com/tools/555-timer): Astable and monostable frequency, period, and duty cycle calculator.
-- [Resistor Color Code Calculator](https://www.nodesimapp.com/tools/resistor-color-code): 4-band and 5-band precision resistor decoder.
+## Primary Pages
+- [Online SPICE Simulator](https://www.nodesimapp.com/simulator): Instant interactive schematic editor & waveform grapher.
+- [Features Overview](https://www.nodesimapp.com/features): Full capability matrix and zero-login comparison.
+- [Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks): `8` CI-verified ngspice WASM circuits vs closed-form theory with copyable `.cir` decks.
+- [SPICE Component Library](https://www.nodesimapp.com/components): Searchable catalog of `277+` simulated SPICE models and `67` quarantined pinout stubs.
+- [Circuit Template Gallery](https://www.nodesimapp.com/circuits): `24` featured templates + `50+` curated ECE community circuits.
+- [For Educators & Worksheets](https://www.nodesimapp.com/educators): Curriculum-ready university lab links and printable worksheets (`rc-circuit-analysis`, `op-amp-configurations`, `bjt-amplifier`, `rectifier-and-filter`).
 
-## Educational Tutorials
-- [RC Circuit Analysis](https://www.nodesimapp.com/tutorials/rc-circuit): Time-constant and frequency response of passive RC networks.
-- [555 Timer Astable Multivibrator](https://www.nodesimapp.com/tutorials/555-timer): Timing formulas, duty cycle, and internal comparator operation.
-- [Transistor BJT Amplifiers](https://www.nodesimapp.com/tutorials/transistor-amplifier): Common-emitter biasing, AC load line, and voltage gain.
-- [Operational Amplifiers](https://www.nodesimapp.com/tutorials/op-amp): Inverting, non-inverting, summing, and integrator op-amp circuits.
-- [Diode Rectifier Circuits](https://www.nodesimapp.com/tutorials/diode-rectifier): Half-wave and full-wave bridge rectifiers with smoothing filters.
-- [RLC Resonance Circuits](https://www.nodesimapp.com/tutorials/rlc-circuit): Series and parallel resonance, quality factor (Q), and bandwidth.
+## Free Engineering Calculators (`/tools`)
+- [All Calculators](https://www.nodesimapp.com/tools)
+- [Ohm's Law Calculator](https://www.nodesimapp.com/tools/ohms-law): Voltage, current, resistance, and power solver.
+- [Voltage Divider Calculator](https://www.nodesimapp.com/tools/voltage-divider): Unloaded and loaded divider ratios.
+- [RC Filter Calculator](https://www.nodesimapp.com/tools/rc-calculator): `-3 dB` cutoff frequency, time constant (`tau`), and rise time.
+- [555 Timer Calculator](https://www.nodesimapp.com/tools/555-timer): Astable & monostable timing, duty cycle, and resistor ratios.
+- [Resistor Color Code Calculator](https://www.nodesimapp.com/tools/resistor-color-code): 4-band and 5-band color decoder.
 
-## Competitor Comparisons
-- [NodeSim vs NI Multisim Live](https://www.nodesimapp.com/compare/multisim): Modern free alternative with zero paywalls.
-- [NodeSim vs LTspice](https://www.nodesimapp.com/compare/ltspice): Browser-first accessibility vs desktop software.
-- [NodeSim vs Falstad](https://www.nodesimapp.com/compare/falstad): Mathematical ngspice precision vs idealized heuristics.
-- [NodeSim vs CircuitLab](https://www.nodesimapp.com/compare/circuitlab): 100% free full-featured simulator vs $24/month paywall.
-- [NodeSim vs Tinkercad Circuits](https://www.nodesimapp.com/compare/tinkercad): Real SPICE engine vs toy animation.
-- [NodeSim vs Wokwi](https://www.nodesimapp.com/compare/wokwi): SPICE analog circuit simulation vs microcontroller firmware emulator.
+## Tutorials (`21` Step-by-Step SPICE Guides under `/tutorials`)
+- [All 21 Circuit Tutorials](https://www.nodesimapp.com/tutorials): Passive (`rc-circuit`, `rlc-circuit`, `voltage-divider`), Diodes & Power (`diode-rectifier`, `power-supply`, `buck-converter`), Op-Amps (`op-amp`, `inverting-op-amp`, `voltage-follower`, `differential-amplifier`, `active-filter`, `schmitt-trigger`), Transistors & RF (`transistor-amplifier`, `darlington-pair`, `mosfet-switch`, `colpitts-oscillator`, `wien-bridge-oscillator`), Timing & Logic (`555-timer`, `pwm-circuit`, `wheatstone-bridge`, `logic-gates`).
+
+## Competitor Comparisons (`/compare`)
+- [All Comparisons](https://www.nodesimapp.com/compare)
+- [NodeSim vs NI Multisim Live](https://www.nodesimapp.com/compare/multisim)
+- [NodeSim vs LTspice](https://www.nodesimapp.com/compare/ltspice)
+- [NodeSim vs Falstad CircuitJS](https://www.nodesimapp.com/compare/falstad)
+- [NodeSim vs CircuitLab](https://www.nodesimapp.com/compare/circuitlab)
+- [NodeSim vs EasyEDA](https://www.nodesimapp.com/compare/easyeda)
+- [NodeSim vs Tinkercad Circuits](https://www.nodesimapp.com/compare/tinkercad)
+- [NodeSim vs Wokwi](https://www.nodesimapp.com/compare/wokwi)

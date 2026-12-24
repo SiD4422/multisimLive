@@ -1,10 +1,50 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import SEO from './SEO';
 import { TutorialDiagram } from './TutorialDiagrams';
 import { getTutorialSimulatorHref, type TutorialSlug } from '../data/tutorialSimLinks';
 import { useTheme } from '../contexts/useTheme';
+
+function htmlLen(str: string): number {
+  return str.replace(/&/g, '&amp;').length;
+}
+
+function formatTutorialTitle(raw: string): string {
+  let t = raw.trim();
+  if (htmlLen(t) <= 68) return t;
+  t = t
+    .replace(/\s+Simulator\s+Online\s+\|/i, ' Guide |')
+    .replace(/\s+Circuit\s+Simulator\s+\|/i, ' Guide |')
+    .replace(/\s+Simulator\s+\|/i, ' Guide |')
+    .replace(/\s+Circuit\s+Tutorial/i, ' Tutorial')
+    .replace(/\s+\|\s+/g, ' — ');
+  if (htmlLen(t) <= 68) return t;
+  const suffix = ' | NodeSim';
+  const rawCore = t.replace(/\s+[|—-]\s+NodeSim$/i, '');
+  let shortCore = rawCore.replace(/\s+[—|]\s+.*$/, '');
+  if (shortCore.length < 18) {
+    shortCore = /tutorial|guide|simulation/i.test(shortCore) ? shortCore.replace(/\bGuide\b/i, 'Circuit Tutorial') : `${shortCore} Circuit Tutorial`;
+  } else if (!/tutorial|guide|simulation/i.test(shortCore) && htmlLen(`${shortCore} Tutorial${suffix}`) <= 68) {
+    shortCore = `${shortCore} Tutorial`;
+  }
+  const candidate = `${shortCore}${suffix}`;
+  if (htmlLen(candidate) <= 68) return candidate;
+  const shortened = shortCore.slice(0, 62 - suffix.length).replace(/\s+\S*$/, '') + suffix;
+  return shortened;
+}
+
+function formatTutorialDescription(raw: string): string {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (clean.length <= 158) return clean;
+  const slice = clean.slice(0, 154);
+  const lastBoundary = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('; '));
+  let cut = lastBoundary >= 115 ? slice.slice(0, lastBoundary) : slice.replace(/\s+\S*$/, '');
+  cut = cut.replace(/[\s,;:=+\-*/&(]+$/g, '').replace(/\s+(?:and|or|with|from|using|for|to|of|via|the|a|an|in|on)$/i, '').trim();
+  if (cut.length > 143) {
+    return cut.endsWith('.') ? cut : `${cut}.`;
+  }
+  return `${cut} in NodeSim.`;
+}
 
 export interface TutorialSection {
   heading: string;
@@ -108,14 +148,30 @@ export const TutorialLayout: React.FC<{ spec: TutorialPageSpec }> = ({ spec }) =
         linkColor: '#15803d',
       };
 
+  const seoTitle = formatTutorialTitle(spec.title);
+  const seoDescription = formatTutorialDescription(spec.description);
+  const primarySection = spec.sections[0];
+  const formulaNote = spec.sections.find((s) => s.formulaBlock)?.formulaBlock?.split('\n')[0]?.trim();
+
+  const tutorialFaqs = [
+    {
+      question: `How can I simulate ${spec.h1.split(':')[0]} online for free?`,
+      answer: `Click Open Pre-Loaded Circuit on this page to launch the ${spec.h1.split(':')[0]} schematic directly in NodeSim using client-side @o.z/ngspice-wasm—no downloads, signup gates, or component caps.`,
+    },
+    {
+      question: `What are the expected waveforms and equations for ${spec.h1.split(':')[0]}?`,
+      answer: `${primarySection?.paragraphs[0] ?? spec.leadSummary}${formulaNote ? ` Key relation: ${formulaNote}.` : ''}`.slice(0, 320),
+    },
+  ];
+
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: spec.h1,
-    description: spec.description,
+    description: seoDescription,
     url: canonicalUrl,
     proficiencyLevel: spec.difficulty,
-    author: { '@type': 'Organization', name: 'NodeSim' },
+    author: { '@type': 'Organization', name: 'NodeSim', url: 'https://www.nodesimapp.com' },
   };
 
   return (
@@ -130,20 +186,20 @@ export const TutorialLayout: React.FC<{ spec: TutorialPageSpec }> = ({ spec }) =
       }}
     >
       <SEO
-        title={spec.title}
-        description={spec.description}
+        title={seoTitle}
+        description={seoDescription}
         url={canonicalUrl}
         canonical={canonicalUrl}
+        type="article"
         keywords={[...spec.keywords]}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Tutorials', path: '/tutorials' },
           { name: spec.h1, path: `/tutorials/${spec.slug}` },
         ]}
+        faqs={tutorialFaqs}
+        schema={articleLd}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(articleLd)}</script>
-      </Helmet>
 
       <nav style={{ fontSize: 13, color: palette.muted, marginBottom: '1.25rem' }}>
         <Link to="/" style={{ color: palette.muted, textDecoration: 'none' }}>Home</Link>
@@ -459,6 +515,33 @@ export const TutorialLayout: React.FC<{ spec: TutorialPageSpec }> = ({ spec }) =
           </Link>
         </div>
       </div>
+
+      <section style={{ marginBottom: '2rem' }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: palette.heading, marginBottom: '0.85rem' }}>
+          Frequently Asked Questions
+        </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {tutorialFaqs.map((faq, idx) => (
+            <details
+              key={faq.question}
+              open={idx === 0}
+              style={{
+                background: palette.cardBg,
+                border: `1px solid ${palette.border}`,
+                borderRadius: 12,
+                overflow: 'hidden',
+              }}
+            >
+              <summary style={{ padding: '12px 16px', fontWeight: 700, fontSize: 14.5, cursor: 'pointer', color: palette.heading, listStylePosition: 'inside' }}>
+                {faq.question}
+              </summary>
+              <p style={{ margin: 0, padding: '0 16px 12px', fontSize: 14, lineHeight: 1.6, color: palette.body }}>
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       <div
         style={{

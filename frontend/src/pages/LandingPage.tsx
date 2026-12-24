@@ -11,11 +11,11 @@ import { SiteFooter } from '../components/SiteFooter';
 const LANDING_FAQS = [
   {
     question: "Is NodeSim completely free to use?",
-    answer: "Yes, NodeSim is 100% free with zero paywalls, no subscription, and no account required. All 250+ SPICE & behavioral models and ngspice simulation engines run entirely in your web browser."
+    answer: "Yes, NodeSim is 100% free (MIT licensed) with zero paywalls, no subscription, and no account required. All 277 verified SPICE & behavioral models (344 catalog entries) and the @o.z/ngspice-wasm solver run entirely locally in your web browser."
   },
   {
     question: "How does NodeSim compare to NI Multisim Live?",
-    answer: "NodeSim is a fast, free alternative to NI Multisim Live powered by ngspice WebAssembly for analog, power, digital logic gate, and IC SPICE simulation — featuring 250+ simulated models, interactive waveform graphers, AI circuit debugging, KiCad export, and PDF lab report export without login."
+    answer: "NodeSim is a fast, free alternative to NI Multisim Live powered by compiled ngspice WebAssembly — offering 277 simulated models, PTM 45nm BSIM4 & 180nm BSIM3v3 CMOS, LTspice .asc & .lib import, KiCad .net export, Google Gemini AI debugging, and IEEE PDF lab reports with no login or 10-part limit."
   },
   {
     question: "Does NodeSim require any software download or installation?",
@@ -23,19 +23,19 @@ const LANDING_FAQS = [
   },
   {
     question: "What SPICE simulation analyses does NodeSim support?",
-    answer: "NodeSim supports Transient Analysis (time-domain oscilloscope waveforms), AC Sweep (frequency response and Bode plots), DC Sweep (IV characteristic curves), and DC Operating Point calculations."
+    answer: "NodeSim supports Transient Analysis (.tran), AC Frequency Sweep (.ac Bode plots), DC Sweep (.dc IV curves), DC Operating Point (.op), Spectral Noise (.noise), Parametric Sweeps (.step), and Temperature Sweeps (.step temp)."
   },
   {
     question: "Can I export lab reports and circuit schematics?",
-    answer: "Yes. You can export complete academic PDF lab reports with waveform plots, export standard SPICE netlists (.cir), export KiCad netlists (.net), and download PNG or CSV data with a single click."
+    answer: "Yes. You can export complete IEEE-style PDF lab reports with waveform plots, export standard SPICE netlists (.cir), export KiCad netlists (.net) with assigned PCB footprints and BOM, and download SVG/PNG or CSV data with a single click."
   },
   {
     question: "Does NodeSim use real SPICE math or simplified logic?",
-    answer: "NodeSim compiles industry-standard ngspice directly to WebAssembly, solving full Modified Nodal Analysis (MNA) matrices locally on your CPU rather than simplified approximations."
+    answer: "NodeSim compiles industry-standard ngspice directly to WebAssembly, solving full Modified Nodal Analysis (MNA) matrices locally on your CPU rather than simplified JavaScript approximations."
   },
   {
     question: "Do I need an account to build or share circuits?",
-    answer: "No account is needed. You can design schematics, run simulations, generate shareable circuit links, and download reports immediately without signing up."
+    answer: "No account is needed. You can design schematics, run simulations, generate shareable circuit URLs (#circuit=...), and download reports immediately without signing up."
   }
 ];
 
@@ -88,7 +88,7 @@ export default function LandingPage() {
     <>
       <SEO 
         title="Free Online Circuit Simulator & Multisim Alternative | NodeSim"
-        description="Run real SPICE circuit simulations in your browser. Analog, power, digital gate, and IC simulation with 250+ models, live waveform grapher, and AI tutor. Zero install."
+        description="Free online SPICE simulator via ngspice WebAssembly. 277 verified models, PTM CMOS, .noise/.step sweeps, AI debugger, and LTspice .asc import."
         url="https://www.nodesimapp.com/"
         canonical="https://www.nodesimapp.com/"
         faqs={LANDING_FAQS}
@@ -256,7 +256,7 @@ export default function LandingPage() {
 
               <h1>Free Online SPICE<br />Circuit Simulator <span className="accent">&amp; Multisim Alternative</span></h1>
 
-              <p className="lede">Analog, power, digital gate, and IC SPICE simulation for ECE/EEE students — running locally in your browser with 250+ SPICE &amp; behavioral models, waveform grapher, and AI tutor. Zero install, 100% free.</p>
+              <p className="lede">Analog, power, digital IC, and PTM BSIM CMOS SPICE simulation for ECE/EEE students — running locally in Chrome via ngspice WebAssembly with 277 verified SPICE models, .noise/.step sweeps, and an AI tutor. Zero install, 100% free.</p>
 
               <div className="msl-hero-ctas">
                 <Link className="msl-btn msl-btn-primary msl-btn-lg" to="/simulator">
@@ -315,8 +315,8 @@ export default function LandingPage() {
               <p className="msl-trust-label">Proof of Performance</p>
               <ul className="msl-trust-logos">
                 <li><span style={{ color: '#16a34a' }}>~42ms</span> Avg Simulation Time</li>
-                <li><span style={{ color: '#16a34a' }}>100%</span> Client-Side Execution</li>
-                <li><span style={{ color: '#16a34a' }}>250+</span> SPICE &amp; Behavioral Models</li>
+                <li><span style={{ color: '#16a34a' }}>100%</span> Client-Side ngspice WASM</li>
+                <li><span style={{ color: '#16a34a' }}>277+</span> Verified SPICE Models</li>
               </ul>
             </div>
             <div style={{ flex: 1, paddingLeft: '40px', borderLeft: '1px solid var(--line)' }}>
@@ -559,9 +559,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ─── VISIBLE FAQ SECTION (SYNCS WITH FAQPAGE SCHEMA) ─── */}
+        {/* ─── QUICK ANSWER (AEO / GEO CITATION BLOCK) + VISIBLE FAQ ─── */}
         <section style={{ padding: '4.5rem 1.5rem', background: 'var(--paper)', borderTop: '1px solid var(--line)' }}>
           <div className="msl-container" style={{ maxWidth: 880 }}>
+            <div style={{ marginBottom: 32, padding: '20px 24px', borderRadius: 14, background: 'var(--mint)', border: '1px solid var(--line)' }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--green-dark)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Quick Answer</div>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.65, color: 'var(--ink)' }}>
+                <strong>NodeSim</strong> (<code style={{ fontSize: '0.9em' }}>nodesimapp.com</code>) is a free, MIT-licensed online SPICE circuit simulator that runs compiled <strong>@o.z/ngspice-wasm</strong> locally in Chrome with zero signup or part caps. It provides <strong>277 verified SPICE models</strong> (plus PTM 45nm BSIM4 and 180nm BSIM3v3 CMOS), 7 analysis modes including <code>.noise</code> and <code>.step</code>, LTspice <code>.asc</code> &amp; KiCad <code>.net</code> support, and a Google Gemini AI debugger.
+              </p>
+            </div>
+
             <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-dark)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>FAQ</div>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.65rem, 3vw, 2.15rem)', fontWeight: 700, color: 'var(--ink)' }}>Frequently Asked Questions</h2>

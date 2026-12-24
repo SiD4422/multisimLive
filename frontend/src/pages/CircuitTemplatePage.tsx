@@ -5,16 +5,7 @@ import LZString from 'lz-string';
 import { EXAMPLES } from '../data/circuitExamples';
 import { CIRCUIT_TEMPLATE_THEORY } from '../data/circuitTemplateTheory';
 import SEO from '../components/SEO';
-
-const C = {
-  bgApp: '#f9fafb',
-  bgCard: '#ffffff',
-  textPrimary: '#1f2937',
-  textSecondary: '#4b5563',
-  border: '#e5e7eb',
-  primary: '#16a34a',
-  primaryHover: '#15803d',
-};
+import { useTheme } from '../contexts/useTheme';
 
 const CANONICAL_MAPPINGS: Record<string, string> = {
   lpf: 'https://www.nodesimapp.com/circuits/rc-low-pass-filter',
@@ -31,6 +22,18 @@ const CANONICAL_MAPPINGS: Record<string, string> = {
 export default function CircuitTemplatePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
+  const C = {
+    bgApp: isDark ? '#060a08' : '#f9fafb',
+    bgCard: isDark ? '#0d1a12' : '#ffffff',
+    textPrimary: isDark ? '#f8fafc' : '#1f2937',
+    textSecondary: isDark ? '#94a3b8' : '#4b5563',
+    border: isDark ? 'rgba(255,255,255,0.1)' : '#e5e7eb',
+    primary: '#16a34a',
+    primaryHover: '#15803d',
+  };
 
   const circuit = EXAMPLES.find(ex => ex.id === id);
 
@@ -58,11 +61,38 @@ export default function CircuitTemplatePage() {
   const simulatorHref = `/simulator#circuit=${encodedCircuit}`;
   const canonicalUrl = (circuit.id && CANONICAL_MAPPINGS[circuit.id]) || `https://www.nodesimapp.com/circuits/${circuit.id}`;
 
+  const rawTitle = `${circuit.name} | Free SPICE Simulator Template`;
+  const seoTitle =
+    rawTitle.length <= 68
+      ? rawTitle
+      : `${circuit.name} | NodeSim SPICE`.length <= 68
+        ? `${circuit.name} | NodeSim SPICE`
+        : `${circuit.name} | NodeSim`;
+
+  const rawDesc = `${circuit.name}: ${circuit.description} Simulate live waveforms in NodeSim ngspice WASM — free, no login.`;
+  const seoDescription =
+    rawDesc.length <= 158
+      ? rawDesc
+      : `${rawDesc.slice(0, 154).replace(/\s+\S*$/, '')}...`;
+
+  const templateFaqs = theory
+    ? [
+        {
+          question: `How do I simulate ${circuit.name} online for free?`,
+          answer: `Click Launch Interactive Simulation to open ${circuit.name} pre-wired inside NodeSim. Run Transient, AC Bode, or DC ngspice WebAssembly sweeps immediately in Chrome or Firefox with zero login.`,
+        },
+        {
+          question: `What governing equations and expected waveforms describe ${circuit.name}?`,
+          answer: `${theory.expectedWaveform} Key formulas: ${theory.equations.join('; ')}.`,
+        },
+      ]
+    : undefined;
+
   return (
     <>
       <SEO 
-        title={`${circuit.name} | Free Circuit Simulator Template`} 
-        description={`Interactive simulation template for the ${circuit.name}. ${circuit.description} Load and run it instantly in NodeSim's browser-based SPICE simulator.`}
+        title={seoTitle}
+        description={seoDescription}
         url={canonicalUrl}
         canonical={canonicalUrl}
         keywords={theory ? [...theory.keywords] : undefined}
@@ -71,6 +101,7 @@ export default function CircuitTemplatePage() {
           { name: 'Circuits', path: '/circuits' },
           { name: circuit.name, path: `/circuits/${circuit.id}` },
         ]}
+        faqs={templateFaqs}
       />
       <div style={{ minHeight: '100vh', backgroundColor: C.bgApp, padding: '60px 20px', color: C.textPrimary, fontFamily: "'Inter', sans-serif" }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
@@ -83,10 +114,10 @@ export default function CircuitTemplatePage() {
             
             {/* Header Area */}
             <div style={{ padding: '48px 48px 32px', borderBottom: `1px solid ${C.border}`, backgroundColor: `${circuit.accent}08` }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, backgroundColor: 'white', color: circuit.accent, fontSize: 13, fontWeight: 700, border: `1px solid ${circuit.accent}30`, marginBottom: 24 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'white', color: circuit.accent, fontSize: 13, fontWeight: 700, border: `1px solid ${circuit.accent}30`, marginBottom: 24 }}>
                 <circuit.Icon size={16} /> {circuit.category}
               </div>
-              <h1 style={{ fontSize: '3rem', fontWeight: 800, margin: '0 0 16px', letterSpacing: '-1px', color: '#111827' }}>
+              <h1 style={{ fontSize: '3rem', fontWeight: 800, margin: '0 0 16px', letterSpacing: '-1px', color: C.textPrimary }}>
                 {circuit.name}
               </h1>
               <p style={{ fontSize: '1.25rem', color: C.textSecondary, lineHeight: 1.6, maxWidth: 700, margin: 0 }}>
@@ -104,7 +135,7 @@ export default function CircuitTemplatePage() {
                 </button>
                 <a
                   href={simulatorHref}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 22px', backgroundColor: '#ffffff', color: C.textPrimary, borderRadius: 12, fontWeight: 600, fontSize: '1rem', border: `1px solid ${C.border}`, textDecoration: 'none' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 22px', backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#ffffff', color: C.textPrimary, borderRadius: 12, fontWeight: 600, fontSize: '1rem', border: `1px solid ${C.border}`, textDecoration: 'none' }}
                 >
                   Shareable Launch Link
                 </a>
@@ -129,7 +160,7 @@ export default function CircuitTemplatePage() {
 
               <div>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 20 }}>Simulation Analysis</h3>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 16px', backgroundColor: '#f3f4f6', borderRadius: 8, fontSize: '1.05rem', fontWeight: 600, color: circuit.analysisColor }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 16px', backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#f3f4f6', borderRadius: 8, fontSize: '1.05rem', fontWeight: 600, color: circuit.analysisColor }}>
                   <Activity size={20} /> {circuit.analysis}
                 </div>
                 <p style={{ marginTop: 16, color: C.textSecondary, lineHeight: 1.5 }}>
@@ -141,7 +172,7 @@ export default function CircuitTemplatePage() {
             {theory && (
               <div style={{ padding: '0 48px 40px', borderTop: `1px solid ${C.border}`, paddingTop: 36, display: 'flex', flexDirection: 'column', gap: 28 }}>
                 <section>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: '#111827' }}>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: C.textPrimary }}>
                     <BookOpen size={20} color={C.primary} /> Circuit Theory &amp; Operating Principle
                   </h2>
                   <p style={{ color: C.textSecondary, lineHeight: 1.7, fontSize: '1rem', margin: '0 0 12px' }}>
@@ -153,19 +184,19 @@ export default function CircuitTemplatePage() {
                 </section>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 24 }}>
-                  <section style={{ backgroundColor: '#f8fafc', borderRadius: 14, padding: 20, border: `1px solid ${C.border}` }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: '#111827' }}>
+                  <section style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#f8fafc', borderRadius: 14, padding: 20, border: `1px solid ${C.border}` }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, color: C.textPrimary }}>
                       <Calculator size={18} color={C.primary} /> Key Design Equations
                     </h3>
-                    <ul style={{ margin: 0, paddingLeft: 18, color: '#0f172a', fontFamily: 'monospace', fontSize: '0.92rem', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <ul style={{ margin: 0, paddingLeft: 18, color: C.textPrimary, fontFamily: 'monospace', fontSize: '0.92rem', display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {theory.equations.map((eq, idx) => (
                         <li key={idx}>{eq}</li>
                       ))}
                     </ul>
                   </section>
 
-                  <section style={{ backgroundColor: '#f8fafc', borderRadius: 14, padding: 20, border: `1px solid ${C.border}` }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 12, color: '#111827' }}>
+                  <section style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#f8fafc', borderRadius: 14, padding: 20, border: `1px solid ${C.border}` }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 12, color: C.textPrimary }}>
                       Typical Component Values
                     </h3>
                     <ul style={{ margin: 0, paddingLeft: 18, color: C.textSecondary, fontSize: '0.95rem', lineHeight: 1.55, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -176,17 +207,17 @@ export default function CircuitTemplatePage() {
                   </section>
                 </div>
 
-                <section style={{ backgroundColor: '#f0fdf4', borderRadius: 14, padding: 20, border: '1px solid #bbf7d0' }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, color: '#166534' }}>
+                <section style={{ backgroundColor: isDark ? 'rgba(22,163,74,0.12)' : '#f0fdf4', borderRadius: 14, padding: 20, border: `1px solid ${isDark ? 'rgba(74,222,128,0.3)' : '#bbf7d0'}` }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: 0, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, color: isDark ? '#4ade80' : '#166534' }}>
                     <Waves size={18} color={C.primary} /> Expected SPICE Simulation Result
                   </h3>
-                  <p style={{ margin: 0, color: '#14532d', lineHeight: 1.65, fontSize: '0.98rem' }}>
+                  <p style={{ margin: 0, color: isDark ? '#bbf7d0' : '#14532d', lineHeight: 1.65, fontSize: '0.98rem' }}>
                     {theory.expectedWaveform}
                   </p>
                 </section>
 
                 <section>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, marginTop: 0, marginBottom: 14, color: '#111827' }}>
+                  <h3 style={{ fontSize: '1rem', fontWeight: 700, marginTop: 0, marginBottom: 14, color: C.textPrimary }}>
                     Related Circuits &amp; Interactive Guides
                   </h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
@@ -202,7 +233,7 @@ export default function CircuitTemplatePage() {
                           padding: '12px 14px',
                           borderRadius: 10,
                           border: `1px solid ${C.border}`,
-                          backgroundColor: '#ffffff',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
                           color: C.textPrimary,
                           textDecoration: 'none',
                           fontSize: '0.92rem',
@@ -211,7 +242,7 @@ export default function CircuitTemplatePage() {
                       >
                         <span>{rel.label}</span>
                         {rel.badge && (
-                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 999, backgroundColor: '#ecfdf5', color: '#15803d', fontWeight: 700 }}>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 999, backgroundColor: isDark ? 'rgba(22,163,74,0.2)' : '#ecfdf5', color: isDark ? '#4ade80' : '#15803d', fontWeight: 700 }}>
                             {rel.badge}
                           </span>
                         )}
@@ -219,6 +250,35 @@ export default function CircuitTemplatePage() {
                     ))}
                   </div>
                 </section>
+
+                {templateFaqs && (
+                  <section>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 700, marginTop: 0, marginBottom: 12, color: C.textPrimary }}>
+                      Frequently Asked Questions
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {templateFaqs.map((faq, idx) => (
+                        <details
+                          key={faq.question}
+                          open={idx === 0}
+                          style={{
+                            borderRadius: 12,
+                            border: `1px solid ${C.border}`,
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#f8fafc',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <summary style={{ padding: '12px 16px', fontWeight: 700, fontSize: 14.5, cursor: 'pointer', color: C.textPrimary, listStylePosition: 'inside' }}>
+                            {faq.question}
+                          </summary>
+                          <p style={{ margin: 0, padding: '0 16px 12px', fontSize: 14, lineHeight: 1.6, color: C.textSecondary }}>
+                            {faq.answer}
+                          </p>
+                        </details>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
 

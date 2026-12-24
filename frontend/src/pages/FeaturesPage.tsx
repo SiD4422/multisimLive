@@ -24,7 +24,15 @@ const FEATURE_FAQS = [
   },
   {
     question: 'Does NodeSim have a 10-component limit or signup gate?',
-    answer: 'No. Unlike freemium browser simulators that cap free schematics at 10 items or lock sweeps behind paid tiers, NodeSim has zero part limits and requires no account.',
+    answer: 'No. Unlike freemium browser simulators that cap free schematics at 10 items or lock sweeps behind paid tiers, NodeSim has zero part limits, zero paywalls, and requires no account.',
+  },
+  {
+    question: 'How many verified SPICE models and transistor cards are built into NodeSim?',
+    answer: 'NodeSim includes 277 simulated SPICE and behavioral models (out of 344 catalog entries), including PTM 45nm BSIM4 (LEVEL=54) and 180nm BSIM3v3 (LEVEL=49) MOSFETs, plus support for external LTspice .asc schematics, .lib/.mod/.sub SPICE models, and KiCad .net netlist export.',
+  },
+  {
+    question: 'How does the Google Gemini AI Circuit Tutor inspect circuits?',
+    answer: 'When triggered, the AI Tutor (powered by Google Gemini 3.5 Flash Lite) reads your schematic topology alongside measured ngspice node voltages, branch currents, and sweep waveforms to explain circuit behavior, compute gains/cutoffs, and pinpoint wiring or biasing errors.',
   },
 ];
 
@@ -65,7 +73,7 @@ export default function FeaturesPage() {
     <>
       <SEO
         title="Online SPICE Simulator Features: ngspice, AI & PDF | NodeSim"
-        description="Run AC, DC, Transient, Noise, and Step sweeps free in Chrome with no signup. 277 simulated SPICE models, 60 FPS current flow, AI debugger, and IEEE PDF reports."
+        description="Run AC, DC, Transient, Noise, and Step sweeps free in Chrome with no signup: 277 simulated SPICE models, PTM CMOS, AI debugger, and KiCad export."
         url="https://www.nodesimapp.com/features"
         canonical="https://www.nodesimapp.com/features"
         keywords={['circuit simulator features', 'online SPICE simulator', 'ngspice browser', 'AI circuit tutor', 'KiCad netlist export', '250+ SPICE components library', 'interactive oscilloscope']}
@@ -127,7 +135,7 @@ export default function FeaturesPage() {
             <p style={{ color: '#c7d2fe', lineHeight: 1.7, fontSize: '0.95rem' }}>
               The only simulator with a built-in AI. It reads your actual simulation results — node voltages, currents, waveform data — and explains in plain English exactly why your circuit isn't working. Also generates full circuit theory explanations.
             </p>
-            <div style={{ marginTop: 16, display: 'inline-block', background: 'rgba(165,180,252,0.15)', border: '1px solid rgba(165,180,252,0.3)', color: '#a5b4fc', padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700 }}>Powered by Gemini 3.5</div>
+            <div style={{ marginTop: 16, display: 'inline-block', background: 'rgba(165,180,252,0.15)', border: '1px solid rgba(165,180,252,0.3)', color: '#a5b4fc', padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700 }}>Powered by Google Gemini (3.5 Flash Lite)</div>
           </div>
 
           {/* KiCad Export card */}
@@ -159,7 +167,7 @@ export default function FeaturesPage() {
             <div style={{ width: 48, height: 48, backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#fbbf24', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}><Layers size={24} /></div>
             <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>250+ Component Library</h3>
             <p style={{ color: C.textSecondary, lineHeight: 1.7 }}>
-              Resistors, capacitors, BJTs, MOSFETs, IGBTs, op-amps, logic gates, flip-flops, 555 timer, optocouplers, SCR thyristors, LDR, varistors, TVS diodes, varactors, voltage regulators (7805, 7809, AMS1117), and more — growing every week.
+              277 simulated SPICE models across 344 catalog entries — resistors, capacitors, BJTs, MOSFETs, PTM 45nm BSIM4 (LEVEL=54) &amp; 180nm BSIM3v3 (LEVEL=49), IGBTs, op-amps, logic gates, flip-flops, 555 timer, optocouplers, SCR thyristors, and voltage regulators (7805, 7809, AMS1117).
             </p>
             <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {['Basic', 'Analog', 'Digital', 'Power', 'Sensors', 'ICs'].map(cat => (
@@ -170,7 +178,7 @@ export default function FeaturesPage() {
               to="/components"
               style={{ display: 'inline-block', marginTop: 14, color: C.primary, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}
             >
-              Browse 250+ SPICE Components →
+              Browse 277+ Simulated SPICE Models →
             </Link>
           </div>
 
@@ -306,6 +314,34 @@ export default function FeaturesPage() {
             ))}
           </div>
         </div>
+
+        {/* VISIBLE AEO FAQ SECTION (SYNCED WITH FAQPAGE SCHEMA) */}
+        <section style={{ maxWidth: 900, margin: '40px auto 0' }}>
+          <h2 style={{ fontSize: '1.55rem', fontWeight: 800, marginBottom: 16, textAlign: 'center', color: C.textPrimary }}>
+            NodeSim Features — Frequently Asked Questions
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {FEATURE_FAQS.map((faq, idx) => (
+              <details
+                key={faq.question}
+                open={idx === 0}
+                style={{
+                  backgroundColor: C.bgCard,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 14,
+                  overflow: 'hidden',
+                }}
+              >
+                <summary style={{ fontWeight: 700, fontSize: 15.5, color: C.textPrimary, cursor: 'pointer', padding: '16px 20px', listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 20px 16px', fontSize: 14.5, lineHeight: 1.65, color: C.textSecondary }}>
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         {/* CTA */}
         <div style={{ textAlign: 'center', marginTop: 64 }}>

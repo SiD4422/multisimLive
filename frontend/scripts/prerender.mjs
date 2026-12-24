@@ -176,13 +176,13 @@ function writeSimulatorShell(cleanTemplate) {
   const simHead = [
     '<title>NodeSim Simulator | Free Online SPICE Circuit Simulator</title>',
     '<meta name="title" content="NodeSim Simulator | Free Online SPICE Circuit Simulator" />',
-    '<meta name="description" content="Launch the interactive NodeSim SPICE schematic editor and real-time waveform grapher directly in your browser. Analog, power, digital logic, and IC SPICE simulation with zero install." />',
+    '<meta name="description" content="Launch the interactive ngspice WebAssembly schematic editor and waveform grapher in Chrome. Analog, power, and digital SPICE free, zero login." />',
     '<meta name="robots" content="index, follow" />',
     '<link rel="canonical" href="https://www.nodesimapp.com/simulator" />',
     `<script type="application/ld+json">${simAppSchema}</script>`,
   ].join('\n    ');
 
-  const simBody = `<main style="display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;gap:14px;padding:32px 24px;background-color:#0f172a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;text-align:center">
+  const simBody = `<main id="main" style="display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;gap:14px;padding:32px 24px;background-color:#0f172a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;text-align:center">
   <h1 style="margin:0;font-size:1.75rem;font-weight:800;color:#f8fafc">Free Online SPICE Circuit Simulator — NodeSim</h1>
   <p style="margin:0;max-width:620px;font-size:0.98rem;color:#94a3b8;line-height:1.6">Client-side ngspice WebAssembly schematic editor with transient waveforms, AC Bode sweeps, noise analysis, parametric steps, LTspice .asc import, and IEEE PDF lab reports.</p>
   <p style="margin:6px 0 0;color:#10b981;font-family:ui-monospace,monospace;font-size:0.95rem">Loading SPICE Engine &amp; Editor...</p>

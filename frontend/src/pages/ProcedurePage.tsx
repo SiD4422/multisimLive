@@ -18,11 +18,26 @@ export default function ProcedurePage() {
     primaryHover: '#15803d',
     primaryLight: isDark ? 'rgba(74,222,128,0.15)' : 'rgba(22,163,74,0.1)',
   };
+  const PROCEDURE_FAQS = [
+    {
+      question: 'How long does it take to simulate my first circuit in NodeSim?',
+      answer: 'Under 60 seconds. Open /simulator in Chrome or Firefox with zero signup, place components from the left palette, connect pins by clicking nodes, ensure a Ground (0V) reference exists, and click Run Simulation.',
+    },
+    {
+      question: 'Why does SPICE simulation require a Ground node?',
+      answer: 'ngspice solves Modified Nodal Analysis (MNA) node voltages relative to a 0 V reference node. Without at least one Ground component attached, the conductance matrix is singular and cannot solve.',
+    },
+    {
+      question: 'How do I view AC Bode plots, Transient waves, or Noise spectral density?',
+      answer: 'Select Transient (.tran), AC Sweep (.ac), DC Sweep (.dc), Operating Point (.op), Spectral Noise (.noise), Parametric (.step), or Temperature (.step temp) in the analysis bar, then open the Grapher tab and drop measurement cursors.',
+    },
+  ];
+
   return (
     <>
       <SEO 
         title="How to Use NodeSim | Circuit Simulation Guide & Procedure" 
-        description="Learn how to use NodeSim to design, wire, and simulate SPICE circuits in your browser. A comprehensive step-by-step guide for students, professors, and hardware engineers."
+        description="Step-by-step NodeSim guide: build schematics, wire nodes, run ngspice Transient/AC/DC sweeps, and inspect interactive oscilloscope waveforms free in browser."
         url="https://www.nodesimapp.com/procedure"
         canonical="https://www.nodesimapp.com/procedure"
         keywords={['how to use nodesim', 'circuit simulation tutorial', 'spice simulator guide', 'online schematic capture guide', 'multisim simulation steps']}
@@ -30,6 +45,7 @@ export default function ProcedurePage() {
           { name: 'Home', path: '/' },
           { name: 'How to Use', path: '/procedure' }
         ]}
+        faqs={PROCEDURE_FAQS}
       />
       <div style={{
         minHeight: '100vh',
@@ -185,7 +201,30 @@ export default function ProcedurePage() {
           </div>
 
         </div>
-        
+
+        {/* Visible FAQ Section synced with FAQPage schema */}
+        <section style={{ marginTop: 48 }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 16, textAlign: 'center', color: C.textPrimary }}>
+            Simulation Workflow FAQ
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {PROCEDURE_FAQS.map((faq, idx) => (
+              <details
+                key={faq.question}
+                open={idx === 0}
+                style={{ backgroundColor: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 14, overflow: 'hidden' }}
+              >
+                <summary style={{ fontWeight: 700, fontSize: 15, color: C.textPrimary, cursor: 'pointer', padding: '16px 20px', listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 20px 16px', fontSize: 14.5, lineHeight: 1.65, color: C.textSecondary }}>
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
         <div style={{ textAlign: 'center', marginTop: 60 }}>
           <button 

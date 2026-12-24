@@ -4,9 +4,9 @@ import { CompareLayout, type ComparePageSpec } from '../../components/CompareLay
 const FALSTAD_SPEC: ComparePageSpec = {
   competitorName: 'Falstad',
   slug: 'falstad',
-  title: 'Falstad Circuit Simulator Alternative — Free SPICE Browser Simulator | NodeSim',
+  title: 'Falstad Alternative — Free Browser SPICE Simulator | NodeSim',
   description:
-    'Compare NodeSim vs Falstad CircuitJS. Both run free in your browser with animated current flow, but NodeSim replaces Falstad\'s simplified solver with real ngspice WASM SPICE analysis, Bode plots, and IEEE lab reports.',
+    'Compare NodeSim vs Falstad CircuitJS. Get 60 FPS animated current flow powered by real ngspice WebAssembly, AC Bode plots, and IEEE PDF reports for free.',
   h1: 'Falstad Circuit Simulator Alternative — NodeSim vs Falstad',
   updatedLabel: 'Last updated November 2026',
   introParagraph:

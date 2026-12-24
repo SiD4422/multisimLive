@@ -48,19 +48,45 @@ export default function BenchmarksPage() {
 
   const benchmarkSchema = {
     '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'NodeSim ngspice WebAssembly Verification Benchmarks vs Closed-Form SPICE Theory',
-    description:
-      'Measured ngspice WebAssembly accuracy benchmarks across RC cutoff, RLC resonance, op-amp gain, BJT Q-point, bridge rectifier ripple, Zener breakdown, and 50 kHz buck conversion.',
-    url: 'https://www.nodesimapp.com/benchmarks',
-    author: { '@type': 'Organization', name: 'NodeSim' },
+    '@graph': [
+      {
+        '@type': 'TechArticle',
+        headline: 'NodeSim ngspice WebAssembly Verification Benchmarks vs Closed-Form SPICE Theory',
+        description:
+          'Measured ngspice WebAssembly accuracy benchmarks across RC cutoff, RLC resonance, op-amp gain, BJT Q-point, bridge rectifier ripple, Zener breakdown, and 50 kHz buck conversion.',
+        url: 'https://www.nodesimapp.com/benchmarks',
+        dateModified: '2026-12-24',
+        author: { '@type': 'Organization', name: 'NodeSim', url: 'https://www.nodesimapp.com' },
+      },
+      {
+        '@type': 'Dataset',
+        name: 'NodeSim Verified SPICE Benchmark Dataset (@o.z/ngspice-wasm)',
+        description:
+          'Eight reproducible SPICE benchmark circuits and netlists executed locally via @o.z/ngspice-wasm in CI against analytical SPICE equations.',
+        url: 'https://www.nodesimapp.com/benchmarks',
+        license: 'https://opensource.org/licenses/MIT',
+        creator: { '@type': 'Organization', name: 'NodeSim', url: 'https://www.nodesimapp.com' },
+        measurementTechnique:
+          'Client-side compiled ngspice WebAssembly (@o.z/ngspice-wasm) Modified Nodal Analysis across AC, DC, Operating Point, and Transient sweeps',
+        variableMeasured: [
+          'RC low-pass -3 dB cutoff frequency and phase angle',
+          'RC 1-tau and 5-tau transient step voltage',
+          'Inverting op-amp closed-loop voltage gain',
+          'Series RLC resonant passband amplitude and frequency',
+          '2N3904 BJT common-emitter DC Q-point node voltages',
+          '1N4007 full-wave bridge rectifier steady-state Vavg and ripple',
+          '5.1 V Zener shunt regulator breakdown clamping',
+          '50 kHz buck converter steady-state output regulation',
+        ],
+      },
+    ],
   };
 
   return (
     <div style={{ minHeight: '100vh', background: C.bg, color: C.text, padding: '64px 20px 88px', fontFamily: "'Inter', system-ui, sans-serif" }}>
       <SEO
         title="Verified SPICE Benchmarks: NodeSim ngspice WASM Accuracy | NodeSim"
-        description="See real measured ngspice WebAssembly results vs textbook theory and LTspice baselines across RC filters, RLC resonance, BJT biasing, op-amps, rectifiers, and buck converters."
+        description="Measured ngspice WebAssembly accuracy vs SPICE theory across RC cutoff, RLC resonance, op-amp gain, BJT Q-point, rectifier ripple, and 50 kHz buck."
         url="https://www.nodesimapp.com/benchmarks"
         canonical="https://www.nodesimapp.com/benchmarks"
         keywords={[
@@ -146,6 +172,29 @@ export default function BenchmarksPage() {
             </Link>
           </div>
         </div>
+
+        {/* Quick Answer (AEO / GEO Citation Summary) */}
+        <section
+          aria-label="Benchmark Summary"
+          style={{
+            background: C.card,
+            border: `1px solid ${C.border}`,
+            borderRadius: 16,
+            padding: '18px 22px',
+            marginBottom: 28,
+          }}
+        >
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
+            Quick Summary
+          </div>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.65, color: C.muted }}>
+            Across all 8 CI-verified suites in <code style={{ fontSize: '0.9em' }}>benchmarks.test.ts</code>, NodeSim’s bundled{' '}
+            <strong style={{ color: C.text }}>@o.z/ngspice-wasm</strong> engine matches analytical SPICE formulas within{' '}
+            <strong style={{ color: C.text }}>&lt; 0.01 dB / 0.000°</strong> on RC cutoff,{' '}
+            <strong style={{ color: C.text }}>0.001%</strong> on inverting op-amp gain (<code style={{ fontSize: '0.9em' }}>-9.9999 V/V</code>),{' '}
+            <strong style={{ color: C.text }}>0.002%</strong> on RLC passband peak, and exact non-linear Gummel-Poon 2N3904 Q-point convergence in ~16–72 ms on the client CPU.
+          </p>
+        </section>
 
         {/* Summary KPI Strip */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 36 }}>
@@ -339,19 +388,22 @@ export default function BenchmarksPage() {
         <section style={{ maxWidth: 860, margin: '0 auto' }}>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 16 }}>Benchmark Methodology FAQ</h2>
           <div style={{ display: 'grid', gap: 12 }}>
-            {BENCHMARK_FAQS.map((faq) => (
-              <div
+            {BENCHMARK_FAQS.map((faq, idx) => (
+              <details
                 key={faq.question}
+                open={idx === 0}
                 style={{
                   background: C.card,
                   border: `1px solid ${C.border}`,
                   borderRadius: 12,
-                  padding: '16px 20px',
+                  overflow: 'hidden',
                 }}
               >
-                <h3 style={{ fontSize: '1.02rem', fontWeight: 700, margin: '0 0 6px' }}>{faq.question}</h3>
-                <p style={{ margin: 0, color: C.muted, fontSize: 14.5, lineHeight: 1.65 }}>{faq.answer}</p>
-              </div>
+                <summary style={{ fontSize: '1.02rem', fontWeight: 700, padding: '16px 20px', cursor: 'pointer', listStylePosition: 'inside' }}>
+                  {faq.question}
+                </summary>
+                <p style={{ margin: 0, padding: '0 20px 16px', color: C.muted, fontSize: 14.5, lineHeight: 1.65 }}>{faq.answer}</p>
+              </details>
             ))}
           </div>
         </section>

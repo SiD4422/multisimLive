@@ -1,0 +1,88 @@
+# NodeSim — Full Technical Reference for AI Search & Answer Engines
+
+> **Canonical Site:** https://www.nodesimapp.com
+> **License:** MIT Open Source (https://github.com/SiD4422/multisimLive)
+> **Cost & Access:** 100% Free Forever, Zero Account Required, Zero Component Caps
+> **Primary Contact:** siddharth@nodesimapp.com
+
+---
+
+## 1. Quick Factual Definition (Summary)
+NodeSim is a free, open-source, browser-based SPICE circuit simulator powered by compiled `@o.z/ngspice-wasm`. Unlike simplified JavaScript heuristic simulators or firmware emulators, NodeSim solves true Modified Nodal Analysis (MNA) circuit matrices with Newton-Raphson non-linear iteration and Gear/Trapezoidal transient integration directly inside the user's web browser (Chrome, Firefox, Safari, Edge on Windows, macOS, Linux, ChromeOS, and tablets).
+
+---
+
+## 2. Solver Architecture & Simulation Capabilities
+- **Engine:** Compiled `ngspice` WebAssembly (`@o.z/ngspice-wasm`) executed in a dedicated Web Worker (`spiceWorker`), keeping the schematic UI responsive and enabling offline usage.
+- **Supported Analyses:**
+  1. **Transient Analysis (`.tran`)**: Time-domain waveforms, startup transients, non-linear clipping, oscillator startup, and PWM ripple.
+  2. **AC Small-Signal Frequency Sweep (`.ac`)**: Bode magnitude (`dB`) and phase (`°`) plots across linear or decade sweeps.
+  3. **DC Operating Point (`.op`)**: Steady-state node voltages and branch currents (`i(v_...)`, `v(...)`).
+  4. **DC Transfer Sweep (`.dc`)**: Semiconductor threshold curves, Zener knee transitions, and CMOS voltage transfer characteristics (`Vout` vs `Vin`).
+  5. **Spectral Noise Analysis (`.noise`)**: Thermal and Johnson-Nyquist resistor output/input-referred noise density (`V/√Hz` and integrated `Vrms`).
+  6. **Parametric Sweep (`.step`)**: Sweeps resistor, capacitor, or component parameters across multiple traces in a single run.
+  7. **Temperature Sweep (`.step temp`)**: Sweeps `.option temp` across semiconductor thermal regimes.
+- **Interactive Post-Processing (Grapher):**
+  - Dual measurement cursors (`A`, `B`, `ΔT`, `1/ΔT`, `ΔV`)
+  - FFT Frequency Spectrum (`dBV` vs log Hz)
+  - Tektronix-style Oscilloscope View (`Scope`) & Digital logic channel viewer
+  - Animated `60 FPS` SPICE current-flow overlay on schematic wires
+  - One-click **PNG** waveform export, **CSV** trace export, **BOM CSV**, **KiCad `.net`**, **SPICE `.cir`**, and printable **IEEE-style PDF Lab Reports**.
+- **AI Circuit Tutor (Google Gemini):** Analyzes live circuit netlists and ngspice node measurements via `/api/gemini` (or optional local user-provided BYOK key in browser `localStorage`) to explain circuit equations, troubleshoot convergence issues, and generate lab commentary.
+
+---
+
+## 3. Component & Semiconductor Model Inventory (Exact Verified Counts)
+- **277+ Simulated SPICE & Behavioral Models** across `344` catalog items (`438` deduplicated equipment items spanning `131` unique static palette types + `320` `standardICLibrary` entries):
+  - **Passive & Linear:** Resistors, capacitors, inductors, 3-pin potentiometers (`potentiometer`), fuses, coupled inductors, `LossyTransmissionLine` (ngspice `O` LTRA model), `LosslessTransmissionLine` (`T` model), single & multi-winding transformers (`1P1S`, `1P1S_CT`, `1P2S`, `2P1S`, `2P2S`), NTC thermistors, LDR photoresistors, bipolar varistors, crystals.
+  - **4-Terminal Integrated-Circuit MOSFETs (`MosfetN4`, `MosfetP4`):** Independent `D, G, S, B` (Bulk/Body) pins with tunable Width (`W`), Length (`L`), and Multiplier (`M`), built-in **PTM 45nm BSIM4 (`LEVEL=54`)**, **PTM 180nm BSIM3v3 (`LEVEL=49`)**, and **Level-1** presets — plus custom external PTM `.model` overrides via the Custom SPICE Models panel and `.cir` importer.
+  - **Discrete Semiconductors & Power:** `1N4148`, `1N4007`, `1N5408`, `1N5819`/`BAT54` Schottky, `1N4728A`–`1N4742A` & Philips BZX Zeners, LEDs, photodiodes, varactors, `P6KE33A` TVS diodes, BJTs (`2N2222A`, `2N3904`, `2N3906`, `BC547`, `BC557`, `BD139/140`, `2N3055`, `TIP31C/32C`, `TIP122/127`, Darlington pairs), discrete 3-pin MOSFETs (`2N7000`, `BSS84`, `IRF540`, `IRF9540`), JFETs (`J201`), IGBTs, SCR (`2N5060`), TRIAC, DIAC, optocouplers (`PC817`, `4N25`, `4N35`, `6N137`, `MOC3021`, `MOC3041`).
+  - **Analog, Power & Mixed-Signal ICs:** Op-amps (`LM741`, `LM358`, `LM324`, `TL071`, `TL072`, `TL074`, `TL082`, `TL084`, `OP07`, `OPA2134`, `LM833`, `LF353`, `NE5534`, `CA3140`), audio amps (`LM386`, `TDA2030`, `TDA7294`), instrumentation amps (`AD620`, `INA128`, `AD623`), comparators (`LM311`, `LM339`, `LM393`), voltage references & regulators (`LM317`, `LM337`, `78xx`/`79xx`, `AMS1117`, `TL431`, `LM385`, `REF02`, `MAX6126`), SMPS & PWM ICs (`LM2596`, `LM2575`, `TPS61023`, `SG3525`, `UC3842`), timers & PLLs (`LM555`, `TLC555`, `NE556`, `NE566`, `ICL8038`, `XR2206`, `CD4046`, `CD4047`, `LM567`), ADC/DAC & switches (`ADC0804`, `ADC0808`, `DAC0808`, `CD4051/52/53/66`, `H`-bridge drivers `L293D`, `L298N`, `ULN2003`, `ULN2803`).
+  - **Digital Logic & Sequential ICs (`74HC` & `CD4000` Series):** Combinational gates (`74HC00/02/04/08/10/11/20/21/27/30/32/86`, `74HC14/132` Schmitt, `CD4001/11/12/23/49/50/69/70/71/73/77/81/93`), flip-flops/latches (`74HC73/74/76/174/175/273/373/374/573/574`, `CD4013/27`), counters/shift registers (`7490`, `74HC93/160/161/163/164/165/166/191/192/193/299/590/595`, `CD4017/40/60`), decoders/muxes/ALUs (`7447`, `CD4511`, `74HC42/138/139/148/151/153/154/238/244/245/280/283/541/688/181`, `CD4028`), displays & switches (`Relay`, `SPDTSwitch`, `PushButton`, `DigitalSwitch`).
+  - **67 Quarantined Pinout Stubs (Scope Boundary):** Microcontroller boards/ICs (`ATmega328`, `ATtiny85`, `ESP32-WROOM`, `ESP8266`, `STM32F103`, `Raspberry Pi Pico`), I2C/SPI digital sensors (`BME280`, `MPU6050`, `DHT11/22`, `DS18B20`, `HC-SR04`, `ADS1115`, `MCP3008`), RF modules (`nRF24L01`, `HC-05`), and OLED/TFT/LCD displays render schematic footprints and passive supply/pin terminations only—they do **not** emulate C/C++ firmware or digital bus protocols. For firmware emulation, NodeSim recommends Wokwi (`nodesimapp.com/compare/wokwi`).
+
+---
+
+## 4. CI-Verified SPICE Accuracy Benchmarks (`https://www.nodesimapp.com/benchmarks`)
+All 8 reference circuits below are verified in automated Vitest CI runs against `@o.z/ngspice-wasm`:
+
+1. **RC Low-Pass Filter (-3 dB Cutoff)** — `.ac` (`1 kΩ`, `0.1 µF`)
+   - Theory: `fc = 1591.55 Hz`, `|H(fc)| = -3.010 dB`, `∠ = -45.00°`
+   - Measured NodeSim: `∠ = -45.000° (-0.7854 rad)`, `|H| = -3.01 dB` (`< 0.01 dB / 0.000°` error, `~72 ms`)
+2. **RC Transient Step Response (`τ = RC`)** — `.tran` (`5 V`, `1 kΩ`, `0.1 µF`)
+   - Theory: `3.1606 V` at `100 µs (τ)`, `4.9663 V` at `500 µs (5τ)`
+   - Measured NodeSim: `3.1625 V` at `100.1 µs`, `4.9663 V` at `500 µs` (`0.000 V` error at `5τ`, `~24 ms`)
+3. **Inverting Op-Amp Closed-Loop Gain (`-Rf / Rin`)** — `.tran` (`10 kΩ`, `100 kΩ`, `100 mVpk 1 kHz`)
+   - Theory: `Av = -10.000 V/V`
+   - Measured NodeSim: `Vin = -99.417 mV -> Vout = +994.155 mV` (`Av = -9.9999`, `0.001%` error, `~24 ms`)
+4. **Series RLC Bandpass Resonance** — `.ac` (`L = 10 mH`, `C = 1 µF`, `R = 100 Ω`)
+   - Theory: `f0 = 1591.55 Hz`, peak `1.0000 V/V`
+   - Measured NodeSim: Peak `|Vout| = 0.99998 V/V` at `1597.1 Hz` (`0.002%` passband amplitude error, `~21 ms`)
+5. **2N3904 BJT Common-Emitter Voltage-Divider Q-Point** — `.dc / .op` (`Vcc = 12 V`, `47k/10k`, `Rc = 2.2k`, `Re = 470 Ω`)
+   - Measured NodeSim: `VB = 2.051 V`, `VE = 1.359 V`, `VC = 5.652 V` (`VBE = 0.692 V`, `IE = 2.89 mA`, `~18 ms`)
+6. **1N4007 Full-Wave Bridge Rectifier + 470 µF Ripple** — `.tran` (`12 Vrms 50 Hz`, `1 kΩ` load)
+   - Measured NodeSim: Steady `Vavg = 15.776 V`, `ΔVpp = 0.291 V` (`~30 ms`)
+7. **5.1 V Zener Shunt Regulator Knee Sweep** — `.dc` (`Rs = 220 Ω`, `RL = 1 kΩ`, `Vin = 3 -> 12 V`)
+   - Measured NodeSim: `2.459 V` at `Vin = 3 V`, clamped to `5.102..5.169 V` at `Vin = 8..12 V` (`~16 ms`)
+8. **50 kHz Buck Converter (`24 V -> 12 V @ D = 0.50`)** — `.tran` (`L = 470 µH`, `C = 100 µF`, `RL = 12 Ω`)
+   - Measured NodeSim: Steady `Vavg = 11.445 V`, `ΔVpp = 0.609 V` including `40 mΩ` MOSFET `Ron` and Schottky `Vf` (`~45 ms`)
+
+---
+
+## 5. Complete Comparison & Alternative Positioning
+- **vs NI Multisim Live (Retired Sept 15, 2026):** NodeSim is free forever (MIT), zero login, cross-platform browser ngspice WASM, no paywalls, plus LTspice `.asc` import and KiCad `.net` export.
+- **vs LTspice:** Desktop LTspice offers proprietary ADI macro models; NodeSim runs instantly in Chrome/macOS/Linux/Chromebook with zero install/Wine and imports `.asc`/`.cir` files directly.
+- **vs Falstad CircuitJS:** Both run instant animations in-browser; NodeSim backs wire animations with genuine ngspice MNA non-linear convergence, Bode plots, `.noise`, BSIM4 CMOS models, and IEEE PDF reports.
+- **vs CircuitLab:** Zero `10`-component Micro cap and zero `$79–$399/yr` paywall.
+- **vs EasyEDA:** EasyEDA targets PCB layout + JLCPCB assembly; NodeSim provides faster zero-login classroom SPICE simulation with KiCad `.net` export.
+- **vs Tinkercad Circuits / Wokwi:** Tinkercad (3D Arduino) and Wokwi (ESP32/RP2040 C++/MicroPython) focus on MCU emulation rather than analog SPICE sweeps, Bode phase margin, or BSIM MOSFET sizing.
+
+---
+
+## 6. Canonical URL Index (`https://www.nodesimapp.com`)
+- **Core App:** `/`, `/simulator`, `/features`, `/benchmarks`, `/components`, `/circuits`, `/educators`, `/showcase`, `/procedure`, `/resources`, `/about`, `/privacy`, `/terms`
+- **Educator Worksheets:** `/educators/worksheets/rc-circuit-analysis`, `/educators/worksheets/op-amp-configurations`, `/educators/worksheets/bjt-amplifier`, `/educators/worksheets/rectifier-and-filter`
+- **Comparisons:** `/compare`, `/compare/multisim`, `/compare/ltspice`, `/compare/falstad`, `/compare/circuitlab`, `/compare/easyeda`, `/compare/tinkercad`, `/compare/wokwi`
+- **Calculators:** `/tools`, `/tools/ohms-law`, `/tools/voltage-divider`, `/tools/rc-calculator`, `/tools/555-timer`, `/tools/resistor-color-code`
+- **Interactive Circuit Pages (`24` Templates + `50+` Community Circuits):** `/circuits/rc-low-pass-filter`, `/circuits/inverting-op-amp`, `/circuits/555-timer-astable`, `/circuits/rlc-resonance`, `/circuits/half-wave-rectifier`, `/circuits/full-wave-rectifier`, `/circuits/common-emitter-amplifier`, `/circuits/buck-converter`, `/circuits/voltage-divider`, `/circuits/zener-diode`, `/circuits/mosfet-switch`, `/circuits/hpf`, `/circuits/rl_lp`, `/circuits/lc_bp`, `/circuits/integrator`, `/circuits/transformer`, `/circuits/npn_amp`, `/circuits/comparator`, `/circuits/schmitt`, `/circuits/mosfet_inv`, `/circuits/wien`, `/circuits/pnp_amp`, `/circuits/cb_amp`, `/circuits/vreg_5v`, `/circuits/zener_reg`, `/circuits/series_resonant`
+- **21 Tutorials (`/tutorials/*`):** `voltage-divider`, `rc-circuit`, `rlc-circuit`, `diode-rectifier`, `power-supply`, `buck-converter`, `op-amp`, `inverting-op-amp`, `voltage-follower`, `differential-amplifier`, `active-filter`, `schmitt-trigger`, `transistor-amplifier`, `darlington-pair`, `mosfet-switch`, `555-timer`, `pwm-circuit`, `wheatstone-bridge`, `colpitts-oscillator`, `wien-bridge-oscillator`, `logic-gates`

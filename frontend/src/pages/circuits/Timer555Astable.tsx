@@ -23,7 +23,7 @@ export default function Timer555Astable() {
     <div style={{ padding: '3rem 2rem', maxWidth: '840px', margin: '0 auto', color: c.pageText, lineHeight: 1.8, fontFamily: 'Inter, system-ui, sans-serif' }}>
       <SEO
         title="555 Timer Astable Circuit Simulator Online | NodeSim"
-        description="Simulate a 555 timer astable oscillator online. Calculate frequency with f = 1.44/((R1+2R2)×C), adjust duty cycle, visualize square waves — free SPICE simulator."
+        description="Simulate a 555 timer astable oscillator online. Calculate f = 1.44/((R1+2R2)×C), tune duty cycle, and plot square-wave timing in NodeSim SPICE."
         url="https://www.nodesimapp.com/circuits/555-timer-astable"
       />
 
