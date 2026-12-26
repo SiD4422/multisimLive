@@ -8,7 +8,7 @@
 
 **NodeSim** runs real **`ngspice` WebAssembly** SPICE circuit simulation directly inside Chrome, Firefox, Edge, and Safari — built as an MIT-licensed, zero-install successor to retired NI Multisim Live for students, hobbyists, and engineers on Windows, macOS, Linux, and Chromebooks.
 
-**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks)** · **[LTspice Online Alternative](https://www.nodesimapp.com/compare/ltspice)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[For Educators](https://www.nodesimapp.com/educators)** · **[277+ Simulated Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)**
+**[Open Live Simulator (Zero Signup)](https://www.nodesimapp.com/simulator)** · **[Verified SPICE Benchmarks](https://www.nodesimapp.com/benchmarks)** · **[Compare vs Multisim](https://www.nodesimapp.com/compare/multisim)** · **[Compare vs LTspice](https://www.nodesimapp.com/compare/ltspice)** · **[Compare vs Falstad](https://www.nodesimapp.com/compare/falstad)** · **[For Educators](https://www.nodesimapp.com/educators)** · **[277+ Simulated Models](https://www.nodesimapp.com/components)** · **[Ready Circuits](https://www.nodesimapp.com/circuits)** · **[21 Tutorials](https://www.nodesimapp.com/tutorials)** · **[Free Calculators](https://www.nodesimapp.com/tools)**
 
 <table>
   <tr>
@@ -16,7 +16,7 @@
       <a href="https://www.nodesimapp.com/simulator">
         <img src="frontend/public/docs/step2_canvas.png" alt="NodeSim Schematic Capture Canvas" width="100%" />
       </a>
-      <sub><b>Interactive Schematic Canvas &amp; 250+ SPICE Models</b></sub>
+      <sub><b>Interactive Schematic Canvas &amp; 277+ Verified SPICE Models</b></sub>
     </td>
     <td align="center" width="50%">
       <a href="https://www.nodesimapp.com/simulator">
@@ -51,7 +51,7 @@
 - **LTspice `.asc`, raw `.cir` & custom `.lib` import** — Open LTspice `.asc` schematics, import SPICE `.cir`/`.sp`/`.net` netlists, paste vendor `.subckt` models, or export to KiCad `.net`
 - **Cloud saves & zero-login URL sharing** — Compressed `#circuit=` URL links that open immediately without an account, 8-character `/c/<id>` short links, 54+ SPICE-verified starter templates, and optional Firebase Auth cloud sync
 - **AI circuit debugger & academic exports** — Gemini-powered netlist diagnosis (`AiExplainerPanel`) and IEEE-style A4 PDF lab reports (`LabReportModal`), alongside printable ECE worksheets and electronics calculators
-- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **434 automated tests** (`ngspice-wasm` real solver checks)
+- **100% Free & Open Source** — Forever free under MIT with zero paywalls, zero signup gates, and verified in CI by **497 automated tests across 38 suites** (`ngspice-wasm` real solver checks)
 
 ---
 
@@ -70,6 +70,18 @@ Executed directly in CI ([`benchmarks.test.ts`](frontend/src/utils/__tests__/ben
 | 50 kHz Buck Converter (`24 V -> D=0.5`) | `.tran` | Ideal `12.0 V` (`~11.4–11.7 V` w/ loss) | `Vavg = 11.445 V`, `ΔVpp = 0.609 V` |
 
 See interactive `.cir` decks and live circuits at **[nodesimapp.com/benchmarks](https://www.nodesimapp.com/benchmarks)**.
+
+---
+
+## Documentation, Simulators & Learning Resources
+
+| Resource Area | Direct Links |
+|---|---|
+| **Quick Start & Tools** | [How to Use NodeSim](https://www.nodesimapp.com/procedure) · [Free Engineering Calculators](https://www.nodesimapp.com/tools) ([Ohm's Law](https://www.nodesimapp.com/tools/ohms-law), [Voltage Divider](https://www.nodesimapp.com/tools/voltage-divider), [RC Filter](https://www.nodesimapp.com/tools/rc-calculator), [555 Timer](https://www.nodesimapp.com/tools/555-timer)) · [Circuit Components Catalog](https://www.nodesimapp.com/components) |
+| **Simulator Comparisons** | [Overview](https://www.nodesimapp.com/compare) · [vs NI Multisim Live](https://www.nodesimapp.com/compare/multisim) · [vs LTspice](https://www.nodesimapp.com/compare/ltspice) · [vs Falstad CircuitJS](https://www.nodesimapp.com/compare/falstad) · [vs CircuitLab](https://www.nodesimapp.com/compare/circuitlab) · [vs EasyEDA](https://www.nodesimapp.com/compare/easyeda) · [vs Tinkercad](https://www.nodesimapp.com/compare/tinkercad) · [vs Wokwi](https://www.nodesimapp.com/compare/wokwi) |
+| **Interactive Circuit Labs** | [RC Low-Pass Filter](https://www.nodesimapp.com/circuits/rc-low-pass-filter) · [Inverting Op-Amp](https://www.nodesimapp.com/circuits/inverting-op-amp) · [Half-Wave Rectifier](https://www.nodesimapp.com/circuits/half-wave-rectifier) · [Full-Wave Bridge Rectifier](https://www.nodesimapp.com/circuits/full-wave-rectifier) · [555 Timer Astable](https://www.nodesimapp.com/circuits/555-timer-astable) · [50 kHz Buck Converter](https://www.nodesimapp.com/circuits/buck-converter) · [All Templates](https://www.nodesimapp.com/circuits) |
+| **ECE / EEE Tutorials** | [All 21 SPICE Guides](https://www.nodesimapp.com/tutorials) · [Op-Amp Basics](https://www.nodesimapp.com/tutorials/op-amp) · [Diode Rectifier](https://www.nodesimapp.com/tutorials/diode-rectifier) · [RC Circuit](https://www.nodesimapp.com/tutorials/rc-circuit) · [Schmitt Trigger](https://www.nodesimapp.com/tutorials/schmitt-trigger) · [Colpitts Oscillator](https://www.nodesimapp.com/tutorials/colpitts-oscillator) |
+| **Faculty & AI / LLM Index** | [Educators Hub & Lab Worksheets](https://www.nodesimapp.com/educators) · [`llms.txt`](https://www.nodesimapp.com/llms.txt) · [`llms-full.txt`](https://www.nodesimapp.com/llms-full.txt) · [`sitemap.xml`](https://www.nodesimapp.com/sitemap.xml) |
 
 ---
 
@@ -144,7 +156,7 @@ npm run test:watch # watch mode
 
 ```bash
 npm run build      # production build to dist/
-npm run build:seo  # full build + 89-route React SSR static prerendering
+npm run build:seo  # full build + 90-route React SSR static prerendering
 npm run preview    # preview the production build
 ```
 
@@ -200,7 +212,7 @@ multisimLive/
 │   │       ├── spiceEngine.ts
 │   │       └── spiceWorker.ts
 │   ├── scripts/
-│   │   └── prerender.mjs          # Build-time 89-route SSR HTML generator
+│   │   └── prerender.mjs          # Build-time 90-route SSR HTML generator
 │   ├── .env.example
 │   └── vercel.json
 └── LICENSE
