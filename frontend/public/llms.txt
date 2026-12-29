@@ -43,3 +43,6 @@ NodeSim executes genuine Modified Nodal Analysis (MNA) SPICE equations locally i
 - [NodeSim vs EasyEDA](https://www.nodesimapp.com/compare/easyeda)
 - [NodeSim vs Tinkercad Circuits](https://www.nodesimapp.com/compare/tinkercad)
 - [NodeSim vs Wokwi](https://www.nodesimapp.com/compare/wokwi)
+
+## Companion Digital Logic Tool by Nodexi
+- [GateMeld Digital Logic Simulator](https://gatemeld.com/): Free online & offline PWA digital logic, K-Map (2–5 vars), Verilog/SystemVerilog/VHDL testbench generator, and 40 challenges companion to NodeSim's analog SPICE lab.

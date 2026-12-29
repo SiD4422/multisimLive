@@ -83,6 +83,11 @@ export function SiteFooter() {
                 YouTube
               </a>
             </li>
+            <li>
+              <a href="https://gatemeld.com" target="_blank" rel="noopener noreferrer">
+                GateMeld (Digital Logic)
+              </a>
+            </li>
           </ul>
 
           <p>© {new Date().getFullYear()} NodeSim. Open source under the MIT License.</p>

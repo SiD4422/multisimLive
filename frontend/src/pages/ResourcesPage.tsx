@@ -157,6 +157,40 @@ export default function ResourcesPage() {
           </div>
         </section>
 
+        {/* SECTION: Companion Digital Logic Tool */}
+        <div style={{
+          backgroundColor: C.bgCard, borderRadius: 24, padding: '32px 40px',
+          border: `1px solid ${C.border}`, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)',
+          marginBottom: 40, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px',
+        }}>
+          <div style={{ maxWidth: 680 }}>
+            <h2 style={{ fontSize: '1.6rem', margin: '0 0 10px', color: C.textPrimary }}>
+              Need Digital Logic, K-Maps, or Verilog Testbenches?
+            </h2>
+            <p style={{ margin: 0, color: C.textSecondary, fontSize: '1rem', lineHeight: 1.6 }}>
+              NodeSim focuses on analog SPICE circuit simulation (<code>ngspice</code> WASM). For pure combinational/sequential digital logic, Custom ICs, 2–5 variable Karnaugh Maps, 40 automated labs, and Verilog/VHDL testbenches, use Nodexi&apos;s free companion tool <strong>GateMeld</strong>.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+            <a
+              href="https://gatemeld.com/simulator"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ backgroundColor: '#2563EB', color: '#fff', padding: '12px 20px', borderRadius: 12, fontWeight: 700, textDecoration: 'none', fontSize: '0.95rem' }}
+            >
+              Open GateMeld Studio →
+            </a>
+            <a
+              href="https://gatemeld.com/kmap"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ backgroundColor: C.bgSubCard, color: C.textPrimary, padding: '12px 18px', borderRadius: 12, fontWeight: 600, textDecoration: 'none', fontSize: '0.95rem', border: `1px solid ${C.border}` }}
+            >
+              K-Map Solver →
+            </a>
+          </div>
+        </div>
+
         {/* CTA */}
         <div style={{ textAlign: 'center', marginTop: 60 }}>
           <button 

@@ -117,6 +117,10 @@ Browser
 
 ---
 
+## Companion Digital Logic Tool
+
+Need gate-level digital design, 2–5 variable Karnaugh Maps, Custom IC subcircuits, 40 logic challenges, or automatic Verilog/SystemVerilog/VHDL testbenches? Explore Nodexi's companion offline PWA **[GateMeld (gatemeld.com)](https://gatemeld.com/)** ([Repository](https://github.com/SiD4422/gatemeld)).
+
 ## Local Development
 
 ### Prerequisites
