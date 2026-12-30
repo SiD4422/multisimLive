@@ -369,4 +369,35 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       }
     });
   });
+
+  describe('Clarity Dec 30 UX & array/scale safety hardening', () => {
+    it('guards FFT against NaN time bounds, non-finite samples, and oversized lengths', async () => {
+      const { computeFFT } = await import('../fftAnalyzer');
+      expect(computeFFT([NaN, 1, 2, 3], [0, 1, 0, -1])).toEqual([]);
+      expect(computeFFT([0, 0.001, 0.002, 0.003], [0, NaN, 1, Infinity]).every((b) => Number.isFinite(b.frequency) && Number.isFinite(b.db))).toBe(true);
+      expect(computeFFT([0, 0.001, 0.002, 0.003], [0, 1, 0, -1], 0)).toEqual(computeFFT([0, 0.001, 0.002, 0.003], [0, 1, 0, -1], 512));
+    });
+
+    it('removes tap-through overlay traps, makes time readout interactive, and preloads Simulator on hover', () => {
+      const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
+      expect(editorSrc).toContain('Tap canvas to place');
+      expect(editorSrc).toContain("pointerEvents: 'auto'");
+      const tapBannerIdx = editorSrc.indexOf('Mobile Tap-to-Place Guidance Banner');
+      expect(editorSrc.slice(tapBannerIdx, tapBannerIdx + 420)).toContain("pointerEvents: 'none'");
+
+      const controlsSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SimulationControls.tsx'), 'utf8');
+      expect(controlsSrc).toContain('title="Configure transient stop time and step size"');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      expect(simSrc).toContain('aria-disabled={isSimulating || undefined}');
+
+      const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/LandingInteractiveDemo.tsx'), 'utf8');
+      expect(demoSrc).toContain('preloadSimulator');
+      expect(demoSrc).toContain('<button\n              type="button"\n              className="sim-canvas-body"');
+
+      const landingSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/LandingPage.tsx'), 'utf8');
+      expect(landingSrc).toContain('to="/tutorials"');
+      expect(landingSrc).toContain('to="/benchmarks"');
+    });
+  });
 });

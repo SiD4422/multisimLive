@@ -206,9 +206,17 @@ function BodePlot({
 
   const minus3DbLine = useMemo(() => {
     if (dbTraces.length === 0) return null;
-    const allDbVals = data.flatMap((row) => dbTraces.map((t) => row[t] ?? -Infinity)).filter(Number.isFinite);
-    if (allDbVals.length === 0) return null;
-    return { y: Math.max(...allDbVals) - 3, label: '-3dB', color: '#f59e0b' };
+    let peakDb = -Infinity;
+    for (const row of data) {
+      for (const t of dbTraces) {
+        const v = row[t];
+        if (typeof v === 'number' && Number.isFinite(v) && v > peakDb) {
+          peakDb = v;
+        }
+      }
+    }
+    if (!Number.isFinite(peakDb)) return null;
+    return { y: peakDb - 3, label: '-3dB', color: '#f59e0b' };
   }, [data, dbTraces]);
 
   const dbSeries = buildSweepAndGhostSeries({
@@ -783,10 +791,22 @@ export default function Grapher() {
     setAiAnalysis(null);
     try {
       const traceSummaries = traces.map((trace) => {
-        const vals = formattedData.map((r) => r[trace] as number).filter((v) => typeof v === 'number' && !isNaN(v));
-        if (!vals.length) return `${trace}: no data`;
-        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-        return `${trace}: min=${Math.min(...vals).toFixed(4)}, max=${Math.max(...vals).toFixed(4)}, mean=${mean.toFixed(4)}`;
+        let minVal = Infinity;
+        let maxVal = -Infinity;
+        let sumVal = 0;
+        let count = 0;
+        for (const r of formattedData) {
+          const v = r[trace];
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            if (v < minVal) minVal = v;
+            if (v > maxVal) maxVal = v;
+            sumVal += v;
+            count++;
+          }
+        }
+        if (count === 0) return `${trace}: no data`;
+        const mean = sumVal / count;
+        return `${trace}: min=${minVal.toFixed(4)}, max=${maxVal.toFixed(4)}, mean=${mean.toFixed(4)}`;
       });
       const xKey = plotType === 'ac' ? 'frequency' : plotType === 'dc' ? sweepKey : 'time';
       const xVals = formattedData.map((r) => r[xKey] as number).filter((v) => typeof v === 'number');

@@ -1791,6 +1791,7 @@ export default function SchematicEditor() {
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 95,
+              pointerEvents: 'none',
               display: 'flex',
               alignItems: 'center',
               gap: 10,
@@ -1818,6 +1819,7 @@ export default function SchematicEditor() {
                 borderRadius: 999,
                 padding: '2px 8px',
                 cursor: 'pointer',
+                pointerEvents: 'auto',
                 fontSize: 11,
                 fontWeight: 700,
               }}
@@ -1837,6 +1839,7 @@ export default function SchematicEditor() {
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 95,
+              pointerEvents: 'none',
               display: 'flex',
               alignItems: 'center',
               gap: 10,
@@ -1863,6 +1866,7 @@ export default function SchematicEditor() {
                 borderRadius: 999,
                 padding: '2px 8px',
                 cursor: 'pointer',
+                pointerEvents: 'auto',
                 fontSize: 11,
                 fontWeight: 700,
               }}

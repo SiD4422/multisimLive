@@ -197,6 +197,10 @@ export default function LandingInteractiveDemo() {
     window.setTimeout(() => setIsSimPulse(false), 380);
   };
 
+  const preloadSimulator = () => {
+    void import('../pages/Simulator');
+  };
+
   const handleOpenInSimulator = () => {
     let base: CircuitSnapshot;
     if (preset === 'rc') {
@@ -253,6 +257,9 @@ export default function LandingInteractiveDemo() {
         </button>
         <button
           type="button"
+          onMouseEnter={preloadSimulator}
+          onFocus={preloadSimulator}
+          onTouchStart={preloadSimulator}
           onClick={handleOpenInSimulator}
           style={{
             background: 'rgba(255,255,255,0.09)',
@@ -358,19 +365,15 @@ export default function LandingInteractiveDemo() {
               </div>
               <span style={{ fontSize: 10.5, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>Click schematic to simulate →</span>
             </div>
-            <div
+            <button
+              type="button"
               className="sim-canvas-body"
-              role="button"
-              tabIndex={0}
               aria-label={`Open ${PRESETS[preset].label} in interactive ngspice simulator`}
               title="Click schematic to launch and edit live in ngspice"
+              onMouseEnter={preloadSimulator}
+              onFocus={preloadSimulator}
+              onTouchStart={preloadSimulator}
               onClick={handleOpenInSimulator}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleOpenInSimulator();
-                }
-              }}
             >
               {preset === 'rc' && (
                 <svg viewBox="0 0 340 200" aria-label="RC low-pass filter interactive schematic">
@@ -429,11 +432,14 @@ export default function LandingInteractiveDemo() {
                   <circle className="node-dot" cx="295" cy="110" r="3" />
                 </svg>
               )}
-            </div>
+            </button>
             <div className="sim-canvas-tag">
               <span>{PRESETS[preset].badge}</span>
               <button
                 type="button"
+                onMouseEnter={preloadSimulator}
+                onFocus={preloadSimulator}
+                onTouchStart={preloadSimulator}
                 onClick={handleOpenInSimulator}
                 style={{ width: 'auto', padding: '0 6px', fontSize: 10.5, color: '#4ade80', fontWeight: 600 }}
               >
@@ -469,19 +475,15 @@ export default function LandingInteractiveDemo() {
                 <span>Live Waveform Grapher</span>
                 <span translate="no" style={{ color: '#4ade80', fontSize: 10 }}>V(out) / V(in)</span>
               </div>
-              <div
+              <button
+                type="button"
                 className={`sim-graph${isSimPulse ? ' sim-graph-pulse' : ''}`}
-                role="button"
-                tabIndex={0}
                 aria-label={`Open ${PRESETS[preset].label} waveforms in interactive simulator`}
                 title="Click waveform plot to launch live ngspice Grapher"
+                onMouseEnter={preloadSimulator}
+                onFocus={preloadSimulator}
+                onTouchStart={preloadSimulator}
                 onClick={handleOpenInSimulator}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleOpenInSimulator();
-                  }
-                }}
               >
                 <svg viewBox="0 0 245 108" aria-label="Live oscilloscope plot">
                   <text className="sch-label" x="2" y="14" fontSize="8.5">{simData.yLabels[0]}</text>
@@ -496,7 +498,7 @@ export default function LandingInteractiveDemo() {
                   <text className="sch-label" x="176" y="105" fontSize="8">{simData.xTicks[3]}</text>
                   <text className="sch-label" x="208" y="105" fontSize="8">{simData.xTicks[4]}</text>
                 </svg>
-              </div>
+              </button>
               <div className="sim-metrics">
                 {simData.metrics.map(m => (
                   <div key={m.k}><span className="k">{m.k}</span><span className="v">{m.v}</span></div>

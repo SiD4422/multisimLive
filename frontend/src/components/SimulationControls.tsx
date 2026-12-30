@@ -99,7 +99,7 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
         ) : (
           <Play size={18} fill="white" style={{ pointerEvents: 'none' }} />
         )}
-        <span className="text-base font-semibold">
+        <span className="text-base font-semibold" style={{ pointerEvents: 'none' }}>
           {isSimulating ? (
             <span key="simulating">Simulating...</span>
           ) : isPlaying ? (
@@ -148,17 +148,24 @@ export function SimulationControls({ drcIssues = [], onRun }: { drcIssues?: stri
       {hasData && analysisMode === 'transient' && (() => {
         const displayTime = Number.isFinite(playbackTime) ? playbackTime : maxTime;
         return (
-          <div translate="no" className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] whitespace-nowrap ml-2 shadow-inner">
-            <span className="text-[rgba(255,255,255,0.5)] mr-1.5 font-semibold">t =</span>
-            <span className="font-medium">
+          <button
+            type="button"
+            translate="no"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-analysis-settings'))}
+            title="Configure transient stop time and step size"
+            aria-label="Configure transient stop time and step size"
+            className="text-white font-mono text-sm bg-[rgba(0,0,0,0.3)] hover:bg-[rgba(0,0,0,0.45)] px-3 py-1.5 rounded-md border border-[rgba(255,255,255,0.1)] hover:border-[rgba(74,222,128,0.45)] whitespace-nowrap ml-2 shadow-inner cursor-pointer transition-colors"
+          >
+            <span className="text-[rgba(255,255,255,0.5)] mr-1.5 font-semibold" style={{ pointerEvents: 'none' }}>t =</span>
+            <span className="font-medium" style={{ pointerEvents: 'none' }}>
               {displayTime >= 1e-3
                 ? `${(displayTime * 1000).toFixed(3)} ms`
                 : `${(displayTime * 1e6).toFixed(1)} µs`}
             </span>
-            <span className="text-[rgba(255,255,255,0.4)] ml-1.5 font-medium">
+            <span className="text-[rgba(255,255,255,0.4)] ml-1.5 font-medium" style={{ pointerEvents: 'none' }}>
               / {maxTime >= 1e-3 ? `${(maxTime * 1000).toFixed(0)} ms` : `${(maxTime * 1e6).toFixed(0)} µs`}
             </span>
-          </div>
+          </button>
         );
       })()}
     </div>

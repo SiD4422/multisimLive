@@ -1297,8 +1297,13 @@ function Simulator() {
           type="button"
           className={`mobile-bar-btn mobile-bar-primary ${isPlaying ? 'stop' : 'run'}`}
           aria-label={isPlaying ? 'Stop Simulation' : 'Run Simulation'}
-          disabled={isSimulating}
+          aria-disabled={isSimulating || undefined}
+          style={{ opacity: isSimulating ? 0.72 : 1 }}
           onClick={() => {
+            if (isSimulating) {
+              showToast('Simulation is running — waiting for ngspice...', 'warning');
+              return;
+            }
             if (isPlaying) {
               stopSimulation();
             } else {
@@ -1307,13 +1312,13 @@ function Simulator() {
           }}
         >
           {isSimulating ? (
-            <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />
+            <Loader2 size={18} style={{ animation: 'spin 1s linear infinite', pointerEvents: 'none' }} />
           ) : isPlaying ? (
-            <Square size={16} fill="currentColor" />
+            <Square size={16} fill="currentColor" style={{ pointerEvents: 'none' }} />
           ) : (
-            <Play size={16} fill="currentColor" />
+            <Play size={16} fill="currentColor" style={{ pointerEvents: 'none' }} />
           )}
-          <span>{isSimulating ? 'Running' : isPlaying ? 'Stop' : 'Run'}</span>
+          <span style={{ pointerEvents: 'none' }}>{isSimulating ? 'Running' : isPlaying ? 'Stop' : 'Run'}</span>
         </button>
 
         <button

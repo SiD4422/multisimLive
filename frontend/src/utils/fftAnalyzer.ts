@@ -10,10 +10,12 @@ export interface FftBin {
   db: number;        // 20*log10(magnitude)
 }
 
-/** Next power of 2 >= n */
+/** Next power of 2 >= n (clamped cleanly to avoid 32-bit bit-shift overflow) */
 function nextPow2(n: number): number {
+  if (!Number.isFinite(n) || n <= 1) return 1;
+  const capped = Math.min(Math.floor(n), 8192);
   let p = 1;
-  while (p < n) p <<= 1;
+  while (p < capped) p <<= 1;
   return p;
 }
 
@@ -79,17 +81,20 @@ export function computeFFT(
   values: number[],
   maxBins = 512
 ): FftBin[] {
-  if (times.length < 4 || values.length !== times.length) return [];
+  if (!Array.isArray(times) || !Array.isArray(values) || times.length < 4 || values.length !== times.length) return [];
 
   const tStart = times[0];
   const tEnd = times[times.length - 1];
   const duration = tEnd - tStart;
-  if (duration <= 0) return [];
+  if (!Number.isFinite(tStart) || !Number.isFinite(tEnd) || !Number.isFinite(duration) || duration <= 0) return [];
+
+  const safeMaxBins = Number.isFinite(maxBins) && maxBins >= 1 ? Math.floor(maxBins) : 512;
 
   // Cap at 8192 to stay non-blocking on main thread (~5ms max for 8192-pt FFT in JS).
   // Larger buffers are fine — the uniform resampling step already downsamples to N points.
-  const N = Math.min(nextPow2(times.length), 8192);
+  const N = Math.max(4, Math.min(nextPow2(times.length), 8192));
   const dt = duration / (N - 1);   // uniform step = total_duration / (N-1)
+  if (!Number.isFinite(dt) || dt <= 0) return [];
   const sampleRate = 1 / dt;        // Hz — derived from uniform grid, not adaptive steps
 
   // Resample to uniform grid via linear interpolation
@@ -99,10 +104,13 @@ export function computeFFT(
     const t = tStart + i * dt;
     // Advance source pointer
     while (srcIdx < times.length - 2 && times[srcIdx + 1] < t) srcIdx++;
-    const t0 = times[srcIdx];
-    const t1 = times[srcIdx + 1] ?? t0;
+    const t0 = Number.isFinite(times[srcIdx]) ? times[srcIdx] : tStart;
+    const t1 = Number.isFinite(times[srcIdx + 1]) ? times[srcIdx + 1] : t0;
     const frac = t1 > t0 ? (t - t0) / (t1 - t0) : 0;
-    uniform[i] = values[srcIdx] + frac * ((values[srcIdx + 1] ?? values[srcIdx]) - values[srcIdx]);
+    const v0 = Number.isFinite(values[srcIdx]) ? values[srcIdx] : 0;
+    const rawV1 = values[srcIdx + 1];
+    const v1 = Number.isFinite(rawV1) ? rawV1 : v0;
+    uniform[i] = v0 + frac * (v1 - v0);
   }
 
   // Apply Hann window + remove DC offset
@@ -131,15 +139,17 @@ export function computeFFT(
     bins.push({ frequency, magnitude: mag, db });
   }
 
-  // Downsample to maxBins by keeping peaks in log-spaced buckets
-  if (bins.length <= maxBins) return bins;
+  // Downsample to safeMaxBins by keeping peaks in log-spaced buckets
+  if (bins.length <= safeMaxBins) return bins;
 
   const logMin = Math.log10(bins[0].frequency);
   const logMax = Math.log10(bins[bins.length - 1].frequency);
+  if (!Number.isFinite(logMin) || !Number.isFinite(logMax) || logMax <= logMin) return bins.slice(0, safeMaxBins);
+
   const result: FftBin[] = [];
-  for (let b = 0; b < maxBins; b++) {
-    const fLow = Math.pow(10, logMin + (b / maxBins) * (logMax - logMin));
-    const fHigh = Math.pow(10, logMin + ((b + 1) / maxBins) * (logMax - logMin));
+  for (let b = 0; b < safeMaxBins; b++) {
+    const fLow = Math.pow(10, logMin + (b / safeMaxBins) * (logMax - logMin));
+    const fHigh = Math.pow(10, logMin + ((b + 1) / safeMaxBins) * (logMax - logMin));
     // Find peak bin in this bucket
     let peak: FftBin | null = null;
     for (const bin of bins) {

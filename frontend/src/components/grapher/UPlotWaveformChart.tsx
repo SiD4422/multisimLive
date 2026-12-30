@@ -190,7 +190,7 @@ export const UPlotWaveformChart: React.FC<UPlotWaveformChartProps> = ({
 
   useEffect(() => {
     const el = hostRef.current;
-    if (!el || typeof window === 'undefined' || size.w < 40 || size.h < 40) return;
+    if (!el || typeof window === 'undefined' || !Number.isFinite(size.w) || !Number.isFinite(size.h) || size.w < 40 || size.h < 40) return;
 
     uplotRef.current?.destroy();
     uplotRef.current = null;
@@ -226,6 +226,16 @@ export const UPlotWaveformChart: React.FC<UPlotWaveformChartProps> = ({
           time: false,
           distr: xLog ? 3 : 1,
           log: xLog ? 10 : undefined,
+          range: (_u, min, max) => {
+            if (xLog) {
+              const lo = Number.isFinite(min) && min > 0 ? min : 1;
+              const hi = Number.isFinite(max) && max > lo ? max : lo * 1000;
+              return uPlot.rangeLog(lo, hi, 10, false);
+            }
+            if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
+            if (min === max) return [min - 0.5, max + 0.5];
+            return [min, max];
+          },
         },
         y: {
           time: false,
@@ -404,13 +414,17 @@ export const UPlotWaveformChart: React.FC<UPlotWaveformChartProps> = ({
         const nextSpan = logSpan * factor;
         const nextMin = Math.max(bounds[0], Math.pow(10, focus - nextSpan * pct));
         const nextMax = Math.min(bounds[1], Math.pow(10, focus + nextSpan * (1 - pct)));
-        if (nextMax > nextMin) instance.setScale('x', { min: nextMin, max: nextMax });
+        if (Number.isFinite(nextMin) && Number.isFinite(nextMax) && nextMax > nextMin) {
+          instance.setScale('x', { min: nextMin, max: nextMax });
+        }
       } else {
         const focus = sx.min + span * pct;
         const nextSpan = Math.max((bounds[1] - bounds[0]) * 1e-4, span * factor);
         const nextMin = Math.max(bounds[0], focus - nextSpan * pct);
         const nextMax = Math.min(bounds[1], focus + nextSpan * (1 - pct));
-        if (nextMax > nextMin) instance.setScale('x', { min: nextMin, max: nextMax });
+        if (Number.isFinite(nextMin) && Number.isFinite(nextMax) && nextMax > nextMin) {
+          instance.setScale('x', { min: nextMin, max: nextMax });
+        }
       }
     };
 

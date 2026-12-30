@@ -83,6 +83,9 @@ const COMPARISON_ROWS = [
 export default function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const [learnOpen, setLearnOpen] = useState(false);
+  const preloadSimulator = () => {
+    void import('./Simulator');
+  };
 
   return (
     <>
@@ -146,14 +149,14 @@ export default function LandingPage() {
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
               </button>
               <div className="lp-learn-menu" style={{ display: learnOpen ? 'block' : 'none', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', background: '#0d2818', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '8px 0', minWidth: '220px', zIndex: 1000, boxShadow: '0 8px 32px rgba(0,0,0,0.45)', marginTop: '0' }}>
-                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Community</div>
+                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em', pointerEvents: 'none', userSelect: 'none' }}>Community</div>
                 <a href="https://www.youtube.com/@NODESIM-simulation" target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">YouTube Channel</a>
                 <a href="https://github.com/SiD4422/multisimLive" target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item"><Star size={13} color="#eab308" aria-hidden="true" /><span>Star on GitHub</span></a>
                 <div style={{ margin: '6px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }} />
-                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Inspiration</div>
+                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em', pointerEvents: 'none', userSelect: 'none' }}>Inspiration</div>
                 <Link to="/showcase" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">Video Showcase</Link>
                 <div style={{ margin: '6px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }} />
-                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Tutorials</div>
+                <Link to="/tutorials" style={{ display: 'block', padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em', textDecoration: 'none' }} className="dropdown-item">Tutorials →</Link>
                 <Link to="/tutorials/rc-circuit" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">RC Circuit</Link>
                 <Link to="/tutorials/op-amp" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">Op-Amp Amplifier</Link>
                 <Link to="/tutorials/555-timer" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">555 Timer</Link>
@@ -161,7 +164,7 @@ export default function LandingPage() {
                 <Link to="/tutorials/rlc-circuit" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">RLC Circuit</Link>
                 <Link to="/tutorials/diode-rectifier" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">Diode Rectifier</Link>
                 <div style={{ margin: '6px 16px', borderTop: '1px solid rgba(255,255,255,0.08)' }} />
-                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Comparisons</div>
+                <div style={{ padding: '6px 16px 4px', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.08em', pointerEvents: 'none', userSelect: 'none' }}>Comparisons</div>
                 <Link to="/compare/ltspice" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs LTspice</Link>
                 <Link to="/compare/falstad" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs Falstad</Link>
                 <Link to="/compare/multisim" style={{ display: 'block', padding: '7px 16px', color: '#c8d8ce', fontSize: '13px', textDecoration: 'none' }} className="dropdown-item">NodeSim vs Multisim</Link>
@@ -189,9 +192,9 @@ export default function LandingPage() {
               {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <AccountMenu variant={theme === 'dark' ? 'layout-dark' : 'landing'} />
-            <Link to="/simulator" className="msl-btn msl-btn-primary">
+            <Link to="/simulator" className="msl-btn msl-btn-primary" onMouseEnter={preloadSimulator} onFocus={preloadSimulator} onTouchStart={preloadSimulator}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7L7 5Z" /></svg>
-              <span>Launch Simulator</span>
+              <span style={{ pointerEvents: 'none' }}>Launch Simulator</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
 
@@ -239,7 +242,7 @@ export default function LandingPage() {
               {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <AccountMenu variant="mobile" />
-            <Link className="msl-btn msl-btn-primary" to="/simulator">Launch Simulator</Link>
+            <Link className="msl-btn msl-btn-primary" to="/simulator" onMouseEnter={preloadSimulator} onFocus={preloadSimulator} onTouchStart={preloadSimulator}>Launch Simulator</Link>
           </div>
         </div>
       </header>
@@ -259,7 +262,7 @@ export default function LandingPage() {
               <p className="lede">Analog, power, digital IC, and PTM BSIM CMOS SPICE simulation for ECE/EEE students — running locally in Chrome via ngspice WebAssembly with 277 verified SPICE models, .noise/.step sweeps, and an AI tutor. Zero install, 100% free.</p>
 
               <div className="msl-hero-ctas">
-                <Link className="msl-btn msl-btn-primary msl-btn-lg" to="/simulator">
+                <Link className="msl-btn msl-btn-primary msl-btn-lg" to="/simulator" onMouseEnter={preloadSimulator} onFocus={preloadSimulator} onTouchStart={preloadSimulator}>
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7L7 5Z" /></svg>
                   Launch Simulator
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -289,10 +292,10 @@ export default function LandingPage() {
 
             <div className="sim-stage">
               <div className="sim-glow" aria-hidden="true"></div>
-              <div className="float-pill pill-top">
+              <Link to="/benchmarks" className="float-pill pill-top" title="View verified ngspice WASM accuracy benchmarks">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="7" y="7" width="10" height="10" rx="1.6" /><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" /></svg>
                 Powered by ngspice WASM
-              </div>
+              </Link>
               <p className="hand-note note-top">
                 <svg width="46" height="34" viewBox="0 0 46 34" fill="none"><path d="M40 4C30 2 14 8 6 26" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M2 20 5 28 12 25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 Try the sliders!<br />Updates live.
@@ -364,7 +367,7 @@ export default function LandingPage() {
                 <p style={{ color: '#93A99F', fontSize: 15, lineHeight: 1.6, marginBottom: 24 }}>
                   Stuck on a lab assignment? Don't understand how a specific component affects the output? NodeSim includes an AI circuit explainer powered by Google Gemini. It analyzes your live SPICE netlist and explains circuit behavior, formulas, and operating points instantly.
                 </p>
-                <Link to="/simulator" className="msl-btn" style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', padding: '10px 20px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}>
+                <Link to="/simulator" className="msl-btn" onMouseEnter={preloadSimulator} onFocus={preloadSimulator} onTouchStart={preloadSimulator} style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', padding: '10px 20px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}>
                   Try the AI Explainer
                 </Link>
               </div>
