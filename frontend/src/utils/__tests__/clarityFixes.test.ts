@@ -390,6 +390,8 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
 
       const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
       expect(simSrc).toContain('aria-disabled={isSimulating || undefined}');
+      const toastIdx = simSrc.indexOf('{/* Toast Notification */}');
+      expect(simSrc.slice(toastIdx, toastIdx + 300)).toContain("pointerEvents: 'none'");
 
       const demoSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/LandingInteractiveDemo.tsx'), 'utf8');
       expect(demoSrc).toContain('preloadSimulator');

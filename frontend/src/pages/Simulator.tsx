@@ -832,16 +832,20 @@ function Simulator() {
 
       {/* Toast Notification */}
       {toast && (
-        <div style={{
-          position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)',
-          zIndex: 1000, padding: '0.75rem 1rem', borderRadius: '0.5rem',
-          boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-          border: `1px solid ${toast.type === 'success' ? '#bbf7d0' : '#fde68a'}`,
-          background: toast.type === 'success' ? '#f0fdf4' : '#fffbeb',
-          color: toast.type === 'success' ? '#166534' : '#92400e',
-          display: 'flex', alignItems: 'center', gap: '0.75rem',
-          transition: 'all 0.2s',
-        }}>
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)',
+            zIndex: 1000, pointerEvents: 'none', padding: '0.75rem 1rem', borderRadius: '0.5rem',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
+            border: `1px solid ${toast.type === 'success' ? '#bbf7d0' : '#fde68a'}`,
+            background: toast.type === 'success' ? '#f0fdf4' : '#fffbeb',
+            color: toast.type === 'success' ? '#166534' : '#92400e',
+            display: 'flex', alignItems: 'center', gap: '0.75rem',
+            transition: 'all 0.2s',
+          }}
+        >
           {toast.type === 'success'
             ? <CheckCircle2 size={20} style={{ color: '#16a34a' }} />
             : <AlertTriangle size={20} style={{ color: '#d97706' }} />}
