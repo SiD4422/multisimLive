@@ -1346,7 +1346,7 @@ export function EducatorsPage() {
                 }}
               >
                 <Award size={15} />
-                2025-2026 Academic Pilot Program
+                2026-2027 Academic Pilot Program
               </div>
 
               <h2
@@ -1358,7 +1358,7 @@ export function EducatorsPage() {
                   color: C.textPrimary,
                 }}
               >
-                Apply for Free Educator Access
+                Department Lab Packs &amp; Educator Access
               </h2>
 
               <p
@@ -1370,9 +1370,7 @@ export function EducatorsPage() {
                   lineHeight: 1.7,
                 }}
               >
-                We're working with 10 pilot colleges for the 2025-26 academic year. Get priority
-                support, custom example circuits for your syllabus, and co-authorship on academic
-                case studies.
+                Individual student and instructor simulation stays 100% free and zero-login. We partner with ECE &amp; EEE departments for the 2026–27 academic year on custom syllabus lab packs, priority onboarding, and departmental sponsorships.
               </p>
 
               {/* What pilot colleges receive */}
@@ -1412,7 +1410,7 @@ export function EducatorsPage() {
                 ))}
               </div>
 
-              <div>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
                 <a
                   href="mailto:siddharth@nodesimapp.com?subject=NodeSim%20Educator%20Pilot%20Application&body=Hello%20Siddharth%2C%0A%0AI%20am%20interested%20in%20the%20NodeSim%20Educator%20Pilot%20Program%20for%20our%20department.%0A%0AInstitution%20Name%3A%20%0ADepartment%3A%20%0ACourses%20Taught%3A%20%0AEstimated%20Number%20of%20Students%3A%20%0A%0AThank%20you!"
                   style={{
@@ -1421,9 +1419,9 @@ export function EducatorsPage() {
                     gap: 10,
                     backgroundColor: C.primary,
                     color: '#ffffff',
-                    padding: '16px 36px',
+                    padding: '16px 32px',
                     borderRadius: 14,
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: 700,
                     textDecoration: 'none',
                     transition: 'background-color 0.2s, transform 0.2s',
@@ -1439,7 +1437,34 @@ export function EducatorsPage() {
                   }}
                 >
                   <Mail size={20} />
-                  Apply Now • siddharth@nodesimapp.com
+                  Apply for Dept Pilot • siddharth@nodesimapp.com
+                </a>
+                <a
+                  href="mailto:siddharth@nodesimapp.com?subject=NodeSim%20Department%20Lab%20Pack%20%26%20Sponsorship&body=Hello%20Siddharth%2C%0A%0AWe%20would%20like%20to%20discuss%20a%20Department%20Lab%20Pack%20or%20Institutional%20Sponsorship%20for%20NodeSim.%0A%0AOrganization%20%2F%20Institution%3A%20%0ACourses%20or%20Team%20Size%3A%20%0A%0AThank%20you!"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#ffffff',
+                    color: C.textPrimary,
+                    padding: '16px 28px',
+                    borderRadius: 14,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    border: `1px solid ${C.border}`,
+                    transition: 'border-color 0.2s, transform 0.2s',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = C.primary;
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = C.border;
+                    e.currentTarget.style.transform = 'translateY(0)';
+                  }}
+                >
+                  Sponsor / Dept Lab Pack Inquiry
                 </a>
               </div>
             </div>

@@ -430,5 +430,36 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(cssSrc).toContain('.mobile-bar-btn > span');
       expect(cssSrc).toContain('.floating-flow-btn button > span');
     });
+
+    it('wires post-simulation GitHub Star nudge, FUNDING.yml, and Educator 2026-27 Department Lab Pack CTA', async () => {
+      const fundingYml = readFileSync(resolve(REPO_ROOT, '.github/FUNDING.yml'), 'utf8');
+      expect(fundingYml).toContain('https://www.nodesimapp.com/educators#pilot');
+
+      const starSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/PostSimStarBanner.tsx'), 'utf8');
+      const starUtilSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/utils/starNudge.ts'), 'utf8');
+      expect(starSrc).toContain('https://github.com/SiD4422/multisimLive');
+      expect(starUtilSrc).toContain('nodesim-star-nudge-dismissed-v1');
+      expect(starSrc).toContain('GitHub_Star_Nudge_Clicked');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      expect(simSrc).toContain('PostSimStarBanner');
+      expect(simSrc).toContain('simSuccessCount');
+
+      const edSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/EducatorsPage.tsx'), 'utf8');
+      expect(edSrc).toContain('2026-2027 Academic Pilot Program');
+      expect(edSrc).toContain('Sponsor / Dept Lab Pack Inquiry');
+
+      const { isStarNudgeDismissed, persistStarNudgeDismissal } = await import('../starNudge');
+      const store = new Map<string, string>();
+      vi.stubGlobal('window', {
+        localStorage: {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => { store.set(k, v); },
+        },
+      });
+      expect(isStarNudgeDismissed()).toBe(false);
+      persistStarNudgeDismissal();
+      expect(isStarNudgeDismissed()).toBe(true);
+    });
   });
 });

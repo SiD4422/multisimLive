@@ -13,6 +13,7 @@ import { generateNetlist, getComponentPins } from '../utils/netlister';
 import { useCircuitBoot } from '../hooks/useCircuitBoot';
 import { RestoreBanner } from '../components/RestoreBanner';
 import { DemoBanner } from '../components/DemoBanner';
+import { PostSimStarBanner } from '../components/PostSimStarBanner';
 import { ComponentPalette } from '../components/ComponentPalette';
 import { SimulatorHeader } from '../components/SimulatorHeader';
 import { AccountMenu } from '../components/AccountMenu';
@@ -165,6 +166,7 @@ function Simulator() {
   const [isCustomModelOpen, setIsCustomModelOpen] = useState(false);
   const [isMyCktOpen, setIsMyCktOpen] = useState(false);
   const [lastSimMs, setLastSimMs] = useState<number | null>(null);
+  const [simSuccessCount, setSimSuccessCount] = useState(0);
   const [isShortcutModalOpen, setIsShortcutModalOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isSavesOpen, setIsSavesOpen] = useState(false);
@@ -688,6 +690,11 @@ function Simulator() {
     } else if (simStartRef.current !== null) {
       setLastSimMs(Date.now() - simStartRef.current);
       simStartRef.current = null;
+      const st = useSchematicStore.getState();
+      const hasResults = Boolean((st.simulationBuffer && st.simulationBuffer.length > 0) || (st.opData && st.opData.length > 0));
+      if (!st.simulationError && hasResults) {
+        setSimSuccessCount((c) => c + 1);
+      }
     }
   }, [isSimulating]);
 
@@ -707,6 +714,13 @@ function Simulator() {
       <div className="app-container">
         <RestoreBanner show={bootSource === 'restored'} />
         <DemoBanner show={bootSource === 'demo' && !isEmbed} onCleared={() => setActiveView('schematic')} />
+        <PostSimStarBanner
+          show={
+            !isEmbed &&
+            !(cloudSync.uid && cloudSync.pendingLocalImport.length > 0 && !isSavesOpen) &&
+            simSuccessCount >= (bootSource === 'demo' ? 2 : 1)
+          }
+        />
         {!isEmbed && cloudSync.uid && cloudSync.pendingLocalImport.length > 0 && !isSavesOpen && (
           <div
             role="status"
