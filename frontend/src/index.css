@@ -379,7 +379,7 @@ body {
   flex: 1;
   position: relative;
   display: flex;
-  padding: var(--sp-4);
+  padding: var(--sp-2);
 }
 
 .canvas-wrapper {
@@ -1216,6 +1216,10 @@ body {
     flex: 1;
   }
 
+  .canvas-container {
+    padding: 0;
+  }
+
   /* Hide nav links on mobile */
   .sim-header-nav { display: none !important; }
 
@@ -1264,13 +1268,17 @@ body {
   }
 }
 
-/* Ensure decorative icons inside buttons and labels never steal pointer targets from the control */
+/* Ensure decorative icons and label spans inside interactive controls never steal pointer targets */
 button svg,
 button svg *,
 [role="button"] svg,
 [role="button"] svg *,
 label svg,
-label svg * {
+label svg *,
+.tab > span,
+.mobile-bar-btn > span,
+.floating-flow-btn button > span,
+.floating-toolbar button > span {
   pointer-events: none;
 }
 

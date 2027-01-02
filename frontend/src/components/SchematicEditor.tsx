@@ -1677,7 +1677,7 @@ export default function SchematicEditor() {
               boxShadow: '0 14px 30px rgba(0,0,0,0.28)',
               backdropFilter: 'blur(8px)',
             }}
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
           >
             <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Start Building Your Circuit</div>
             <p style={{ margin: '0 0 14px', fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.5 }}>
@@ -1697,7 +1697,7 @@ export default function SchematicEditor() {
                 cursor: 'pointer',
               }}
             >
-              <span>Browse Circuit Examples →</span>
+              <span style={{ pointerEvents: 'none' }}>Browse Circuit Examples →</span>
             </button>
           </div>
         )}
@@ -1720,6 +1720,12 @@ export default function SchematicEditor() {
                       return;
                     }
                     setIsFlowMode(true);
+                    if (state.isSimulating) {
+                      window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                        detail: { message: 'Simulation in progress — current flow will appear when ready.', type: 'success' },
+                      }));
+                      return;
+                    }
                     window.dispatchEvent(new CustomEvent('nodesim-toast', {
                       detail: { message: 'Simulating circuit with animated current flow...', type: 'success' },
                     }));
@@ -1766,7 +1772,7 @@ export default function SchematicEditor() {
                   <circle cx="19" cy="12" r="2.5" opacity="0.3"/>
                   <path d="M7.5 12 H9.5 M14.5 12 H16.5" stroke="currentColor" strokeWidth="1.5"/>
                 </svg>
-                <span>{isFlowMode ? '⚡ Flow: ON' : '⚡ Flow'}</span>
+                <span style={{ pointerEvents: 'none' }}>{isFlowMode ? '⚡ Flow: ON' : '⚡ Flow'}</span>
               </button>
             </div>
           );

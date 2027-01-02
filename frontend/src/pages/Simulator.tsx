@@ -956,14 +956,42 @@ function Simulator() {
 
         {/* View tabs */}
         <div role="tablist" aria-label="Workspace view mode" style={{ display: 'flex', marginLeft: '8px', gap: '2px' }}>
-          <button type="button" role="tab" aria-selected={activeView === 'schematic'} className={`tab ${activeView === 'schematic' ? 'active' : ''}`} onClick={() => setActiveView('schematic')}>
-            <MousePointer2 size={14} /> <span>Schematic</span>
+          <button type="button" role="tab" aria-selected={activeView === 'schematic'} className={`tab ${activeView === 'schematic' ? 'active' : ''}`} onClick={() => {
+            if (activeView === 'schematic') {
+              if (typeof window !== 'undefined' && window.innerWidth <= 768 && isSidebarOpen) {
+                setIsSidebarOpen(false);
+                showToast('Returned to Schematic canvas.', 'success');
+              } else {
+                showToast(
+                  components.length > 0
+                    ? 'Schematic view active — drag components or click Run.'
+                    : 'Schematic view active — pick parts on the left or open Examples.',
+                  'success',
+                );
+              }
+              return;
+            }
+            setActiveView('schematic');
+          }}>
+            <MousePointer2 size={14} /> <span style={{ pointerEvents: 'none' }}>Schematic</span>
           </button>
-          <button type="button" role="tab" aria-selected={activeView === 'grapher'} className={`tab ${activeView === 'grapher' ? 'active' : ''}`} onClick={() => setActiveView('grapher')}>
-            <span>Grapher</span>
+          <button type="button" role="tab" aria-selected={activeView === 'grapher'} className={`tab ${activeView === 'grapher' ? 'active' : ''}`} onClick={() => {
+            if (activeView === 'grapher') {
+              showToast('Waveform Grapher active — adjust cursors, FFT, or Analysis settings.', 'success');
+              return;
+            }
+            setActiveView('grapher');
+          }}>
+            <span style={{ pointerEvents: 'none' }}>Grapher</span>
           </button>
-          <button type="button" role="tab" aria-selected={activeView === 'split'} className={`tab sim-split-tab ${activeView === 'split' ? 'active' : ''}`} onClick={() => setActiveView('split')}>
-            <span>Split</span>
+          <button type="button" role="tab" aria-selected={activeView === 'split'} className={`tab sim-split-tab ${activeView === 'split' ? 'active' : ''}`} onClick={() => {
+            if (activeView === 'split') {
+              showToast('Split view active — edit circuit on left and waveforms on right.', 'success');
+              return;
+            }
+            setActiveView('split');
+          }}>
+            <span style={{ pointerEvents: 'none' }}>Split</span>
           </button>
         </div>
 

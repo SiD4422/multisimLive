@@ -134,7 +134,21 @@ function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circui
 
   const handleCopy = async () => {
     if (!shareUrl) return;
-    await navigator.clipboard.writeText(shareUrl);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      if (typeof document !== 'undefined') {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -207,30 +221,56 @@ function ShareModalInner({ onClose, circuitName }: { onClose: () => void; circui
             {error}
           </div>
         ) : (
-          <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <span style={{ flex: 1, fontSize: 12.5, color: shortUrl ? '#e2e8f0' : '#94a3b8', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {isGenerating ? 'Creating short share URL...' : shareUrl}
-            </span>
+          <div style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 10, padding: '8px 10px 8px 14px', display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <button
+              type="button"
               onClick={() => void handleCopy()}
-              disabled={!shareUrl || isGenerating}
+              disabled={!shareUrl}
+              title={shareUrl ? 'Click to copy share URL' : 'Creating short share URL...'}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                background: 'transparent',
+                border: 'none',
+                padding: '2px 0',
+                margin: 0,
+                textAlign: 'left',
+                cursor: shareUrl ? 'pointer' : 'not-allowed',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: shareUrl ? '#e2e8f0' : '#94a3b8', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pointerEvents: 'none' }}>
+                {shareUrl || (isGenerating ? 'Creating short share URL...' : '')}
+              </span>
+              {isGenerating && shareUrl && !shortUrl && (
+                <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 600, color: '#93c5fd', background: 'rgba(59, 130, 246, 0.14)', border: '1px solid rgba(59, 130, 246, 0.35)', borderRadius: 999, padding: '2px 7px', pointerEvents: 'none' }}>
+                  <Loader2 size={10} style={{ animation: 'spin 1s linear infinite' }} /> Shortening
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              disabled={!shareUrl}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
                 background: copied ? '#10b981' : '#334155',
                 color: copied ? '#fff' : '#e2e8f0',
                 border: 'none', borderRadius: 7, padding: '6px 14px',
-                fontSize: 12, fontWeight: 600, cursor: !shareUrl || isGenerating ? 'not-allowed' : 'pointer',
+                fontSize: 12, fontWeight: 600, cursor: !shareUrl ? 'not-allowed' : 'pointer',
                 flexShrink: 0, transition: 'background 0.2s',
               }}
             >
-              {isGenerating ? (
-                <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />
-              ) : copied ? (
+              {copied ? (
                 <Check size={13} />
+              ) : !shareUrl && isGenerating ? (
+                <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />
               ) : (
                 <Copy size={13} />
               )}
-              {isGenerating ? 'Saving' : copied ? 'Copied!' : 'Copy'}
+              <span style={{ pointerEvents: 'none' }}>{copied ? 'Copied!' : !shareUrl && isGenerating ? 'Saving' : 'Copy'}</span>
             </button>
           </div>
         )}

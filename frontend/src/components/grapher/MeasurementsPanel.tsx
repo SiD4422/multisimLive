@@ -13,29 +13,49 @@ export const LoadingSpinner = () => (
 );
 
 export const EmptyView = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, background: '#f9fafb', color: '#6b7280', padding: 24, textAlign: 'center' }}>
-    <p style={{ margin: 0 }}>No simulation data yet. Run SPICE analysis to plot waveforms.</p>
+  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f9fafb', padding: 24 }}>
     <button
       type="button"
       onClick={() => {
         void useSchematicStore.getState().runSimulation();
       }}
       style={{
-        display: 'inline-flex',
+        display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        gap: 6,
-        background: '#16a34a',
-        color: '#ffffff',
-        border: 'none',
-        borderRadius: 8,
-        padding: '8px 16px',
-        fontSize: 13,
-        fontWeight: 700,
+        justifyContent: 'center',
+        gap: 12,
+        background: '#ffffff',
+        color: '#4b5563',
+        border: '1px solid #e5e7eb',
+        borderRadius: 12,
+        padding: '22px 28px',
+        maxWidth: 400,
         cursor: 'pointer',
-        boxShadow: '0 2px 6px rgba(22,163,74,0.25)',
+        textAlign: 'center',
+        boxShadow: '0 4px 14px rgba(15, 23, 42, 0.06)',
       }}
     >
-      Run Simulation
+      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, pointerEvents: 'none' }}>
+        No simulation data yet. Run SPICE analysis to plot waveforms.
+      </p>
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          background: '#16a34a',
+          color: '#ffffff',
+          borderRadius: 8,
+          padding: '8px 18px',
+          fontSize: 13,
+          fontWeight: 700,
+          boxShadow: '0 2px 6px rgba(22,163,74,0.25)',
+          pointerEvents: 'none',
+        }}
+      >
+        Run Simulation
+      </span>
     </button>
   </div>
 );
@@ -317,15 +337,29 @@ export const MeasurementsPanel = ({ data, traces, plotType, probeMap, isOscillos
         <div style={{ display: 'flex', flexDirection: 'row', overflowX: 'auto', padding: 8, gap: 16 }}>
           {measurements.map((m, idx) => {
             const displayName = probeMap[m.trace] || probeMap[m.trace.toLowerCase()] || formatTraceName(m.trace);
+            const summaryText = `${displayName}: Vpp=${fmtNum(m.pkpk)}V, RMS=${fmtNum(m.rms)}V, Freq=${m.freqStr}`;
             return (
-              <div
+              <button
                 key={m.trace}
+                type="button"
+                onClick={() => {
+                  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                    void navigator.clipboard.writeText(summaryText).catch(() => {});
+                  }
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('nodesim-toast', {
+                      detail: { message: `Copied ${summaryText}`, type: 'success' },
+                    }));
+                  }
+                }}
+                title={`Click to copy ${displayName} metrics`}
                 style={{
                   display: 'flex', flexDirection: 'column', minWidth: 120,
                   background: isOscilloscope ? '#060a08' : '#f8fafc',
                   border: isOscilloscope ? '1px solid rgba(74, 222, 128, 0.2)' : '1px solid #cbd5e1',
                   borderRadius: 8, padding: 8, fontSize: 12,
                   color: isOscilloscope ? '#f1f5f9' : '#0f172a',
+                  cursor: 'pointer', textAlign: 'left',
                 }}
               >
                 <span
@@ -334,24 +368,24 @@ export const MeasurementsPanel = ({ data, traces, plotType, probeMap, isOscillos
                     borderBottom: isOscilloscope ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #e2e8f0',
                     paddingBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     color: colors[idx % colors.length],
+                    pointerEvents: 'none', width: '100%',
                   }}
-                  title={displayName}
                 >
                   {displayName}
                 </span>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', pointerEvents: 'none' }}>
                   <span style={{ color: isOscilloscope ? '#94a3b8' : '#64748b', fontWeight: 500 }}>Vpp:</span>
                   <span style={{ fontFamily: 'monospace', color: isOscilloscope ? '#4ade80' : '#0f172a', fontWeight: 600 }}>{fmtNum(m.pkpk)}V</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', pointerEvents: 'none' }}>
                   <span style={{ color: isOscilloscope ? '#94a3b8' : '#64748b', fontWeight: 500 }}>RMS:</span>
                   <span style={{ fontFamily: 'monospace', color: isOscilloscope ? '#38bdf8' : '#0f172a', fontWeight: 600 }}>{fmtNum(m.rms)}V</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', pointerEvents: 'none' }}>
                   <span style={{ color: isOscilloscope ? '#94a3b8' : '#64748b', fontWeight: 500 }}>Freq:</span>
                   <span style={{ fontFamily: 'monospace', color: isOscilloscope ? '#facc15' : '#0f172a', fontWeight: 600 }}>{m.freqStr}</span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

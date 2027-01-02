@@ -401,5 +401,34 @@ describe('Production UX, Chunk Skew, Translate & CWV Regression Guards', () => {
       expect(landingSrc).toContain('to="/tutorials"');
       expect(landingSrc).toContain('to="/benchmarks"');
     });
+
+    it('eliminates Jan 2 Clarity dead-click hotspots across ShareModal, MeasurementsPanel, Grapher, and Simulator', () => {
+      const shareSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/ShareModal.tsx'), 'utf8');
+      expect(shareSrc).not.toContain('disabled={!shareUrl || isGenerating}');
+      expect(shareSrc).toContain('title={shareUrl ? \'Click to copy share URL\' : \'Creating short share URL...\'}');
+      expect(shareSrc).toContain('Shortening');
+
+      const measSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/grapher/MeasurementsPanel.tsx'), 'utf8');
+      expect(measSrc).toContain('title={`Click to copy ${displayName} metrics`}');
+      expect(measSrc).toContain('Copied ${summaryText}');
+
+      const grapherSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/Grapher.tsx'), 'utf8');
+      expect(grapherSrc).toContain('title="Click to configure Transient stop time & step size"');
+      expect(grapherSrc).toContain('title="Edit parameter or temperature sweep settings"');
+      expect(grapherSrc).toContain('minHeight: 30, padding: \'4px 10px\'');
+
+      const simSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/pages/Simulator.tsx'), 'utf8');
+      expect(simSrc).toContain('Schematic view active — drag components or click Run.');
+      expect(simSrc).toContain('<span style={{ pointerEvents: \'none\' }}>Schematic</span>');
+
+      const editorSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/components/SchematicEditor.tsx'), 'utf8');
+      expect(editorSrc).toContain("Simulation in progress — current flow will appear when ready.");
+      expect(editorSrc).toContain("<span style={{ pointerEvents: 'none' }}>{isFlowMode ? '⚡ Flow: ON' : '⚡ Flow'}</span>");
+
+      const cssSrc = readFileSync(resolve(FRONTEND_ROOT, 'src/index.css'), 'utf8');
+      expect(cssSrc).toContain('.tab > span');
+      expect(cssSrc).toContain('.mobile-bar-btn > span');
+      expect(cssSrc).toContain('.floating-flow-btn button > span');
+    });
   });
 });

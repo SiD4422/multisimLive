@@ -384,7 +384,29 @@ function TransientPlot({
 
   return (
     <div style={{ position: 'absolute', inset: 0, background: isOscilloscope ? '#001100' : '#fff', padding: 8, display: 'flex', flexDirection: 'column' }}>
-      <h3 style={{ fontSize: 13, fontWeight: 700, color: isOscilloscope ? '#00ff00' : '#374151', margin: '0 0 4px 8px' }}>Transient Analysis</h3>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent('open-analysis-settings'))}
+        title="Click to configure Transient stop time & step size"
+        style={{
+          alignSelf: 'flex-start',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          background: 'transparent',
+          border: 'none',
+          padding: '2px 8px',
+          margin: '0 0 4px',
+          borderRadius: 6,
+          fontSize: 13,
+          fontWeight: 700,
+          color: isOscilloscope ? '#00ff00' : '#374151',
+          cursor: 'pointer',
+        }}
+      >
+        Transient Analysis
+        <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.65, pointerEvents: 'none' }}>· Configure</span>
+      </button>
       {isOscilloscope && (
         <div style={{ position: 'absolute', top: 38, right: 24, color: '#39ff14', fontFamily: 'monospace', fontSize: 11, textAlign: 'right', pointerEvents: 'none', zIndex: 10, textShadow: '0 0 5px #39ff14' }}>
           <div>TEKTRONIX TBS1052B MODE</div>
@@ -909,13 +931,13 @@ export default function Grapher() {
         <AiWaveformPanel onClose={() => setShowAiPanel(false)} onRetry={handleAiAnalyze} analysis={aiAnalysis} isLoading={aiLoading} error={aiError} />
       )}
 
-      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', borderBottom: '1px solid #e5e7eb', background: '#fff', zIndex: 5, overflowX: 'auto' }}>
+      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', borderBottom: '1px solid #e5e7eb', background: '#fff', zIndex: 5, overflowX: 'auto' }}>
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('open-analysis-settings'))}
           title="Configure or switch analysis mode (Transient, AC Sweep, DC Sweep, Noise)"
           style={{
-            display: 'flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '3px 10px', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '5px 10px', minHeight: 30, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
             background: plotType === 'ac' ? '#dbeafe' : plotType === 'dc' ? '#fef3c7' : plotType === 'noise' ? '#f3e8ff' : '#f0fdf4',
             color: plotType === 'ac' ? '#1d4ed8' : plotType === 'dc' ? '#92400e' : plotType === 'noise' ? '#7e22ce' : '#166534',
             border: `1px solid ${plotType === 'ac' ? '#bfdbfe' : plotType === 'dc' ? '#fde68a' : plotType === 'noise' ? '#e9d5ff' : '#bbf7d0'}`,
@@ -925,24 +947,48 @@ export default function Grapher() {
         </button>
 
         {plotType === 'transient' && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="FFT Spectrum Analyzer">
-            <input type="checkbox" checked={showFft} onChange={() => setShowFft(!showFft)} style={{ accentColor: '#8b5cf6' }} />
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: showFft ? '#8b5cf6' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <label
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap',
+              minHeight: 30, padding: '4px 10px', borderRadius: 6,
+              border: `1.5px solid ${showFft ? '#8b5cf6' : '#e5e7eb'}`,
+              background: showFft ? '#f5f3ff' : '#f8fafc',
+            }}
+            title="FFT Spectrum Analyzer"
+          >
+            <input type="checkbox" checked={showFft} onChange={() => setShowFft(!showFft)} style={{ accentColor: '#8b5cf6', cursor: 'pointer' }} />
+            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: showFft ? '#8b5cf6' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4, pointerEvents: 'none' }}>
               <BarChart2 size={13} /> FFT
             </span>
           </label>
         )}
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="Measurement Cursors">
-          <input type="checkbox" checked={isCursorMode} onChange={() => { setIsCursorMode(!isCursorMode); setCursorA(null); setCursorB(null); setHoverRow(null); }} style={{ accentColor: '#2563eb' }} />
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: isCursorMode ? '#2563eb' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4 }}>
+        <label
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap',
+            minHeight: 30, padding: '4px 10px', borderRadius: 6,
+            border: `1.5px solid ${isCursorMode ? '#2563eb' : '#e5e7eb'}`,
+            background: isCursorMode ? '#eff6ff' : '#f8fafc',
+          }}
+          title="Measurement Cursors"
+        >
+          <input type="checkbox" checked={isCursorMode} onChange={() => { setIsCursorMode(!isCursorMode); setCursorA(null); setCursorB(null); setHoverRow(null); }} style={{ accentColor: '#2563eb', cursor: 'pointer' }} />
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: isCursorMode ? '#2563eb' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4, pointerEvents: 'none' }}>
             <Crosshair size={13} /> Cursors
           </span>
         </label>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}>
-          <input type="checkbox" checked={isOscilloscope} onChange={() => setIsOscilloscope(!isOscilloscope)} style={{ accentColor: '#16a34a' }} />
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: isOscilloscope ? '#16a34a' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4 }}>
+        <label
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap',
+            minHeight: 30, padding: '4px 10px', borderRadius: 6,
+            border: `1.5px solid ${isOscilloscope ? '#16a34a' : '#e5e7eb'}`,
+            background: isOscilloscope ? '#f0fdf4' : '#f8fafc',
+          }}
+          title="Oscilloscope Mode — CRT glow theme"
+        >
+          <input type="checkbox" checked={isOscilloscope} onChange={() => setIsOscilloscope(!isOscilloscope)} style={{ accentColor: '#16a34a', cursor: 'pointer' }} />
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: isOscilloscope ? '#16a34a' : '#6b7280', display: 'flex', alignItems: 'center', gap: 4, pointerEvents: 'none' }}>
             <Activity size={13} /> Scope
           </span>
         </label>
@@ -952,7 +998,7 @@ export default function Grapher() {
           onClick={() => setIsDigitalMode((d) => !d)}
           title="Digital Mode — snaps waveforms to HIGH/LOW"
           style={{
-            display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+            display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', minHeight: 30, borderRadius: 6, fontSize: 12, fontWeight: 600,
             border: `1.5px solid ${isDigitalMode ? '#8b5cf6' : '#e5e7eb'}`,
             background: isDigitalMode ? '#ede9fe' : 'transparent', color: isDigitalMode ? '#7c3aed' : '#6b7280', cursor: 'pointer',
           }}
@@ -965,7 +1011,7 @@ export default function Grapher() {
           onClick={() => { setShowExprInput((s) => !s); setExprError(null); }}
           title="Add a computed math expression trace (e.g. V(PRB1) - V(PRB2))"
           style={{
-            display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+            display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', minHeight: 30, borderRadius: 6, fontSize: 12, fontWeight: 600,
             border: `1.5px solid ${showExprInput ? '#ec4899' : '#e5e7eb'}`,
             background: showExprInput ? '#fdf2f8' : 'transparent', color: showExprInput ? '#db2777' : '#6b7280', cursor: 'pointer', whiteSpace: 'nowrap',
           }}
@@ -974,7 +1020,7 @@ export default function Grapher() {
         </button>
 
         {previousSimulationBuffer && previousSimulationBuffer.length > 0 && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 6, overflow: 'hidden', border: `1.5px solid ${showPreviousTrace ? '#0ea5e9' : '#e5e7eb'}`, background: showPreviousTrace ? '#f0f9ff' : '#fff' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 6, overflow: 'hidden', border: `1.5px solid ${showPreviousTrace ? '#0ea5e9' : '#e5e7eb'}`, background: showPreviousTrace ? '#f0f9ff' : '#fff', minHeight: 30 }}>
             <button
               type="button"
               onClick={() => setShowPreviousTrace(!showPreviousTrace)}
@@ -996,17 +1042,22 @@ export default function Grapher() {
         )}
 
         {sweepMeta && (
-          <span style={{
-            display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 6,
-            background: sweepMeta.kind === 'temp' ? '#fff7ed' : '#f0f9ff',
-            border: `1px solid ${sweepMeta.kind === 'temp' ? '#fdba74' : '#bae6fd'}`,
-            color: sweepMeta.kind === 'temp' ? '#c2410c' : '#0369a1',
-            fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
-          }}>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-analysis-settings'))}
+            title="Edit parameter or temperature sweep settings"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px', minHeight: 30, borderRadius: 6,
+              background: sweepMeta.kind === 'temp' ? '#fff7ed' : '#f0f9ff',
+              border: `1px solid ${sweepMeta.kind === 'temp' ? '#fdba74' : '#bae6fd'}`,
+              color: sweepMeta.kind === 'temp' ? '#c2410c' : '#0369a1',
+              fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
+            }}
+          >
             {sweepMeta.kind === 'temp'
               ? `.step temp ${sweepMeta.steps[0]?.label ?? ''}..${sweepMeta.steps[sweepMeta.steps.length - 1]?.label ?? ''} (${sweepMeta.steps.length} steps)`
               : `.step ${sweepMeta.componentId} (${sweepMeta.steps.length} steps)`}
-          </span>
+          </button>
         )}
 
         {isLiveUpdating && (
